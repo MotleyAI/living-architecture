@@ -1,7 +1,8 @@
 # Inside dr-refactor
 
 Which libraries and processes `dr-refactor` (and `dr-compliance --attr`) use, and what each one is for. For what
-the commands do, see [Deterministic refactoring](deterministic-refactoring.md).
+the commands do, see [Deterministic refactoring](deterministic-refactoring.md). rope is being removed from the
+Python twin; [Why Python refactoring doesn't use rope](python-refactoring-design.md) explains the design that replaces it.
 
 ## Python twin
 
