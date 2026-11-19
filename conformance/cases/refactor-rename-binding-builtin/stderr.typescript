@@ -4,4 +4,5 @@
 [references 1/1] entry 1: old -> parseInt
 [rules]
 [rules 1/1] entry 1: old -> parseInt: clean
-parseInt already names something else at src/m.ts:4, so nothing was refactored
+[conflicts]
+entry 1 (src/m.ts old): parseInt already names something else at src/m.ts:4, so nothing was refactored

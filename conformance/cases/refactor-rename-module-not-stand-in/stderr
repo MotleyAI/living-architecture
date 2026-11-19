@@ -1,4 +1,0 @@
-[resolve]
-[checks]
-[references]
-tests/test_chain.py:1 is not a stand-in of this rename

@@ -5,7 +5,7 @@ from pathlib import Path
 import pytest
 from refactor_cli import readouterr
 
-from living_architecture.cli import dr_refactor as main
+from living_architecture.cli.dr_refactor import dr_refactor as main
 from living_architecture.contract import message
 from living_architecture.refactor.move_edits import leading_block_end, relative_module
 
@@ -325,18 +325,19 @@ def test_destination_binding_only_the_package_root_gets_the_dotted_import(tmp_pa
     ],
     ids=["plain-dotted", "from-import"],
 )
-def test_destination_import_of_the_symbol_frees_its_name_for_a_needed_import(
-    tmp_path: Path, needed: str, alias: str
+def test_destination_alias_of_the_symbol_taken_by_a_needed_import_is_refused(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str], needed: str, alias: str
 ) -> None:
     root = _write(tmp_path, {
         **SYMBOL_PROJECT,
         "pkg/a.py": f"{needed}\n\n\ndef f() -> object:\n    return {alias}\n",
         "pkg/b.py": f"from pkg.a import f as {alias}\n\nX = {alias}()\n",
     })
-    assert _move_f(root, "--apply") == 0
-    dest = (root / "pkg/b.py").read_text()
-    assert dest.startswith(needed + "\n")
-    assert dest.endswith("X = f()\n")
+    before = _tree(root)
+    assert _move_f(root, "--apply") == 1
+    finding = message("refactor.resolution-changed", path="pkg/b.py", line=1, name=alias)
+    assert readouterr(capsys).err.endswith(finding + "\n")
+    assert _tree(root) == before
 
 
 @pytest.mark.parametrize("flags", [(), ("--apply",)], ids=["dry-run", "apply"])
@@ -478,3 +479,66 @@ def test_uses_inside_every_scope_kind_are_resolved(tmp_path: Path) -> None:
     root = _write(tmp_path, {**MODULE_PROJECT, "use.py": "import pkg.sql as s" + body})
     assert _move_module(root, "--apply") == 0
     assert (root / "use.py").read_text() == "import pkg.database.client" + body.replace("s.client", "pkg.database.client")
+
+
+def test_module_use_a_comprehension_walrus_shadows_is_unchanged(tmp_path: Path) -> None:
+    shadowed = "\n\ndef f(xs):\n    [(s := v) for v in xs]\n    return s.client.X\n"
+    root = _write(tmp_path, {**MODULE_PROJECT, "use.py": "import pkg.sql as s\n\nprint(s.client.X)\n" + shadowed})
+    assert _move_module(root, "--apply") == 0
+    assert (root / "use.py").read_text() == "import pkg.database.client\n\nprint(pkg.database.client.X)\n" + shadowed
+
+
+HEADER_READS ="def g(pa=pa.f, /, *, y: pa.f = 1) -> pa.f:\n    return pa\n\n\nitems = [pa for pa in pa.f()]\n"
+
+
+def test_symbol_uses_rope_misses_in_a_def_header_are_rewritten(tmp_path: Path) -> None:
+    root = _write(tmp_path, {**SYMBOL_PROJECT, "use.py": "import pkg.a as pa\n\n\n" + HEADER_READS})
+    assert _move_f(root, "--apply") == 0
+    assert (root / "use.py").read_text() == "import pkg.b\n\n\n" + HEADER_READS.replace("pa.f", "pkg.b.f")
+
+
+def test_symbol_chain_reads_a_parameter_or_comprehension_shadows_are_unchanged(tmp_path: Path) -> None:
+    shadowed = (
+        "\n\ndef h(pa):\n    return pa.f()\n\n\nitems = [pa.f() for pa in [1]]\nlam = lambda pa: pa.f()\n\n\n"
+        "def k():\n    import pkg.a as pa\n\n    value = pa.f()\n    pa = None\n    return value, pa\n"
+    )
+    use = "import pkg.a as pa\n\nprint(pa.f())\n" + shadowed
+    root = _write(tmp_path, {**SYMBOL_PROJECT, "use.py": use})
+    assert _move_f(root, "--apply") == 0
+    assert (root / "use.py").read_text() == "import pkg.b\n\nprint(pkg.b.f())\n" + shadowed
+
+
+def test_new_import_follows_the_import_written_where_a_nonlocal_rebound_read_resolves(tmp_path: Path) -> None:
+    use = (
+        "def outer():\n    import pkg.a as pa\n\n    def reset():\n        nonlocal pa\n        import pkg.a as pa\n\n"
+        "    reset()\n    return pa.f()\n"
+    )
+    root = _write(tmp_path, {**SYMBOL_PROJECT, "use.py": use})
+    assert _move_f(root, "--apply") == 0
+    assert (root / "use.py").read_text() == use.replace(
+        "    import pkg.a as pa\n\n", "    import pkg.a as pa\n    import pkg.b\n\n", 1
+    ).replace("pa.f()", "pkg.b.f()")
+
+
+def test_new_import_goes_after_the_leading_block_when_only_a_global_import_binds(tmp_path: Path) -> None:
+    use = "import os\n\n\ndef load():\n    global pa\n    import pkg.a as pa\n\n\nload()\nprint(pa.f(), os.sep)\n"
+    root = _write(tmp_path, {**SYMBOL_PROJECT, "use.py": use})
+    assert _move_f(root, "--apply") == 0
+    expected = "import os\nimport pkg.b\n\n\ndef load():\n    global pa\n\n\nload()\nprint(pkg.b.f(), os.sep)\n"
+    assert (root / "use.py").read_text() == expected
+
+
+def test_parenthesized_receivers_are_rewritten(tmp_path: Path) -> None:
+    body = "\n\n\ndef g(x=( pa ).f):\n    return x\n\n\nprint((pa).f())\nprint((\n    pa\n).f())\n"
+    root = _write(tmp_path, {**SYMBOL_PROJECT, "use.py": "import pkg.a as pa" + body})
+    assert _move_f(root, "--apply") == 0
+    expected = "import pkg.b\n\n\ndef g(x=pkg.b.f):\n    return x\n\n\nprint(pkg.b.f())\nprint(pkg.b.f())\n"
+    assert (root / "use.py").read_text() == expected
+
+
+def test_module_uses_rope_misses_keep_a_package_binding(tmp_path: Path) -> None:
+    files = {**MODULE_PROJECT, "pkg/sql/__init__.py": "from pkg.sql import client\n"}
+    use = "import pkg.sql as s\n\n\ndef g(x=s.client.X) -> object:\n    return [s for s in s.client.ITEMS]\n"
+    root = _write(tmp_path, {**files, "use.py": use})
+    assert _move_module(root, "--apply") == 0
+    assert (root / "use.py").read_text() == use

@@ -4,4 +4,5 @@
 [references 1/1] entry 1: old2 -> nxt
 [rules]
 [rules 1/1] entry 1: old2 -> nxt: clean
-nxt already names something else at src/m.ts:5, so nothing was refactored
+[conflicts]
+entry 1 (src/m.ts:4:9): nxt already names something else at src/m.ts:5, so nothing was refactored

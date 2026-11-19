@@ -1,4 +1,6 @@
 [resolve]
 [checks]
 [references]
-b already names something else at pkg/use.py:3, so nothing was refactored
+[references 1/1] entry 1: a -> b
+[conflicts]
+entry 1 (pkg/use.py:1:17): b already names something else at pkg/use.py:3, so nothing was refactored

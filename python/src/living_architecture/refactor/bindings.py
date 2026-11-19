@@ -13,8 +13,7 @@ from pathlib import Path
 
 from pydantic import BaseModel, ConfigDict
 
-from living_architecture.contract import message
-from living_architecture.refactor.locators import RefactorError
+from living_architecture.refactor.locators import cannot_rename
 from living_architecture.refactor.move_edits import NameConflict
 from living_architecture.refactor.python_source import SourceFile, nfkc
 from living_architecture.refactor.static_resolver import Module, Scope
@@ -29,6 +28,7 @@ Meaning = dict[Site, Site]
 
 _BUILTINS = frozenset(dir(builtins))
 _PREFIX = re.compile(r"[rRuU]?('''|\"\"\"|'|\")")
+_STAR = re.compile(r"(?<!\w)import[\s\\]*\*")
 
 
 def may_name(pattern: re.Pattern[str], text: str) -> bool:
@@ -48,7 +48,7 @@ def _word(source: SourceFile, node: ast.AST, word: str) -> int | None:
     return None if found is None else found[0]
 
 
-def _bound_at(source: SourceFile, node: ast.AST, name: str) -> int | None:
+def bound_at(source: SourceFile, node: ast.AST, name: str) -> int | None:
     """The offset of the identifier with which `node` binds `name`."""
     span = source.name_span(node)
     return span[0] if span is not None else _word(source, node, name)
@@ -105,19 +105,20 @@ class Occurrence:
 
 class _Parsed:
     """A module's scopes, the offsets binding each name in the scope it binds in, its star imports and the
-    identifiers of each name."""
+    identifiers of each name; it keeps no syntax tree."""
 
     def __init__(self, source: SourceFile, tree: ast.Module, parts: list[str], is_package: bool) -> None:
         module = Module(tree, parts, is_package)
         binder = module.binder
-        self.module = module
+        self.scope = module.scope
+        self.all_names = module.all_names
         self.sites: defaultdict[tuple[Scope, str], list[int]] = defaultdict(list)
         # Each binding that runs: its name's offset, the offset it runs at and the span its statement evaluates first.
         self.points: defaultdict[tuple[Scope, str], list[tuple[int | None, int, Span | None]]] = defaultdict(list)
         parents = {child: node for node in ast.walk(tree) for child in ast.iter_child_nodes(node)}
         self._named: defaultdict[str, list[Occurrence]] = defaultdict(list)
         for scope, name, node in binder.bound:
-            offset = _bound_at(source, node, name)
+            offset = bound_at(source, node, name)
             parent = parents.get(node)
             if not (isinstance(parent, ast.AnnAssign) and parent.value is None):  # an annotation binds nothing
                 self.points[(scope.owner(name), name)].append((offset, *_binding_point(source, node, parents)))
@@ -227,29 +228,41 @@ def module_binding(text: str, name: str) -> int | None:
     if source.tree is None:
         return None
     parsed = _Parsed(source, source.tree, [], False)
-    sites = parsed.sites.get((parsed.module.scope, nfkc(name)))
+    sites = parsed.sites.get((parsed.scope, nfkc(name)))
     return min(sites) if sites else None
 
 
-class World:
-    """The project's Python modules as one state of the code: `source` reads a module, `origin` maps its offsets to
-    sites of the code before the rename; a module outside `edited` is `unchanged`'s."""
+def bindings_after(text: str, edits: list[TextEdit], name: str) -> list[int]:
+    """The module-level bindings of `name` in a module's `text` after `edits`, by their offsets before them."""
+    source = SourceFile(Path(), apply_edits(text, edits))
+    if source.tree is None:
+        return []
+    parsed = _Parsed(source, source.tree, [], False)
+    edited = _Edited(edits)
+    return sorted(edited.original(offset) for offset in parsed.sites.get((parsed.scope, nfkc(name)), []))
 
-    def __init__(self, files: set[str], folders: list[str], source: Callable[[str], SourceFile],
+
+def _module_parts(folders: list[str], rel: str) -> tuple[list[str], bool]:
+    """The module path of file `rel` under its source folder, and whether it is a package."""
+    folder = max((f for f in folders if not f or rel.startswith(f + "/")), key=len)
+    parts = rel[len(folder) + 1 if folder else 0 :].rsplit(".", 1)[0].split("/")
+    return (parts[:-1], True) if parts[-1] == "__init__" else (parts, False)
+
+
+class World:
+    """The project's Python modules as one state of the code: `analyse` reads and analyses a module, `origin` maps its
+    offsets to sites of the code before the rename; a module outside `edited` is `unchanged`'s."""
+
+    def __init__(self, files: set[str], folders: list[str], analyse: Callable[[str], _Parsed | None],
                  origin: Callable[[str, int], Site], *, unchanged: World | None = None,
                  edited: frozenset[str] = frozenset()) -> None:
         self.files = files
         self.folders = folders
-        self.source = source
+        self.analyse = analyse
         self.origin = origin
         self.unchanged = unchanged
         self.edited = edited
         self._parsed: dict[str, _Parsed | None] = {}
-
-    def _parts(self, rel: str) -> tuple[list[str], bool]:
-        folder = max((f for f in self.folders if not f or rel.startswith(f + "/")), key=len)
-        parts = rel[len(folder) + 1 if folder else 0 :].rsplit(".", 1)[0].split("/")
-        return (parts[:-1], True) if parts[-1] == "__init__" else (parts, False)
 
     def find(self, dotted: str | None) -> str | None:
         """The file of module `dotted` in this state, if it is a project module."""
@@ -268,15 +281,7 @@ class World:
         if self.unchanged is not None and rel not in self.edited:
             return self.unchanged.parsed(rel)
         if rel not in self._parsed:
-            try:
-                source = self.source(rel)
-            except (OSError, UnicodeDecodeError, LookupError):
-                self._parsed[rel] = None
-                return None
-            if source.tree is None and self.unchanged is not None:
-                raise RefactorError(message("refactor.cannot-rename"))
-            parts, is_package = self._parts(rel)
-            self._parsed[rel] = None if source.tree is None else _Parsed(source, source.tree, parts, is_package)
+            self._parsed[rel] = self.analyse(rel)
         return self._parsed[rel]
 
     def _module_meaning(self, rel: str, name: str, seen: frozenset[str]) -> Meaning:
@@ -284,7 +289,7 @@ class World:
         if parsed is None:
             return {}
         out: Meaning = {}
-        for offset in parsed.sites.get((parsed.module.scope, name), []):
+        for offset in parsed.sites.get((parsed.scope, name), []):
             site = self.origin(rel, offset)
             out[site] = site
         for dotted, offset in parsed.stars:
@@ -299,7 +304,7 @@ class World:
         parsed = self.parsed(rel)
         if parsed is None:
             return False
-        listed = parsed.module.all_names
+        listed = parsed.all_names
         return name in listed if listed is not None else not name.startswith("_")
 
     def meaning(self, rel: str, scope: Scope, name: str, at: int | None = None) -> Meaning:
@@ -354,34 +359,98 @@ class EntryEdits(BaseModel):
 
 
 class Conflict(BaseModel):
-    """A site a name-conflict finding may name, with the new name it names."""
+    """A site a name-conflict finding may name, with the new name it names and the map index of its entry."""
 
     model_config = ConfigDict(frozen=True)
 
     site: Site
     name: str
+    entry: int
 
 
-def first_conflict(conflicts: list[Conflict], source: Callable[[str], SourceFile]) -> NameConflict | None:
-    """The finding for the first of `conflicts` by path, then offset in the code before the rename."""
-    if not conflicts:
-        return None
-    found = min(conflicts, key=lambda c: c.site)
-    rel, offset = found.site
-    return NameConflict(found.name, rel, source(rel).line(offset))
+def first_conflicts(conflicts: list[Conflict], source: Callable[[str], SourceFile]) -> dict[int, NameConflict]:
+    """Each entry's finding, by entry index: the first of its `conflicts` by path, then offset in the code before
+    the rename."""
+    first: dict[int, Conflict] = {}
+    for c in conflicts:
+        if c.entry not in first or c.site < first[c.entry].site:
+            first[c.entry] = c
+    return {entry: NameConflict(c.name, c.site[0], source(c.site[0]).line(c.site[1])) for entry, c in sorted(first.items())}
 
 
 class BindingCheck:
-    """Re-resolves every identifier of the renamed and new names in the project before and after the edits."""
+    """Re-resolves every identifier of the renamed and new names before and after the edits, in the files whose edits
+    can change a name's meaning and their star importers (every file when files move)."""
 
     def __init__(self, files: list[str], folders: list[str], source: Callable[[str], SourceFile]) -> None:
         self.files = files
         self.folders = folders
         self.source = source
-        self.world = World(set(files), folders, source, lambda rel, o: (rel, o))
+        self.world = World(set(files), folders, self._analyse_before, lambda rel, o: (rel, o))
+        self._inert: dict[str, frozenset[Span]] = {}
+        self._after: dict[tuple[str, str, tuple[TextEdit, ...]], tuple[_Parsed | None, _Edited]] = {}
+        self._importers: dict[str, list[str]] | None = None
 
     def before(self, rel: str) -> str:
         return self.source(rel).text
+
+    def _analyse_before(self, rel: str) -> _Parsed | None:
+        try:
+            source = self.source(rel)
+        except (OSError, UnicodeDecodeError, LookupError):
+            return None
+        parts, is_package = _module_parts(self.folders, rel)
+        return None if source.tree is None else _Parsed(source, source.tree, parts, is_package)
+
+    def _state(self, rel: str, src: str, edits: tuple[TextEdit, ...]) -> tuple[_Parsed | None, _Edited]:
+        """Module `rel` (file `src` before the edits) analysed after `edits`, with its offset mapping; cached by them."""
+        key = (rel, src, edits)
+        if key not in self._after:
+            try:
+                source = SourceFile(Path(rel), apply_edits(self.before(src), list(edits)))
+            except (OSError, UnicodeDecodeError, LookupError):
+                self._after[key] = (None, _Edited(list(edits)))
+                return self._after[key]
+            if source.tree is None:
+                raise cannot_rename()
+            parts, is_package = _module_parts(self.folders, rel)
+            self._after[key] = (_Parsed(source, source.tree, parts, is_package), _Edited(list(edits)))
+        return self._after[key]
+
+    def _inert_spans(self, rel: str) -> frozenset[Span]:
+        """The attribute names and call keyword names of `rel`: an edit of one binds nothing."""
+        if rel not in self._inert:
+            source = self.source(rel)
+            nodes: list[ast.AST] = [*source.of_type(ast.Attribute),
+                                    *(k for call in source.of_type(ast.Call) for k in call.keywords)]
+            self._inert[rel] = frozenset(span for n in nodes if (span := source.name_span(n)) is not None)
+        return self._inert[rel]
+
+    def _stars(self, rel: str) -> list[str]:
+        """The project modules `rel` star-imports."""
+        parsed = self.world.parsed(rel) if may_name(_STAR, self.before(rel)) else None
+        found = (self.world.find(dotted) for dotted, _ in parsed.stars) if parsed is not None else ()
+        return [module for module in found if module is not None]
+
+    def _star_importers(self) -> dict[str, list[str]]:
+        """Each project module's star importers."""
+        if self._importers is None:
+            out: defaultdict[str, list[str]] = defaultdict(list)
+            for rel in self.files:
+                for module in self._stars(rel):
+                    out[module].append(rel)
+            self._importers = dict(out)
+        return self._importers
+
+    def _judged(self, edited: set[str]) -> set[str]:
+        """`edited` and every module star-importing one of them, transitively."""
+        out, todo = set(edited), list(edited)
+        while todo:
+            for importer in self._star_importers().get(todo.pop(), []):
+                if importer not in out:
+                    out.add(importer)
+                    todo.append(importer)
+        return out
 
     def _names(self, entries: list[EntryEdits]) -> frozenset[str]:
         out: set[str] = set()
@@ -392,32 +461,71 @@ class BindingCheck:
                 out.add(nfkc(entry.target))
         return frozenset(out)
 
-    def conflicts(self, entries: list[EntryEdits], moves: dict[str, str] | None = None) -> list[Conflict]:
-        """The sites whose meaning the edits change; `moves` maps a moved file to its path after the rename."""
-        moves = moves or {}
+    def _plan(self, entries: list[EntryEdits], moves: dict[str, str]) -> _Plan | None:
+        """What a pass of `entries` judges; None when they check no name."""
         names = self._names(entries)
         if not names:
-            return []
-        pattern = re.compile(rf"(?<!\w)(?:{'|'.join(map(re.escape, sorted(names)))})(?!\w)")
+            return None
         by_file: defaultdict[str, list[TextEdit]] = defaultdict(list)
         for e in merge_edits([e for entry in entries for e in entry.edits]):
             by_file[e.path].append(e)
-        edited = {rel: _Edited(edits) for rel, edits in by_file.items()}
-        back = {dest: src for src, dest in moves.items()}
+        binding = {rel: tuple(edits) if moves else tuple(e for e in edits if (e.start, e.end) not in self._inert_spans(rel))
+                   for rel, edits in by_file.items()}
+        return _Plan(entries, names, dict(by_file), {rel: edits for rel, edits in binding.items() if edits}, moves)
 
-        def after_source(rel: str) -> SourceFile:
-            src = back.get(rel, rel)
-            return SourceFile(Path(rel), apply_edits(self.before(src), by_file.get(src, [])))
+    def conflicts(self, passes: list[list[EntryEdits]], moves: dict[str, str] | None = None, *,
+                  each: list[dict[str, str]] | None = None) -> Iterator[list[Conflict]]:
+        """Each pass's sites whose meaning its edits change, in order; `moves` maps a moved file to its path after the
+        rename, `each` gives every pass its own. An after-edit state lives until the last pass reading it."""
+        own = each if each is not None else [moves or {}] * len(passes)
+        plans = [self._plan(entries, pass_moves) for entries, pass_moves in zip(passes, own, strict=True)]
+        last = {key: n for n, plan in enumerate(plans) if plan is not None for key in plan.states()}
+        for n, plan in enumerate(plans):
+            found = [] if plan is None else self._judge(plan)
+            for key in [k for k in self._after if last.get(k, -1) <= n]:
+                del self._after[key]
+            yield found
+
+    def _judge(self, plan: _Plan) -> list[Conflict]:
+        def state(rel: str) -> tuple[_Parsed | None, _Edited]:
+            return self._state(*plan.key(rel))
 
         def after_origin(rel: str, offset: int) -> Site:
-            src = back.get(rel, rel)
-            return src, edited[src].original(offset) if src in edited else offset
+            src = plan.back.get(rel, rel)
+            return src, state(rel)[1].original(offset) if src in plan.binding else offset
 
-        changed = frozenset({moves.get(rel, rel) for rel in by_file} | set(moves.values()))
-        after = World({moves.get(f, f) for f in self.files}, self.folders, after_source, after_origin,
-                      unchanged=self.world, edited=changed)
-        checked = [rel for rel in self.files if rel in by_file or may_name(pattern, self.before(rel))]
-        return _Judge(entries, names, self.world, after, moves).conflicts(checked)
+        moves = plan.moves
+        after = World({moves.get(f, f) for f in self.files}, self.folders, lambda rel: state(rel)[0], after_origin,
+                      unchanged=self.world, edited=plan.changed)
+        judged = set(self.files) if moves else self._judged(set(plan.binding))
+        checked = [rel for rel in self.files
+                   if rel in judged and (rel in plan.by_file or may_name(plan.pattern, self.before(rel)))]
+        return _Judge(plan.entries, plan.names, self.world, after, moves).conflicts(checked)
+
+
+class _Plan:
+    """A pass: its entries and names, its edits by file, those that can bind a name and its after-world's edited
+    modules."""
+
+    def __init__(self, entries: list[EntryEdits], names: frozenset[str], by_file: dict[str, list[TextEdit]],
+                 binding: dict[str, tuple[TextEdit, ...]], moves: dict[str, str]) -> None:
+        self.entries, self.names, self.by_file, self.binding, self.moves = entries, names, by_file, binding, moves
+        self.pattern = re.compile(rf"(?<!\w)(?:{'|'.join(map(re.escape, sorted(names)))})(?!\w)")
+        self.back = {dest: src for src, dest in moves.items()}
+        self.changed = frozenset({moves.get(rel, rel) for rel in binding} | set(moves.values()))
+
+    def key(self, rel: str) -> tuple[str, str, tuple[TextEdit, ...]]:
+        """The after-edit state of module `rel`: its path, its file before the edits and that file's binding edits."""
+        src = self.back.get(rel, rel)
+        return rel, src, self.binding.get(src, ())
+
+    def states(self) -> set[tuple[str, str, tuple[TextEdit, ...]]]:
+        """The after-edit states the pass reads."""
+        return {self.key(rel) for rel in self.changed}
+
+
+def _conflict(site: Site, entry: EntryEdits) -> Conflict:
+    return Conflict(site=site, name=entry.new_name, entry=entry.index)
 
 
 class _Judge:
@@ -467,12 +575,9 @@ class _Judge:
         own = [site for site, e in self.declared.items() if e is entry]
         return min(own) if own else min((e.path, e.start) for e in entry.edits)
 
-    def _name(self, name: str) -> str:
-        """The new name a finding about an existing occurrence of `name` names."""
-        for entry in self.entries:
-            if nfkc(entry.new_name) == name:
-                return entry.new_name
-        return self.entries[0].new_name
+    def _naming(self, name: str) -> EntryEdits:
+        """The entry a finding about an existing occurrence of `name` belongs to: the first whose new name it is."""
+        return next((entry for entry in self.entries if nfkc(entry.new_name) == name), self.entries[0])
 
     def _verdict(self, rel: str, old: Occurrence, new: Occurrence) -> list[Conflict]:
         site = (rel, old.offset)
@@ -484,36 +589,38 @@ class _Judge:
             return self._rewritten_verdict(rel, old, new, entry, before, after)
         kept = self.kept.get(site)
         if kept is not None:
+            # A declaration another entry renames onto the kept name is that entry's finding.
+            after = {d: s for d, s in after.items() if self.declared.get(d, kept) is kept}
             if not after or after.keys() == before.keys():
                 return []
             reported = [s for s in after.values() if s[1] >= 0]
-            return [Conflict(site=s, name=kept.new_name) for s in reported or [site]]
+            return [_conflict(s, kept) for s in reported or [site]]
         if after.keys() == before.keys():
             return []
-        return [Conflict(site=site, name=self._name(new.name))]
+        return [_conflict(site, self._naming(new.name))]
 
     def _rewritten_verdict(self, rel: str, old: Occurrence, new: Occurrence, entry: EntryEdits, before: Meaning,
                            after: Meaning) -> list[Conflict]:
         expected = before if entry.target is None else self.before.meaning(rel, old.scope, entry.target, old.read_at)
         joined = self._joined(rel, new) if old.binds else []
         if joined:
-            return [Conflict(site=s, name=entry.new_name) for s in joined]
+            return [_conflict(s, entry) for s in joined]
         if after.keys() == expected.keys():
             return []
         return self._rewritten_conflicts((rel, old.offset), entry, after, expected)
 
     def _rewritten_conflicts(self, site: Site, entry: EntryEdits, after: Meaning, expected: Meaning) -> list[Conflict]:
-        """A rewritten occurrence meaning other declarations than `expected`: an existing one's sites, else the earliest
-        entry it meets, else its own site."""
+        """A rewritten occurrence meaning other declarations than `expected`: an existing one's sites, else the first
+        declaration of the earliest entry it meets (the latest one's finding), else its own site."""
         foreign = [s for s in after if s not in expected]
         existing = [after[s] for s in foreign if s not in self.declared and s[1] >= 0]
         if existing:
-            return [Conflict(site=s, name=entry.new_name) for s in existing]
+            return [_conflict(s, entry) for s in existing]
         met = [self.declared[s] for s in foreign if s in self.declared and self.declared[s] is not entry]
         if met:
-            earliest = min([entry, *met], key=lambda e: e.index)
-            return [Conflict(site=self._first_declaration(earliest), name=earliest.new_name)]
-        return [Conflict(site=site, name=entry.new_name)]
+            meeting = sorted([entry, *met], key=lambda e: e.index)
+            return [_conflict(self._first_declaration(meeting[0]), meeting[-1])]
+        return [_conflict(site, entry)]
 
     def _joined(self, rel: str, new: Occurrence) -> list[Site]:
         """The existing declarations of `new`'s name in the scopes its own declaration shares."""

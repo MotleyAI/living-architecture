@@ -11,6 +11,7 @@ from typing import Literal
 
 TYPING_MODULES = frozenset({"typing", "typing_extensions"})
 _COMPREHENSIONS = (ast.ListComp, ast.SetComp, ast.GeneratorExp, ast.DictComp)
+_BLOCKS = (ast.If, ast.For, ast.AsyncFor, ast.While, ast.Try, ast.TryStar, ast.With, ast.AsyncWith, ast.Match)
 _TYPE_ALIAS: type[ast.stmt] | None = getattr(ast, "TypeAlias", None)  # Python 3.12+
 
 ScopeKind = Literal["module", "class", "function", "comprehension", "annotation"]
@@ -21,7 +22,8 @@ Value = tuple[Literal["typing", "module", "decl"], str] | None
 # def, class or assigned name; None any other binding.
 Binding = tuple[Literal["module", "member", "decl"], str | None, str] | None
 ANY: Value = ("typing", "Any")
-# A dotted module name to its file and whether it is a package's `__init__`; None when it is not exactly one file.
+# A dotted module name to its file and whether it is a package's `__init__`, a namespace package to its directory and
+# True; None when it is neither.
 ModuleFinder = Callable[[str], tuple[Path, bool] | None]
 
 
@@ -90,8 +92,17 @@ class CommentRoot:
         self.position: tuple[int, int] = (getattr(node, "lineno", 0), getattr(node, "col_offset", 0))
 
 
+class ImportItem:
+    """One item of an import statement: the statement, the item's index, the scope it binds in, and the block statement
+    (`if`, `try`, a loop, `with`, `match`) innermost around it in that scope, None directly in the scope's body."""
+
+    def __init__(self, stmt: ast.Import | ast.ImportFrom, index: int, scope: Scope, guard: ast.stmt | None) -> None:
+        self.stmt, self.index, self.scope, self.guard = stmt, index, scope, guard
+
+
 class Binder:
-    """Scopes and bindings of a module, its name and attribute loads, and its type expressions for later reading."""
+    """Scopes and bindings of a module, its name and attribute loads, its import statements and its type expressions
+    for later reading."""
 
     def __init__(self, parts: list[str], is_package: bool) -> None:
         self.parts, self.is_package = parts, is_package
@@ -107,6 +118,10 @@ class Binder:
         self.decls: dict[str, ast.AST] = {}
         self.enclosing: dict[str, Scope] = {}
         self.class_nodes: dict[Scope, ast.ClassDef] = {}
+        self.inner: dict[int, Scope] = {}
+        self.imports: list[tuple[ast.Import | ast.ImportFrom, Scope, ast.stmt | None]] = []
+        self.import_items: dict[int, ImportItem] = {}
+        self.guard: ast.stmt | None = None
 
     def _new(self, kind: ScopeKind, parent: Scope) -> Scope:
         scope = Scope(kind, parent)
@@ -125,7 +140,7 @@ class Binder:
         self.enclosing[key] = scope
         return ("decl", self.dotted, key)
 
-    def _from_module(self, node: ast.ImportFrom) -> str | None:
+    def from_module(self, node: ast.ImportFrom) -> str | None:
         if node.level == 0:
             return node.module
         package = self.parts if self.is_package else self.parts[:-1]
@@ -174,10 +189,10 @@ class Binder:
             self._comment(node, node.type_comment, annotated, signature=True)
             self._bind(scope, node.name, self._decl(node, scope), node)
         inner = self._new("function", annotated)
+        self.inner[id(node)] = inner
         for param in self._signature(node.args, scope, annotated):
             self._bind(inner, param.arg, None, param)
-        for child in node.body if isinstance(node.body, list) else [node.body]:
-            self.visit(child, inner)
+        self._body(node.body if isinstance(node.body, list) else [node.body], inner)
 
     def _class(self, node: ast.ClassDef, scope: Scope) -> None:
         for decorator in node.decorator_list:
@@ -188,8 +203,15 @@ class Binder:
         self._bind(scope, node.name, self._decl(node, annotated), node)
         inner = self._new("class", annotated)
         self.class_nodes[inner] = node
-        for stmt in node.body:
-            self.visit(stmt, inner)
+        self.inner[id(node)] = inner
+        self._body(node.body, inner)
+
+    def _body(self, body: list[ast.stmt] | list[ast.expr], scope: Scope) -> None:
+        """A function's or class's body, outside any block of the enclosing scope."""
+        outer, self.guard = self.guard, None
+        for child in body:
+            self.visit(child, scope)
+        self.guard = outer
 
     def _type_alias(self, node: ast.stmt, scope: Scope) -> None:
         """A `type` statement: the name binds in `scope`, the value is a type expression in its parameters' scope."""
@@ -201,6 +223,7 @@ class Binder:
     def _comprehension(self, node: ast.ListComp | ast.SetComp | ast.GeneratorExp | ast.DictComp, scope: Scope) -> None:
         self.visit(node.generators[0].iter, scope)
         inner = self._new("comprehension", scope)
+        self.inner[id(node)] = inner
         for i, generator in enumerate(node.generators):
             if i:
                 self.visit(generator.iter, inner)
@@ -211,12 +234,15 @@ class Binder:
             self.visit(part, inner)
 
     def _imports(self, node: ast.Import | ast.ImportFrom, scope: Scope) -> None:
+        self.imports.append((node, scope, self.guard))
+        for index, alias in enumerate(node.names):
+            self.import_items[id(alias)] = ImportItem(node, index, scope, self.guard)
         if isinstance(node, ast.Import):
             for alias in node.names:
                 name = alias.asname or alias.name.split(".")[0]
                 self._bind(scope, name, ("module", alias.name if alias.asname else name, ""), alias)
             return
-        module = self._from_module(node)
+        module = self.from_module(node)
         for alias in node.names:
             if alias.name == "*":
                 self.stars.append(module)
@@ -237,8 +263,12 @@ class Binder:
         if self._scoped(node, scope) or self._leaf(node, scope):
             return
         self._record(node, scope)
+        outer = self.guard
+        if isinstance(node, _BLOCKS):
+            self.guard = node
         for child in ast.iter_child_nodes(node):
             self.visit(child, scope)
+        self.guard = outer
 
     def _scoped(self, node: ast.AST, scope: Scope) -> bool:
         """Visits a node that opens a scope or imports; whether it was one."""
@@ -316,6 +346,8 @@ class Module:
     def __init__(self, tree: ast.Module, parts: list[str], is_package: bool, path: Path | None = None) -> None:
         self.dotted = ".".join(parts)
         self.path = path
+        self.tree = tree
+        self.is_package = is_package
         binder = Binder(parts, is_package)
         for stmt in tree.body:
             binder.visit(stmt, binder.module)
@@ -329,11 +361,14 @@ class Module:
 
 
 class Resolver:
-    """Resolves names and attributes to values, following the first-party modules `finder` locates."""
+    """Resolves names and attributes to values, following the first-party modules `finder` locates; `parsed` gives
+    the module of a file the caller has parsed already under that name, else None."""
 
-    def __init__(self, finder: ModuleFinder, read: Callable[[Path], str] | None = None) -> None:
+    def __init__(self, finder: ModuleFinder, read: Callable[[Path], str] | None = None,
+                 parsed: Callable[[str, Path], Module | None] | None = None) -> None:
         self.finder = finder
         self.read = read or (lambda path: path.read_text(encoding="utf-8"))
+        self.parsed = parsed
         self.modules: dict[str, Module | None] = {}
         self.active: set[tuple[str, str]] = set()
         self.cache: dict[tuple[str, str], list[Value]] = {}
@@ -348,9 +383,12 @@ class Resolver:
         if not all(p.isidentifier() for p in parts) or (found := self.finder(dotted)) is None:
             return None
         path, is_package = found
+        if path.is_dir():
+            return Module(ast.Module(body=[], type_ignores=[]), parts, True, path)
         try:
-            return Module(ast.parse(self.read(path)), parts, is_package, path)
-        except (OSError, SyntaxError, ValueError):
+            own = self.parsed(dotted, path) if self.parsed is not None else None
+            return own or Module(ast.parse(self.read(path)), parts, is_package, path)
+        except (OSError, SyntaxError, ValueError, LookupError):
             return None
 
     def declaration(self, value: Value) -> tuple[Module, ast.AST] | None:
@@ -372,7 +410,7 @@ class Resolver:
         top = not self.active
         self.active.add(key)
         try:
-            values = [self.binding_value(b) for b in module.scope.bindings.get(name, [])]
+            values = [self.owned_value(module, b) for b in module.scope.bindings.get(name, [])]
             for star in module.stars:
                 values += self.star_values(star, name)
         finally:
@@ -380,6 +418,14 @@ class Resolver:
         if top:
             self.cache[key] = values
         return values
+
+    def owned_value(self, module: Module, binding: Binding) -> Value:
+        """`binding`'s value in `module`: a package importing its own name (`from . import x` in its `__init__`) binds
+        its submodule `x`."""
+        if module.is_package and binding is not None and binding[0] == "member" and binding[1] == module.dotted:
+            child = f"{module.dotted}.{binding[2]}"
+            return ("module", child) if self.load(child) is not None else None
+        return self.binding_value(binding)
 
     def binding_value(self, binding: Binding) -> Value:
         if binding is None:
@@ -397,11 +443,11 @@ class Resolver:
             return None
         if module in TYPING_MODULES:
             return ("typing", name)
-        if (target := self.load(module)) is None:
-            return None
-        if values := self.module_values(target, name):
+        target = self.load(module)
+        if target is not None and (values := self.module_values(target, name)):
             return combine(values)
-        return ("module", f"{module}.{name}") if self.load(f"{module}.{name}") is not None else None
+        child = (target is None or target.is_package) and self.load(f"{module}.{name}") is not None
+        return ("module", f"{module}.{name}") if child else None
 
     def star_values(self, module: str | None, name: str) -> list[Value]:
         """What `from module import *` binds `name` to, if anything."""
@@ -409,8 +455,12 @@ class Resolver:
             return [ANY] if name == "Any" else []
         if module is None or (target := self.load(module)) is None:
             return []
-        exported = name in target.all_names if target.all_names is not None else not name.startswith("_")
-        return self.module_values(target, name) if exported else []
+        listed = target.all_names is not None and name in target.all_names
+        exported = listed if target.all_names is not None else not name.startswith("_")
+        values = self.module_values(target, name) if exported else []
+        if not values and listed and target.is_package and self.load(f"{module}.{name}") is not None:
+            return [("module", f"{module}.{name}")]
+        return values
 
     def values(self, module: Module, scope: Scope, expr: ast.expr) -> list[Value]:
         """The values every binding behind `expr` gives it."""
@@ -418,7 +468,7 @@ class Resolver:
             owner = scope.resolving(expr.id)
             if owner.kind == "module":
                 return self.module_values(module, expr.id)
-            return [self.binding_value(b) for b in owner.bindings.get(expr.id, [])]
+            return [self.owned_value(module, b) for b in owner.bindings.get(expr.id, [])]
         if isinstance(expr, ast.Attribute):
             return [
                 self.member(v[1], expr.attr) if v is not None and v[0] == "module" else None

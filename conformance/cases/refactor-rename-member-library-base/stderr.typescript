@@ -4,4 +4,5 @@
 [references 1/1] entry 1: old -> map
 [rules]
 [rules 1/1] entry 1: old -> map: clean
-map already names something else at src/m.ts:2, so nothing was refactored
+[conflicts]
+entry 1 (src/m.ts C.old): map already names something else at src/m.ts:2, so nothing was refactored

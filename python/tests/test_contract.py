@@ -622,8 +622,10 @@ NEW_TEMPLATES = {
     "typecheck.not-native": "{language} type checks run only in the {language} twin",
     "typecheck.error": "la-typecheck: {error}",
     "refactor.rename-header": "Renaming <{old}> to <{new}>:",
-    "refactor.ts-move-symbol-header": "Moving global <{name}>:",
-    "refactor.ts-move-module-header": "Moving module <{name}>:",
+    "refactor.move-symbol-header": "Moving global <{name}>:",
+    "refactor.move-module-header": "Moving module <{name}>:",
+    "refactor.moved": "rename from {old}\nrename to {new}",
+    "refactor.guarded-import": "{path}:{line}: the moved code reads a name this guarded import binds; move it by hand",
     "refactor.unsupported-extension": "not a source file of a supported language: {path}",
     "refactor.cross-language-dest": "--dest {dest} is not a {language} file",
     "refactor.ts-outside-project": "no TypeScript project includes {path}",
@@ -635,6 +637,12 @@ NEW_TEMPLATES = {
     "refactor.conflicting-edits": "projects disagree on an edit in {path}",
     "refactor.destination-exists": "destination already exists: {path}",
     "refactor.destination-missing": "destination does not exist: {path}",
+    "refactor.destination-inside-source": "{path} is inside {source}, which cannot move into itself",
+    "refactor.unparsable": "{path} does not parse as Python, so nothing was refactored",
+    "refactor.ambiguous-module": "{module} names more than one file ({paths}), so nothing was refactored",
+    "refactor.unencodable": "{path} cannot hold its new text in its encoding {encoding}, so nothing was refactored",
+    "refactor.resolution-changed":
+        "{path}:{line}: {name} would not resolve as it does now, so nothing was refactored; move it by hand",
     "refactor.skipped": "{prog}: not a source file, skipped: {path}",
     "refactor.rope-walk":
         "rope cannot follow {path}:{line}, so nothing was refactored (a rope bug, not a source error);"
@@ -677,16 +685,25 @@ NEW_TEMPLATES = {
     "arch-migrate.unknown-format": "cannot migrate from format {declared}, which no la release used; this la reads format {current}",
     "arch-migrate.stamp-mismatch": "cannot write the format into living-architecture.yaml; set format: {current} by hand",
     "arch-migrate.rollback-failed": "{error}; restoring failed, so these paths are left changed: {paths}",
-    "refactor.blindspots": "{count} blind spot(s) of .{attr}: type or resolve them, or pass --allow-blindspots",
+    "refactor.blindspots": "{count} blind spot(s) of {names}: type or resolve them, or pass --allow-blindspots",
     "refactor.unresolved-target": "{path}:{line}: unresolved-target: {target} names .{attr} but does not resolve",
     "refactor.stand-in":
         "{path}:{line}: stand-in: {cls}.{attr} is outside the renamed hierarchy; pass --with {path}:{line} to rename"
         " it too or --without {path}:{line} to leave it",
-    "refactor.not-stand-in": "{site} is not a stand-in of this rename",
-    "refactor.keep-unmatched": "--keep {site} matches nothing this rename touches",
+    "refactor.not-stand-in": "{site} is not a stand-in of this rename, so nothing was refactored",
+    "refactor.keep-unmatched": "--keep {site} matches nothing this rename touches, so nothing was refactored",
+    "refactor.keep-unmatched-near":
+        "--keep {site} matches nothing this rename touches; the nearest edited line is {path}:{line}, so nothing was"
+        " refactored",
+    "refactor.keep-unneeded": "WARNING: --keep {site} matches nothing this rename touches",
     "refactor.leftover": "{path}:{line}: leftover: {where} mentions {old}",
-    "compliance.attr-required": "--select attr-blindspot needs --attr NAME",
-    "compliance.attr-unselected": "--attr needs attr-blindspot among the selected checks",
+    "refactor.pick-needs-docs": "--docs-pick needs --docs, so nothing was refactored",
+    "refactor.pick-unmatched": "--docs-pick {site} names no listed mention, so nothing was refactored",
+    "refactor.pick-ambiguous":
+        "--docs-pick {site}: entries {first} and {second} both mention {old} here; add =ENTRY, so nothing was refactored",
+    "refactor.keep-literal-unneeded": "WARNING: --keep-literal {key} matches nothing this rename touches",
+    "compliance.attr-required": "--select {check} needs --attr NAME",
+    "compliance.attr-unselected": "--attr needs attr-blindspot or string-blindspot among the selected checks",
     "refactor.no-locator": "provide one of --offset, --line [--col], or --symbol",
     "refactor.symbol-unresolved": "{path}: {symbol} names no declaration; candidates: {candidates}",
     "refactor.symbol-ambiguous": "{path}: {symbol} names more than one declaration: {candidates}",
@@ -722,6 +739,14 @@ NEW_TEMPLATES = {
     "refactor.progress-entry": "entry {index}",
     "refactor.progress-entries": "entries {indexes}",
     "refactor.timing": "timing: {phase} {seconds}s",
+    "os.error": "{path}: {reason}",
+    "os.not-found": "no such file or directory",
+    "os.permission-denied": "permission denied",
+    "os.is-a-directory": "is a directory",
+    "os.not-a-directory": "not a directory",
+    "os.other": "OS error {code}",
+    "yaml.invalid": "{path}: invalid YAML",
+    "yaml.invalid-because": "{path}: invalid YAML: {error}",
 }
 REMOVED_TEMPLATES = {"c4-layout.migrate"}
 # Defensive findings no real input reaches; each is pinned by a unit test instead of a golden.
@@ -743,6 +768,9 @@ REMOVED_TEMPLATES = [
     "c4.view-includes-non-top-level",
     "compliance.ts-attr-blindspot",
     "refactor.symbol-not-found",
+    "refactor.ts-move-symbol-header",
+    "refactor.ts-move-module-header",
+    "refactor.ts-moved",
 ]
 
 
@@ -761,6 +789,12 @@ def test_every_registry_template_is_produced_by_a_golden() -> None:
     registry = _shared_yaml("findings.yaml")["findings"]
     unproduced = sorted(set(registry) - _produced_ids(registry, records))
     assert unproduced == sorted(UNPRODUCED_BY_DESIGN)
+
+
+def test_no_golden_carries_runtime_os_error_wording() -> None:
+    """OS errors print from the os.* templates: no errno number, no runtime message."""
+    runtime = re.compile(r"\[Errno \d+\]|\bE[A-Z]{2,}: [a-z]")
+    assert [record for record in _golden_records() if runtime.search(record)] == []
 
 
 # ---- CLI manifest
@@ -808,6 +842,7 @@ RENAME_GUARD_OPTIONS = {
     "--without": ("string", "without_stand_ins", True),
     "--keep": ("string", "keep", True),
     "--docs": ("flag", "docs", False),
+    "--words": ("path", "words", False),
     "--fail-fast": ("flag", "fail_fast", False),
 }
 
@@ -823,6 +858,24 @@ def test_rename_guard_options(name: str, expected: tuple[str, str, bool]) -> Non
 def _subcommand_options(subcommand: str) -> dict[str, dict]:
     spec = _shared_yaml("cli.yaml")["commands"]["dr-refactor"]["subcommands"][subcommand]
     return {o["name"]: o for o in spec.get("options", [])}
+
+
+@pytest.mark.parametrize("subcommand", ["rename", "rename-map"])
+@pytest.mark.parametrize(("name", "metavar"), [("--docs-pick", "PATH:LINE[=ENTRY]"), ("--keep-literal", "KEY")])
+def test_rename_scope_options(subcommand: str, name: str, metavar: str) -> None:
+    option = _subcommand_options(subcommand)[name]
+    assert (option["type"], option["metavar"], option.get("repeatable", False)) == ("string", metavar, True)
+
+
+def test_retarget_has_no_rename_scope_options() -> None:
+    assert not {"--docs-pick", "--keep-literal"} & set(_subcommand_options("retarget"))
+
+
+def test_config_schema_declares_string_forms() -> None:
+    refactor = _schema("living-architecture")["properties"]["refactor"]["properties"]
+    assert refactor["string_forms"]["type"] == "array"
+    assert refactor["string_forms"]["items"] == {"type": "string"}
+    assert refactor["string_forms"]["default"] == []
 
 
 LOCATORS = ["--offset", "--line", "--symbol"]
@@ -926,9 +979,9 @@ def test_refactor_prose_extensions() -> None:
 def test_attr_blindspot_is_a_check_of_both_languages() -> None:
     languages = _shared_yaml("languages.yaml")
     assert languages["python"]["compliance_checks"] == ["untyped-def", "unannotated-attr", "explicit-any", "mock",
-                                                        "rope-walk", "attr-blindspot"]
+                                                        "rope-walk", "attr-blindspot", "string-blindspot"]
     assert languages["typescript"]["compliance_checks"] == ["tsconfig", "explicit-any", "untyped-def", "mock",
-                                                            "attr-blindspot"]
+                                                            "attr-blindspot", "string-blindspot"]
 
 
 def test_every_printed_compliance_kind_is_a_check_id() -> None:

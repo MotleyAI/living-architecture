@@ -13,6 +13,8 @@ from collections.abc import Callable, Iterator
 from pathlib import Path
 from typing import Literal, Protocol
 
+from pydantic import BaseModel, ConfigDict
+
 from living_architecture.lang import Span
 from living_architecture.refactor.python_source import SourceFile
 from living_architecture.refactor.text_edits import TextEdit
@@ -31,6 +33,14 @@ _DECORATORS: dict[str, _DecoratorKind] = {
     "typing.overload": "overload",
     "typing_extensions.overload": "overload",
 }
+
+
+def plain_key_span(source: SourceFile, node: ast.AST | None, name: str) -> tuple[int, int] | None:
+    """The name characters of a plain string literal spelling `name`."""
+    if not (isinstance(node, ast.Constant) and node.value == name):
+        return None
+    m = _PLAIN_STRING.fullmatch(source.text, *source.span(node))
+    return (m.start(2), m.end(2)) if m is not None else None
 
 
 class UnresolvedBase(Exception):
@@ -134,12 +144,8 @@ class TypeFacts:
 
     def class_at(self, span: Span) -> ClassRef | None:
         source = self.source(span.path)
-        if source is None or source.tree is None:
-            return None
-        for node in ast.walk(source.tree):
-            if isinstance(node, ast.ClassDef) and source.name_span(node) == (span.start, span.end):
-                return ClassRef(source, node)
-        return None
+        node = source.defined_at((span.start, span.end)) if source is not None else None
+        return ClassRef(source, node) if source is not None and isinstance(node, ast.ClassDef) else None
 
     def _root_kind(self, span: Span) -> KeyedKind | None:
         text = self.span_text(span)
@@ -153,9 +159,18 @@ class TypeFacts:
         """`cls`'s ancestry; `UnresolvedBase` when a base in it does not resolve."""
         if cls.key in self._chains:
             return self._chains[cls.key]
+        self._chains[cls.key] = _Chain([cls], None)
+        try:
+            chain = self._ancestry(cls)
+        except UnresolvedBase:
+            del self._chains[cls.key]
+            raise
+        self._chains[cls.key] = chain
+        return chain
+
+    def _ancestry(self, cls: ClassRef) -> _Chain:
         parents: list[list[ClassRef]] = []
         kind: KeyedKind | None = None
-        self._chains[cls.key] = _Chain([cls], None)
         for base in cls.node.bases:
             target = _name_node(base)
             if target is None:
@@ -173,9 +188,7 @@ class TypeFacts:
             parent_chain = self.chain(parent)
             kind = kind or parent_chain.kind
             parents.append(parent_chain.mro)
-        chain = _Chain(_c3(cls, parents), kind)
-        self._chains[cls.key] = chain
-        return chain
+        return _Chain(_c3(cls, parents), kind)
 
     def lookup(self, cls: ClassRef, name: str) -> tuple[ClassRef, Span, ast.AnnAssign | ast.Assign] | None:
         """Field `name` as found along `cls`'s method resolution order."""
@@ -211,7 +224,7 @@ class TypeFacts:
         return next(
             (
                 ClassRef(source, cls)
-                for cls, fn in _methods(source.tree)
+                for cls, fn in _methods(source)
                 if _receiver_offset(source, fn) == spans[0].start
                 and self.method_kind(source, fn, at_call=False) in ("class", "instance")
             ),
@@ -261,13 +274,12 @@ def _name_node(expr: ast.expr) -> ast.Name | ast.Attribute | None:
     return expr if isinstance(expr, (ast.Name, ast.Attribute)) else None
 
 
-def _methods(tree: ast.AST) -> Iterator[tuple[ast.ClassDef, ast.FunctionDef | ast.AsyncFunctionDef]]:
+def _methods(source: SourceFile) -> Iterator[tuple[ast.ClassDef, ast.FunctionDef | ast.AsyncFunctionDef]]:
     """Every function in a class body, with its class."""
-    for cls in ast.walk(tree):
-        if isinstance(cls, ast.ClassDef):
-            for fn in cls.body:
-                if isinstance(fn, (ast.FunctionDef, ast.AsyncFunctionDef)):
-                    yield cls, fn
+    for cls in source.of_type(ast.ClassDef):
+        for fn in cls.body:
+            if isinstance(fn, (ast.FunctionDef, ast.AsyncFunctionDef)):
+                yield cls, fn
 
 
 def _receiver_offset(source: SourceFile, fn: ast.FunctionDef | ast.AsyncFunctionDef) -> int | None:
@@ -391,7 +403,6 @@ class KeyedRename:
         self.renamed = renamed
         self.aliased = aliased
         self.edits: list[TextEdit] = []
-        self._dict_names: set[str] = set()
 
     def _lands(self, cls: ClassRef, key: str) -> tuple[ClassRef, Span, ast.AnnAssign | ast.Assign] | None:
         if self.facts.chain(cls).kind is None:
@@ -404,13 +415,9 @@ class KeyedRename:
 
     def _key_edit(self, source: SourceFile, node: ast.expr, rel: str, out: list[TextEdit]) -> None:
         """Rewrite a plain string literal's name characters."""
-        if not (isinstance(node, ast.Constant) and node.value == self.old):
-            return
-        start, end = source.span(node)
-        m = _PLAIN_STRING.fullmatch(source.text, start, end)
-        if m is None:
-            return
-        out.append(TextEdit(path=rel, start=m.start(2), end=m.end(2), new_text=self.new))
+        span = plain_key_span(source, node, self.old)
+        if span is not None:
+            out.append(TextEdit(path=rel, start=span[0], end=span[1], new_text=self.new))
 
     def _rename_key(self, source: SourceFile, rel: str, key: ast.expr, cls: ClassRef, out: list[TextEdit]) -> None:
         if isinstance(key, ast.Constant) and key.value == self.old and self._renames(cls, self.old):
@@ -487,30 +494,13 @@ class KeyedRename:
 
     # ---- sinks
 
-    def scan(self, source: SourceFile, rel: str, bindings: Bindings) -> None:
-        """Every sink in `source`: calls, TypedDict-annotated assignments and returns."""
-        if source.tree is None:
-            return
-        self._dict_names = _dict_names(source.tree, self.old)
-        for node in ast.walk(source.tree):
-            if isinstance(node, ast.Call) and self._relevant(node):
-                self._call(source, rel, node, bindings)
-            elif isinstance(node, ast.AnnAssign) and node.value is not None and self._candidate(node.value):
-                self._typeddict_value(source, rel, node.value, node.annotation, bindings)
-            elif isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)) and node.returns is not None:
-                self._typeddict_returns(source, rel, node, node.returns, bindings)
-
-    def _candidate(self, value: ast.expr) -> bool:
-        """Whether `value` may carry a renamed key: a literal naming it, or a name bound to such a dict."""
-        return _mentions(value, self.old) or (isinstance(value, ast.Name) and value.id in self._dict_names)
-
-    def _typeddict_returns(
-        self, source: SourceFile, rel: str, fn: ast.FunctionDef | ast.AsyncFunctionDef, returns: ast.expr,
-        bindings: Bindings,
-    ) -> None:
-        for ret in _returns(fn):
-            if ret.value is not None and self._candidate(ret.value):
-                self._typeddict_value(source, rel, ret.value, returns, bindings)
+    def scan(self, source: SourceFile, rel: str, bindings: Bindings, sinks: list[Sink]) -> None:
+        """Every sink of `sinks` (`source`'s, for this old name): calls, TypedDict-annotated assignments and returns."""
+        for sink in sinks:
+            if isinstance(sink.node, ast.Call):
+                self._call(source, rel, sink.node, bindings)
+            elif sink.annotation is not None:
+                self._typeddict_value(source, rel, sink.node, sink.annotation, bindings)
 
     def _typeddict_value(self, source: SourceFile, rel: str, value: ast.expr, ann: ast.expr, bindings: Bindings) -> None:
         cls = self.facts.annotation_class(source, ann)
@@ -525,9 +515,6 @@ class KeyedRename:
             bindings.sink(source, value, rewrite)
         else:
             rewrite(value, self.edits)
-
-    def _relevant(self, call: ast.Call) -> bool:
-        return any(k.arg == self.old for k in call.keywords) or any(self._candidate(a) for a in _arguments(call))
 
     def _call(self, source: SourceFile, rel: str, call: ast.Call, bindings: Bindings) -> None:
         func = call.func
@@ -588,7 +575,7 @@ class KeyedRename:
         """The parameters `call`'s positional arguments fill; none when an instance method's binding is unproven."""
         assert callee.tree is not None
         params = [*fn.args.posonlyargs, *fn.args.args]
-        if not any(isinstance(c, ast.ClassDef) and fn in c.body for c in ast.walk(callee.tree)):
+        if not isinstance(callee.parent(fn), ast.ClassDef):
             return params
         kind = self.facts.method_kind(callee, fn, at_call=True)
         if kind == "static":
@@ -620,10 +607,10 @@ class KeyedRename:
             return False
         if any(
             _receiver_offset(decl, fn) == span.start and self.facts.method_kind(decl, fn, at_call=False) == "instance"
-            for _, fn in _methods(decl.tree)
+            for _, fn in _methods(decl)
         ):
             return True
-        ann = next((a for n in ast.walk(decl.tree) if (a := _annotation_declared_at(decl, n, span)) is not None), None)
+        ann = next((a for n in decl.nodes if (a := _annotation_declared_at(decl, n, span)) is not None), None)
         return isinstance(ann, (ast.Name, ast.Attribute)) and self.facts.annotation_class(decl, ann) is not None
 
     def _typeddict_arguments(self, source: SourceFile, rel: str, call: ast.Call, bindings: Bindings) -> None:
@@ -633,15 +620,8 @@ class KeyedRename:
         spans = self.facts.definition(source.path, name[0])
         if len(spans) != 1 or (callee := self.facts.source(spans[0].path)) is None or callee.tree is None:
             return
-        fn = next(
-            (
-                n for n in ast.walk(callee.tree)
-                if isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef))
-                and callee.name_span(n) == (spans[0].start, spans[0].end)
-            ),
-            None,
-        )
-        if fn is None:
+        fn = callee.defined_at((spans[0].start, spans[0].end))
+        if not isinstance(fn, (ast.FunctionDef, ast.AsyncFunctionDef)):
             return
         leading = itertools.takewhile(lambda a: not isinstance(a, ast.Starred), call.args)
         pairs = list(zip(self._positional_parameters(source, call, callee, fn), leading))
@@ -668,12 +648,51 @@ def _annotation_declared_at(source: SourceFile, node: ast.AST, span: Span) -> as
     return node.annotation if name is not None and name[0] == span.start else None
 
 
-def _dict_names(tree: ast.AST, old: str) -> set[str]:
+class Sink(BaseModel):
+    """A node of a file that may carry a key named the old name: a call, or a value with the annotation it is
+    checked against."""
+
+    model_config = ConfigDict(frozen=True, arbitrary_types_allowed=True)
+
+    node: ast.expr
+    annotation: ast.expr | None = None
+
+
+def sink_candidates(source: SourceFile, old: str) -> list[Sink]:
+    """`source`'s sink candidates for `old`, in source order: neutral syntax that every entry renaming `old` shares."""
+    if not _may_key(source, old):
+        return []
+    names = _dict_names(source, old)
+
+    def candidate(value: ast.expr) -> bool:
+        return _mentions(value, old) or (isinstance(value, ast.Name) and value.id in names)
+
+    out: list[Sink] = []
+    for node in source.nodes:
+        if isinstance(node, ast.Call):
+            if any(k.arg == old for k in node.keywords) or any(candidate(a) for a in _arguments(node)):
+                out.append(Sink(node=node))
+        elif isinstance(node, ast.AnnAssign) and node.value is not None and candidate(node.value):
+            out.append(Sink(node=node.value, annotation=node.annotation))
+        elif isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)) and node.returns is not None:
+            out += [Sink(node=r.value, annotation=node.returns) for r in _returns(node)
+                    if r.value is not None and candidate(r.value)]
+    return out
+
+
+def _may_key(source: SourceFile, old: str) -> bool:
+    """Whether `source` holds a keyword argument named `old` or a string constant equal to it: every sink needs one."""
+    return any(k.arg == old for k in source.of_type(ast.keyword)) or any(
+        c.value == old for c in source.of_type(ast.Constant)
+    )
+
+
+def _dict_names(source: SourceFile, old: str) -> set[str]:
     """Names assigned a dict literal mentioning `old`."""
     return {
         t.id
-        for n in ast.walk(tree)
-        if isinstance(n, ast.Assign) and isinstance(n.value, ast.Dict) and _mentions(n.value, old)
+        for n in source.of_type(ast.Assign)
+        if isinstance(n.value, ast.Dict) and _mentions(n.value, old)
         for t in n.targets
         if isinstance(t, ast.Name)
     }
@@ -716,7 +735,7 @@ class Bindings:
             source = sinks[0][0]
             scope = _scope_of(source, sinks[0][1])
             assert scope is not None
-            literal = _single_binding(scope, var, {id(n) for _, n, _ in sinks})
+            literal = single_binding(scope, var, {id(n) for _, n, _ in sinks})
             if literal is None:
                 continue
             results: list[list[TextEdit]] = []
@@ -750,7 +769,7 @@ def _scope_of(source: SourceFile, name: ast.Name) -> ast.AST | None:
     return found[0] if found else None
 
 
-def _own_nodes(scope: ast.AST) -> Iterator[ast.AST]:
+def own_nodes(scope: ast.AST) -> Iterator[ast.AST]:
     """The nodes of `scope`, not descending into nested scopes."""
     stack = list(ast.iter_child_nodes(scope))
     while stack:
@@ -761,12 +780,12 @@ def _own_nodes(scope: ast.AST) -> Iterator[ast.AST]:
 
 
 def _nested_scopes(scope: ast.AST) -> Iterator[ast.AST]:
-    for node in _own_nodes(scope):
+    for node in own_nodes(scope):
         if isinstance(node, _ALL_SCOPES):
             yield node
 
 
-def _binds_otherwise(node: ast.AST, var: str) -> bool:
+def binds_otherwise(node: ast.AST, var: str) -> bool:
     """Whether `node` binds `var` other than by a plain assignment or name store."""
     if isinstance(node, (ast.Global, ast.Nonlocal)):
         return var in node.names
@@ -776,18 +795,20 @@ def _binds_otherwise(node: ast.AST, var: str) -> bool:
         return (node.asname or node.name.split(".")[0]) == var
     if isinstance(node, (ast.ExceptHandler, ast.MatchAs, ast.MatchStar)):
         return node.name == var
+    if isinstance(node, ast.MatchMapping):
+        return node.rest == var
     if isinstance(node, ast.arg):
         return node.arg == var
     return False
 
 
-def _single_binding(scope: ast.AST, var: str, sink_loads: set[int]) -> ast.Dict | None:
+def single_binding(scope: ast.AST, var: str, sink_loads: set[int]) -> ast.Dict | None:
     """The dict literal of `var = {...}`, when that is `var`'s only binding in function `scope` and every load is a
     sink. A module-scope name is never one: other modules may import it."""
     if not isinstance(scope, (ast.FunctionDef, ast.AsyncFunctionDef)):
         return None
-    own = list(_own_nodes(scope))
-    if any(_binds_otherwise(n, var) for n in own):
+    own = list(own_nodes(scope))
+    if any(binds_otherwise(n, var) for n in own):
         return None
     names = [n for n in own if isinstance(n, ast.Name) and n.id == var]
     stores = [n for n in names if not isinstance(n.ctx, ast.Load)]
@@ -801,7 +822,7 @@ def _single_binding(scope: ast.AST, var: str, sink_loads: set[int]) -> ast.Dict 
         return None
     for inner in _nested_scopes(scope):
         if any(
-            (isinstance(n, ast.Name) and n.id == var) or _binds_otherwise(n, var) for n in ast.walk(inner)
+            (isinstance(n, ast.Name) and n.id == var) or binds_otherwise(n, var) for n in ast.walk(inner)
         ):
             return None
     return assigns[0].value
