@@ -1,14 +1,14 @@
 # Why Python refactoring doesn't use rope
 
-The Python `dr-refactor` is built from three parts: basedpyright for everything a type decides, la's own static
+The Python `trmv-refactor` is built from three parts: basedpyright for everything a type decides, la's own static
 resolver for everything that needs no types, and la's own edit writer. This page explains why that is the design
 to choose for a verified refactoring tool, and why a general refactoring library such as
 [rope](https://github.com/python-rope/rope) doesn't belong in it. rope is being removed from the Python twin; for
-how `dr-refactor` works today, see [Inside dr-refactor](refactoring-internals.md).
+how `trmv-refactor` works today, see [Inside trmv-refactor](refactoring-internals.md).
 
 ## What the tool must be
 
-`dr-refactor` is a mutator whose output is never trusted, only verified: the type checker, the mock lint and the
+`trmv-refactor` is a mutator whose output is never trusted, only verified: the type checker, the mock lint and the
 tests decide whether a refactor left anything dangling. That requirement fixes the parts:
 
 1. **A resolver that agrees with the gate.** Which occurrences of a name mean the renamed symbol must be decided

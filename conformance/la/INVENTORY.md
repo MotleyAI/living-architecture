@@ -205,8 +205,8 @@ restructure; their goldens are hand-written.
 | *(new)* the merged files would parse differently: nothing written | 2 | `arch-migrate-verification-mismatch` |
 | *(new)* a failing delete after both writes: created files removed, repo and config unchanged (every failure point and failed restores: the migrate unit tests) | 2 | `arch-migrate-write-failure` |
 | *(new)* usage error; `--help` | 2/0 | `arch-migrate-usage-unknown-flag`, `arch-migrate-help` |
-| *(new)* 0.4.0 → 0.13.0: `conventions.exempt` moves verbatim (comments kept), dedented, to after the `format` line; an emptied `conventions:` mapping is removed; without it only the format is stamped | 0 | `arch-migrate-exempt-block-sequence`, `arch-migrate-exempt-flow-sequence-emptied`, `arch-migrate-exempt-nothing-to-move` |
-| *(new)* 0.4.0 → 0.13.0 not migratable (a flow-style `conventions:` mapping, an alias, anchor or tag on or in the entry, a merge key in `conventions:`): names the manual edit, nothing written | 2 | `arch-migrate-exempt-flow-conventions-refused`, `arch-migrate-exempt-alias-refused`, `arch-migrate-exempt-anchor-refused`, `arch-migrate-exempt-tag-refused`, `arch-migrate-exempt-merge-key-refused` |
+| *(new)* 0.4.0 → 0.14.0: `conventions.exempt` moves verbatim (comments kept), dedented, to after the `format` line; an emptied `conventions:` mapping is removed; without it only the format is stamped | 0 | `arch-migrate-exempt-block-sequence`, `arch-migrate-exempt-flow-sequence-emptied`, `arch-migrate-exempt-nothing-to-move` |
+| *(new)* 0.4.0 → 0.14.0 not migratable (a flow-style `conventions:` mapping, an alias, anchor or tag on or in the entry, a merge key in `conventions:`): names the manual edit, nothing written | 2 | `arch-migrate-exempt-flow-conventions-refused`, `arch-migrate-exempt-alias-refused`, `arch-migrate-exempt-anchor-refused`, `arch-migrate-exempt-tag-refused`, `arch-migrate-exempt-merge-key-refused` |
 
 ## la-config
 
@@ -234,19 +234,19 @@ restructure; their goldens are hand-written.
 | *(new)* a repeated key in `living-architecture.yaml` or `living-architecture.local.yaml`: a config error naming the file, the key and both lines | 1 | `config-show-duplicate-key`, `config-local-duplicate-key` |
 | *(new)* a config that cannot be read (the os.* text) or is not valid UTF-8 (invalid YAML): a config error, never a crash | 1 | `config-unreadable`, `config-not-utf8` |
 | *(new)* `format`: `null` in the defaults (shown in every `show` golden), `get format` | 0 | `config-show-defaults`, `config-get-format` |
-| *(new)* the top-level `exempt`: default `[]` (also through `dr-config`), the list as written | 0 | `config-get-exempt-default`, `config-get-exempt-top-level` |
+| *(new)* the top-level `exempt`: default `[]` (also through `trmv-config`), the list as written | 0 | `config-get-exempt-default`, `config-get-exempt-top-level` |
 | *(new)* the retired `conventions.exempt`: a config error naming `exempt` | 1 | `config-show-conventions-exempt-retired` |
-| *(new)* files under the top-level `exempt` do not make a language (also through `dr-config`) | 0 | `config-get-languages-exempt-top-level` |
-| *(new)* the dr keys la's schema takes by reference get their defaults (`exempt` `[]`, `commands.typecheck` both languages); an explicit null under them is kept; explicit empty lists and `false` are kept | 0 | `config-show-dr-keys-referenced`, `config-show-null-through-reference`, `config-show-falsy-top-level-exempt` |
+| *(new)* files under the top-level `exempt` do not make a language (also through `trmv-config`) | 0 | `config-get-languages-exempt-top-level` |
+| *(new)* the trmv keys la's schema takes by reference get their defaults (`exempt` `[]`, `commands.typecheck` both languages); an explicit null under them is kept; explicit empty lists and `false` are kept | 0 | `config-show-trmv-keys-referenced`, `config-show-null-through-reference`, `config-show-falsy-top-level-exempt` |
 
 ## The committed config files
 
 | Branch | Exit | Cases |
 |---|---|---|
 | *(new)* both files present: every config-reading command refuses with one message naming both, before the format check | 2 | `conventions-both-config-files-refused`, `config-both-files-refused` |
-| *(new)* an la command ignores `deterministic-refactor.yaml` (no format check, no values) | 0 | `config-dr-file-ignored-by-la` |
+| *(new)* an la command ignores `trmv.yaml` (no format check, no values) | 0 | `config-trmv-file-ignored-by-la` |
 
-## la-config and dr-config
+## la-config and trmv-config
 
 | Branch | Exit | Cases |
 |---|---|---|
@@ -265,7 +265,8 @@ restructure; their goldens are hand-written.
 | *(new)* `--plugin` DIR with a leading `//` resolves as `/` | 1 | `doctor-plugin-double-slash` |
 | *(new)* `--plugin`: the nearest manifest cannot be inspected (any stat or read error but a missing entry) | 1 | `doctor-plugin-unreadable` |
 | *(new)* `--plugin`: the installed major.minor, whatever follows (another patch, a prerelease rest, leading zeros, components beyond any float) | 0 | `doctor-plugin-same-series-other-patch`, `doctor-plugin-same-series-prerelease`, `doctor-plugin-same-series-leading-zeros`, `doctor-plugin-huge-components` |
-| *(new)* `--plugin` series mismatch (older, newer minor, other major, a 400-digit minor), naming the plugin's series and the invoking twin's install command at the plugin's version (byte-exact per twin, plain and prerelease) | 1 | `doctor-plugin-mismatch`, `doctor-plugin-newer-minor`, `doctor-plugin-other-major`, `doctor-plugin-huge-component-mismatch`, `doctor-plugin-mismatch-python`, `doctor-plugin-mismatch-typescript`, `doctor-plugin-mismatch-prerelease-python`, `doctor-plugin-mismatch-prerelease-typescript` |
+| *(new)* `--plugin` series older than the tools': names the plugin update command | 1 | `doctor-plugin-behind` |
+| *(new)* `--plugin` series newer than the tools' (newer minor, other major, a 400-digit minor), naming the plugin's series and the invoking twin's install command at the plugin's version (byte-exact per twin, plain and prerelease) | 1 | `doctor-plugin-newer-minor`, `doctor-plugin-other-major`, `doctor-plugin-huge-component-mismatch`, `doctor-plugin-mismatch-python`, `doctor-plugin-mismatch-typescript`, `doctor-plugin-mismatch-prerelease-python`, `doctor-plugin-mismatch-prerelease-typescript` |
 | *(new)* `--plugin`: no manifest at or above DIR; manifest not valid JSON (syntax, `NaN`, BOM, invalid UTF-8), not an object, no or non-string `version`, `version` with a lone surrogate, or not `<digits>.<digits>.<rest>` (two components, `v` prefix, empty rest, non-ASCII digit, an escaped surrogate pair) | 1 | `doctor-plugin-not-found`, `doctor-plugin-invalid-json`, `doctor-plugin-nan`, `doctor-plugin-bom`, `doctor-plugin-invalid-utf8`, `doctor-plugin-not-an-object`, `doctor-plugin-no-version`, `doctor-plugin-version-not-string`, `doctor-plugin-lone-surrogate`, `doctor-plugin-surrogate-pair`, `doctor-plugin-version-two-components`, `doctor-plugin-version-v-prefix`, `doctor-plugin-version-empty-rest`, `doctor-plugin-version-non-ascii-digit` |
 | *(new)* `--plugin` without a value | 2 | `doctor-usage-plugin-without-value` |
 | *(new)* `--twin` (internal option) prints `<language> <version> <contract-hash>`, per twin | 0 | `doctor-twin-identity-python`, `doctor-twin-identity-typescript` |
@@ -280,12 +281,12 @@ restructure; their goldens are hand-written.
 | *(new)* a format refusal is the problem line and skips the config checks (no schema error for a newer key, no config-vs-disk findings, no language executables); the version, local-file and required-executable checks still run | 1 | `doctor-format-newer-unknown-key`, `doctor-format-older`, `doctor-format-missing-require-config`, `doctor-format-missing-plugin-mismatch`, `doctor-format-missing-other-checks-run` |
 
 `--contract-hash` *(new)* prints a value that changes with `shared/`; it is pinned by `tests/test_contract.py`.
-| *(new)* no `dr-doctor` on `PATH`: one finding naming it and the invoking twin's la install command, which installs the dr commands too | 1 | `doctor-la-dr-missing-python`, `doctor-la-dr-missing-typescript` |
-| *(new)* the first `dr-doctor` on `PATH` reports another version: one finding naming both versions and the install command | 1 | `doctor-la-dr-version-mismatch` |
-| *(new)* the first `dr-doctor` on PATH reports another dr contract hash: one finding naming both identities and the invoking twin's la install command | 1 | `doctor-la-dr-hash-mismatch` |
-| *(new)* the first `dr-doctor` on `PATH` matches the invoking language, version and dr hash: no dr finding | 0 | `doctor-la-dr-match-python`, `doctor-la-dr-match-typescript` |
+| *(new)* no `trmv-doctor` on `PATH`: one finding naming it and the invoking twin's la install command, which installs the trmv commands too | 1 | `doctor-la-trmv-missing-python`, `doctor-la-trmv-missing-typescript` |
+| *(new)* the first `trmv-doctor` on `PATH` reports another version: one finding naming both versions and the install command | 1 | `doctor-la-trmv-version-mismatch` |
+| *(new)* the first `trmv-doctor` on PATH reports another trmv contract hash: one finding naming both identities and the invoking twin's la install command | 1 | `doctor-la-trmv-hash-mismatch` |
+| *(new)* the first `trmv-doctor` on `PATH` matches the invoking language, version and trmv hash: no trmv finding | 0 | `doctor-la-trmv-match-python`, `doctor-la-trmv-match-typescript` |
 | *(new)* both config files: the both-files problem once, replacing format, schema and consistency checks | 1 | `doctor-la-both-files` |
-| *(new)* `--require-config` in a dr-only repo: the la missing-config finding | 1 | `doctor-la-require-config-dr-only` |
+| *(new)* `--require-config` in a trmv-only repo: the la missing-config finding | 1 | `doctor-la-require-config-trmv-only` |
 
 ## la-check-conventions
 
@@ -370,36 +371,39 @@ restructure; their goldens are hand-written.
 | `--range`: added, removed, unchanged, new file; repo-relative ref paths | 0 | `count-comments-range`, `count-comments-range-paths-are-repo-relative` |
 | usage: no args; `--range` with too few args | 2 | `count-comments-usage-no-args`, `count-comments-range-too-few-args` |
 
-## la-typecheck (deprecated alias of dr-typecheck)
+## la-typecheck (deprecated alias of trmv-typecheck)
 
 | Branch | Exit | Cases |
 |---|---|---|
-| *(new)* the alias: `dr-typecheck`'s stdout and exit, its stderr after one deprecation line naming `dr-typecheck` and `0.14.0` | 1 | `typecheck-alias-python-new-errors` |
+| *(new)* the alias: `trmv-typecheck`'s stdout and exit, its stderr after one deprecation line naming `trmv-typecheck` and `0.14.0` | 1 | `typecheck-alias-python-new-errors` |
 | *(new)* the line once on a mixed repo, before the python header (forwarded section silent) | 1 | `typecheck-alias-mixed-deprecation-once` |
 | *(new)* write mode through the alias | 0 | `typecheck-alias-write-baseline` |
 | *(new)* no line under `LA_FORWARDED=1`, plain or with the internal `--language` | 0 | `typecheck-alias-forwarded-no-line`, `typecheck-alias-forwarded-language-no-line` |
 | *(new)* `--help`: no line | 0 | `typecheck-alias-help` |
-| *(new)* a usage error: `dr-typecheck`'s, no line | 2 | `typecheck-alias-usage-error` |
+| *(new)* a usage error: `trmv-typecheck`'s, no line | 2 | `typecheck-alias-usage-error` |
 
 ## Review shims and their bundled scripts
 
 | Branch | Exit | Cases |
 |---|---|---|
-| review shims ignore the config (no config, invalid config) | 0 | `shim-fetch-coderabbit-threads-disabled`, `shim-reply-invalid-coderabbit-disabled`, `shim-fetch-coderabbit-threads-config-invalid`, `shim-reply-invalid-coderabbit-config-invalid`, `shim-reply-to-pr-thread-ignores-config`, `shim-fetch-failed-pr-checks-ignores-config`, `shim-wait-for-reviews-ignores-config` |
-| fetch-coderabbit-threads: threads + nitpicks + outside-diff; all authors; argument and repo errors | 0/2 | `shim-fetch-coderabbit-threads-ok`, `shim-fetch-coderabbit-threads-all-authors`, `shim-fetch-coderabbit-threads-bad-pr`, `shim-fetch-coderabbit-threads-bad-repo`, `shim-fetch-coderabbit-threads-unknown-flag`, `shim-fetch-coderabbit-threads-repo-autodetect-fails` |
+| review shims ignore the config (no config, invalid config) | 0 | `shim-fetch-review-comments-disabled`, `shim-reply-invalid-coderabbit-disabled`, `shim-fetch-review-comments-config-invalid`, `shim-reply-invalid-coderabbit-config-invalid`, `shim-reply-to-pr-thread-ignores-config`, `shim-fetch-failed-pr-checks-ignores-config`, `shim-wait-for-reviews-ignores-config` |
+| fetch-review-comments: threads (every author) + nitpicks + outside-diff; argument and repo errors | 0/2 | `shim-fetch-review-comments-ok`, `shim-fetch-review-comments-bad-pr`, `shim-fetch-review-comments-bad-repo`, `shim-fetch-review-comments-unknown-flag`, `shim-fetch-review-comments-repo-autodetect-fails`, `shim-fetch-review-comments-pr-zero`, `shim-fetch-review-comments-repo-extra-slash` |
+| *(new)* fetch-review-comments: every author but the logged-in user (review bodies, conversation comments; CodeRabbit's review body and whitespace-only bodies left out); a thread answered by its last comment; a comment answered by a later `Re: <url>` first line, not by a mention or an older one; a deleted account is `ghost`; every page read | 0 | `shim-fetch-review-comments-every-author`, `shim-fetch-review-comments-thread-answered`, `shim-fetch-review-comments-re-line-answered`, `shim-fetch-review-comments-older-reply`, `shim-fetch-review-comments-ghost`, `shim-fetch-review-comments-several-pages`, `shim-fetch-review-comments-reply-same-second` |
+| *(new)* fetch-review-comments: `--all-authors` is a usage error; the logged-in user unreadable fails the command | 2/1 | `shim-fetch-review-comments-all-authors-rejected`, `shim-fetch-review-comments-self-unreadable` |
 | reply-invalid-coderabbit: mention prepended; empty body | 0/2 | `shim-reply-invalid-coderabbit-ok`, `shim-reply-invalid-coderabbit-empty-body` |
-| reply-to-pr-thread: URL; explicit ids; review-summary URL; bad URL; empty body; bad id | 0/2 | `shim-reply-to-pr-thread-ok`, `shim-reply-to-pr-thread-explicit-ids`, `shim-reply-to-pr-thread-review-summary-url`, `shim-reply-to-pr-thread-bad-url`, `shim-reply-to-pr-thread-empty-body`, `shim-reply-to-pr-thread-bad-comment-id` |
-| fetch-failed-pr-checks: failures with logs; full-log fallback; none; argument errors | 0/2 | `shim-fetch-failed-pr-checks-ok`, `shim-fetch-failed-pr-checks-full-log-fallback`, `shim-fetch-failed-pr-checks-none`, `shim-fetch-failed-pr-checks-bad-pr`, `shim-fetch-failed-pr-checks-bad-max-log` |
+| reply-to-pr-thread: URL (to github.com); explicit ids; bad URL; empty body; bad id; PR 0 | 0/2 | `shim-reply-to-pr-thread-ok`, `shim-reply-to-pr-thread-explicit-ids`, `shim-reply-to-pr-thread-bad-url`, `shim-reply-to-pr-thread-empty-body`, `shim-reply-to-pr-thread-bad-comment-id`, `shim-reply-to-pr-thread-pr-zero` |
+| *(new)* reply-to-pr-thread: a review-body or conversation-comment URL posts a `Re: <url>` conversation comment; an empty body is refused for it too | 0/2 | `shim-reply-to-pr-thread-review-body`, `shim-reply-to-pr-thread-conversation-comment`, `shim-reply-to-pr-thread-review-empty-body` |
+| fetch-failed-pr-checks: failures with logs; full-log fallback; none; argument errors | 0/2 | `shim-fetch-failed-pr-checks-ok`, `shim-fetch-failed-pr-checks-full-log-fallback`, `shim-fetch-failed-pr-checks-none`, `shim-fetch-failed-pr-checks-bad-pr`, `shim-fetch-failed-pr-checks-bad-max-log`, `shim-fetch-failed-pr-checks-pr-zero` |
 | *(new)* fetch-failed-pr-checks: job-log API excerpt of the failed step (to its last `##[error]` and that message's untimestamped continuation) | 0 | `shim-fetch-failed-pr-checks-api-step`, `shim-fetch-failed-pr-checks-api-step-error-continuation` |
 | *(new)* fetch-failed-pr-checks: job-log API `##[error]` lines + tail (no failed step; step metadata unreadable) | 0 | `shim-fetch-failed-pr-checks-api-errors-tail`, `shim-fetch-failed-pr-checks-api-no-metadata` |
 | *(new)* fetch-failed-pr-checks: no excerpt, each attempt with its reason (job; run only) | 0 | `shim-fetch-failed-pr-checks-no-log`, `shim-fetch-failed-pr-checks-run-only` |
 | *(new)* fetch-failed-pr-checks: log fetching off (`--max-log-lines 0`) | 0 | `shim-fetch-failed-pr-checks-max-log-zero` |
 | *(new)* fetch-failed-pr-checks `--check`: by Details URL among same-named checks; by name; no match (another value; an empty value, either form); missing value | 0/2 | `shim-fetch-failed-pr-checks-check-by-url`, `shim-fetch-failed-pr-checks-check-by-name`, `shim-fetch-failed-pr-checks-check-no-match`, `shim-fetch-failed-pr-checks-check-empty-value`, `shim-fetch-failed-pr-checks-check-empty-equals`, `shim-fetch-failed-pr-checks-check-missing-value` |
-| wait-for-reviews: CodeRabbit absent (no check, no comment); summary covers HEAD; rate limited (latest status on HEAD, beside stale summary text and a newer reply); gate fails closed (gh error; malformed rollup); no PR; repo auto-detect fails | 0/3/1/64/2 | `shim-wait-for-reviews-coderabbit-absent`, `shim-wait-for-reviews-summary-covers-head`, `shim-wait-for-reviews-rate-limited`, `shim-wait-for-reviews-gate-fails-closed`, `shim-wait-for-reviews-malformed-rollup`, `shim-wait-for-reviews-requires-pr`, `shim-wait-for-reviews-repo-autodetect-fails` |
+| wait-for-reviews: CodeRabbit absent (no check, no comment); summary covers HEAD; rate limited (latest status on HEAD, beside stale summary text and a newer reply); gate fails closed (gh error; malformed rollup); no, non-numeric or zero PR; repo auto-detect fails | 0/3/1/64/2 | `shim-wait-for-reviews-coderabbit-absent`, `shim-wait-for-reviews-summary-covers-head`, `shim-wait-for-reviews-rate-limited`, `shim-wait-for-reviews-gate-fails-closed`, `shim-wait-for-reviews-malformed-rollup`, `shim-wait-for-reviews-requires-pr`, `shim-wait-for-reviews-bad-pr`, `shim-wait-for-reviews-pr-zero`, `shim-wait-for-reviews-repo-autodetect-fails` |
 | *(new)* wait-for-reviews: CodeRabbit present by comment only runs the settle; `--skip-coderabbit` is an unknown flag | 0/64 | `shim-wait-for-reviews-coderabbit-by-comment`, `shim-wait-for-reviews-skip-coderabbit-rejected` |
 | *(new)* pr-reviewers: CodeRabbit by status check / by comment; no bots | 0 | `shim-pr-reviewers-coderabbit-by-status`, `shim-pr-reviewers-coderabbit-by-comment`, `shim-pr-reviewers-no-bots` |
 | *(new)* pr-reviewers: Sonar check (run or status context, case-insensitive); key from config, properties file, check URL, none | 0 | `shim-pr-reviewers-sonar-key-from-config`, `shim-pr-reviewers-sonar-key-from-properties`, `shim-pr-reviewers-sonar-key-from-url`, `shim-pr-reviewers-sonar-status-context`, `shim-pr-reviewers-sonar-without-key` |
-| *(new)* pr-reviewers: gh failure relayed, no JSON; missing or non-numeric PR | 2 | `shim-pr-reviewers-gh-fails`, `shim-pr-reviewers-requires-pr`, `shim-pr-reviewers-bad-pr` |
+| *(new)* pr-reviewers: gh failure relayed, no JSON; missing, non-numeric or zero PR | 2 | `shim-pr-reviewers-gh-fails`, `shim-pr-reviewers-requires-pr`, `shim-pr-reviewers-bad-pr`, `shim-pr-reviewers-pr-zero` |
 | *(new)* pr-reviewers: Sonar by a check suite on HEAD alone (no Sonar check run yet) | 0 | `shim-pr-reviewers-sonar-suite-only` |
 | *(new)* wait-for-reviews gate: a Sonar check suite on HEAD that is not `completed` is pending (alone, beside a completed Sonar check); a failed suites read never clears the gate | 1 | `shim-wait-for-reviews-sonar-suite-queued`, `shim-wait-for-reviews-sonar-suite-beside-completed-check`, `shim-wait-for-reviews-suite-read-fails` |
 | *(new)* wait-for-reviews CodeRabbit reviewed: `Review completed` status on HEAD; CodeRabbit review on HEAD; completed, then rate limited on the same HEAD | 0 | `shim-wait-for-reviews-status-completed`, `shim-wait-for-reviews-review-on-head`, `shim-wait-for-reviews-reviewed-then-rate-limited` |
@@ -410,7 +414,10 @@ restructure; their goldens are hand-written.
 | *(new)* wait-for-reviews: HEAD moves after its checks cleared, the wait restarts for the new HEAD | 0 | `shim-wait-for-reviews-head-moves` |
 | *(new)* wait-for-reviews: a check pending again on the same HEAD reopens the gate; the settle cap counts from the later clearance | 0 | `shim-wait-for-reviews-gate-recleared` |
 | *(new)* wait-for-reviews items: a failed check printed once (progress on stderr); a re-run job and a re-reported external status are new items; same-named checks are distinct; fallback keys (a check run without a Details URL, a status without `startedAt`); CodeRabbit and Sonar checks are not CI; `head-moved` before the new HEAD's items | 0 | `shim-wait-for-reviews-failed-job-once`, `shim-wait-for-reviews-rerun-job`, `shim-wait-for-reviews-status-rereported`, `shim-wait-for-reviews-same-named-checks`, `shim-wait-for-reviews-fallback-keys`, `shim-wait-for-reviews-bots-not-ci`, `shim-wait-for-reviews-head-moved-first` |
-| *(new)* wait-for-reviews items: CodeRabbit review comments and reviews with a body (not a human's, not an empty body); an edited comment is not printed again; HEAD's finished Sonar analysis | 0 | `shim-wait-for-reviews-coderabbit-items`, `shim-wait-for-reviews-edited-comment`, `shim-wait-for-reviews-sonar-done` |
+| *(new)* wait-for-reviews items: CodeRabbit's review comments, review with a body and summary comment (not the logged-in user's, not an empty body); an edited comment is not printed again; HEAD's finished Sonar analysis | 0 | `shim-wait-for-reviews-coderabbit-items`, `shim-wait-for-reviews-edited-comment`, `shim-wait-for-reviews-sonar-done` |
+| *(new)* wait-for-reviews comment items from every author but the logged-in user, without CodeRabbit; a deleted account is `ghost`; none until the logged-in user is read; every page of each list | 0 | `shim-wait-for-reviews-every-author`, `shim-wait-for-reviews-ghost`, `shim-wait-for-reviews-self-unread`, `shim-wait-for-reviews-multi-page` |
+| *(new)* wait-for-reviews merge conflict: only `merge-conflict` and exit 4 (a check running; during the settle; after `UNKNOWN`; beside a failed check and a comment; after `head-moved`; past the gate timeout; with a state file naming it) | 4 | `shim-wait-for-reviews-conflict-check-running`, `shim-wait-for-reviews-conflict-during-settle`, `shim-wait-for-reviews-unknown-then-conflict`, `shim-wait-for-reviews-conflict-no-other-item`, `shim-wait-for-reviews-head-moved-onto-conflict`, `shim-wait-for-reviews-conflict-beats-timeout`, `shim-wait-for-reviews-conflict-reported-again` |
+| *(new)* wait-for-reviews: `UNKNOWN` or a missing `mergeable` is no conflict | 0 | `shim-wait-for-reviews-unknown-keeps-polling`, `shim-wait-for-reviews-mergeable-missing` |
 | *(new)* wait-for-reviews state: a malformed or unreadable state file warns and counts as empty; one with no printed keys is empty; a failed write warns and the run continues; outside a git repository the keys are not persisted | 0 | `shim-wait-for-reviews-malformed-state`, `shim-wait-for-reviews-unreadable-state`, `shim-wait-for-reviews-empty-state`, `shim-wait-for-reviews-state-write-fails`, `shim-wait-for-reviews-outside-git` |
 | *(new)* wait-for-reviews: rate limited while checks run exits 3 once they finish; rate limited, then reviewed before they finish | 3/0 | `shim-wait-for-reviews-rate-limited-while-checks-run`, `shim-wait-for-reviews-rate-limited-then-reviewed` |
 
@@ -442,7 +449,7 @@ time or many paged responses. Those branches are pinned by `tests/test_review_sc
 | *(new)* the npm twin refuses a Python top-level facts request without starting any process | 2 | `twin-facts-top-level-non-native-python` |
 | *(new)* `la-arch-scaffold` through the PyPI twin gets TypeScript top-level facts from the npm twin | 0 | `twin-scaffold-forwarded-top-level` |
 | *(new)* schema-invalid top-level facts from the npm twin: protocol failure | 2 | `twin-scaffold-top-level-schema-invalid` |
-| *(new)* an la twin with la's version and la hash but another dr hash is skipped; the runner is probed | 0 | `twin-la-other-dr-runner-probed` |
+| *(new)* an la twin with la's version and la hash but another trmv hash is skipped; the runner is probed | 0 | `twin-la-other-trmv-runner-probed` |
 
 ## Excluded: crashes
 

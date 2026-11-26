@@ -44,7 +44,7 @@ def _removed_coderabbit_key(repo: Path) -> None:
 
 # The config-free review shims, by entry-point name (resolved lazily, so one missing entry fails alone).
 CONFIG_FREE = [
-    ("la_fetch_coderabbit_threads", "fetch-coderabbit-threads.sh"),
+    ("la_fetch_review_comments", "fetch-review-comments.sh"),
     ("la_reply_invalid_coderabbit", "reply-invalid-coderabbit.sh"),
     ("la_reply_to_pr_thread", "reply-to-pr-thread.sh"),
     ("la_fetch_failed_pr_checks", "fetch-failed-pr-checks.sh"),
@@ -86,7 +86,7 @@ def test_pr_reviewers_runs_its_bundled_script():
 def test_every_manifest_command_has_an_entry_point():
     scripts = {
         command
-        for member in ("dr", "la")
+        for member in ("trmv", "la")
         for command in tomllib.loads((PROJECT_ROOT.parent / member / "pyproject.toml").read_text(encoding="utf-8"))[
             "project"
         ]["scripts"]
