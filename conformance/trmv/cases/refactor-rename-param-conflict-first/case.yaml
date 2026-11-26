@@ -21,5 +21,4 @@ expect:
   files:
   - pkg/order_a_sub.py
   - pkg/order_base.py
-  - .ropeproject/history.json
 note: 'conflicts in two files: the first path, then the first offset'

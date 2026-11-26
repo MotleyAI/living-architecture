@@ -23,6 +23,5 @@ expect:
   files:
   - pkg/models.py
   - pkg/use.py
-  - .ropeproject/history.json
 golden: manual
 note: 'a rewritten key the call already holds: the name-conflict finding, nothing written'

@@ -20,6 +20,5 @@ expect:
   - pkg/models.py
   - pkg/rec.py
   - pkg/use.py
-  - .ropeproject/history.json
 golden: manual
 note: forward-reference strings follow the class (apply)

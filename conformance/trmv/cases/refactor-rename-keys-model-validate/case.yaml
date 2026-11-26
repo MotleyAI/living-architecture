@@ -23,6 +23,5 @@ expect:
   files:
   - pkg/models.py
   - pkg/use.py
-  - .ropeproject/history.json
 golden: manual
 note: model_validate, an unpacked dict, a subclass target, model_construct(**...); quote style kept

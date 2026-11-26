@@ -497,7 +497,7 @@ def test_a_failure_after_the_export_stops_the_server_and_keeps_the_cache(
     assert list((cache_dir / "occurrences").glob("*.json"))
 
 
-ROPE_FAILS = """\
+TWO_ENTRIES = """\
 def old() -> int:
     return 1
 
@@ -515,7 +515,7 @@ def use(x):
 def test_an_error_in_one_entrys_rules_refuses_that_entry(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
 ) -> None:
-    root = _project(tmp_path, {"pkg/a.py": ROPE_FAILS}, [
+    root = _project(tmp_path, {"pkg/a.py": TWO_ENTRIES}, [
         {"file": "pkg/a.py", "symbol": "old", "new_name": "new"},
         {"file": "pkg/a.py", "symbol": "B.other", "new_name": "another"},
     ])
@@ -523,7 +523,7 @@ def test_an_error_in_one_entrys_rules_refuses_that_entry(
 
     def failing(self: SymbolRename, index: object, facts: object) -> None:
         if self.old == "old":
-            clash = ROPE_FAILS.index("other")
+            clash = TWO_ENTRIES.index("other")
             self.edits.append(TextEdit(path="pkg/a.py", start=clash, end=clash + len("other"), new_text="clash"))
             raise RefactorError(message("refactor.cannot-rename"))
         index_edits(self, index, facts)  # pyright: ignore[reportArgumentType]
@@ -536,3 +536,16 @@ def test_an_error_in_one_entrys_rules_refuses_that_entry(
     closing = message("refactor.blindspots", count=1, names=".other")
     assert err == f"{entry_refusal('pkg/a.py old', message('refactor.cannot-rename'))}\n{blind}\n{closing}\n"
     assert file_tree(root) == before
+
+
+def test_a_symbol_rename_map_applies(tmp_path: Path, monkeypatch: pytest.MonkeyPatch,
+                                     capsys: pytest.CaptureFixture[str]) -> None:
+    root = write_project(tmp_path / "proj", {
+        "pkg/a.py": "def foo() -> int:\n    return 1\n\n\nclass Box:\n    size: int = 0\n",
+        "pkg/b.py": "from pkg.a import Box, foo\n\n\ndef use(b: Box) -> int:\n    return foo() + b.size\n",
+        "map.yaml": "- {file: pkg/a.py, symbol: foo, new_name: bar}\n- {file: pkg/a.py, symbol: Box.size, new_name: width}\n",
+    })
+    code, _out, err = run(root, ["--apply", "rename-map", "map.yaml"], monkeypatch, capsys)
+    assert (code, err) == (0, ""), err
+    assert (root / "pkg" / "b.py").read_text(encoding="utf-8") == (
+        "from pkg.a import Box, bar\n\n\ndef use(b: Box) -> int:\n    return bar() + b.width\n")

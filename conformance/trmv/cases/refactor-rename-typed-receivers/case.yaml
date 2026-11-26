@@ -20,7 +20,6 @@ expect:
   - pkg/a.py
   - pkg/models.py
   - pkg/use.py
-  - .ropeproject/history.json
 golden: manual
 note: 'calls through a parameter, self.x: T, a class-body attribute, a return annotation, an inferred local and an isinstance-narrowed
   receiver'

@@ -19,6 +19,5 @@ expect:
   files:
   - pkg/models.py
   - pkg/use.py
-  - .ropeproject/history.json
 golden: manual
 note: member dicts nested through list, dict values, Optional, Sequence, tuple, set, frozenset and a nested model

@@ -1,0 +1,23 @@
+kind: adapter
+languages:
+- python
+command: trmv-refactor
+args:
+- --apply
+- rename
+- --file
+- pkg/constructs.py
+- --symbol
+- tag
+- --new-name
+- mark
+git:
+- commit: init
+expect:
+  exit: 0
+  files:
+  - pkg/constructs.py
+  git_status: true
+golden: manual
+note: a function called inside annotations, lambda parameters, class keywords, try/else/finally, prefixed strings and
+  f-strings holding quotes, triple quotes included, is renamed at every call

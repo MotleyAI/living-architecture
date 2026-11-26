@@ -19,6 +19,5 @@ expect:
   files:
   - pkg/a.py
   - pkg/models.py
-  - .ropeproject/history.json
 golden: manual
 note: by default every declaration of the hierarchy and every call resolving to one

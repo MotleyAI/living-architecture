@@ -19,6 +19,5 @@ expect:
   files:
   - pkg/models.py
   - pkg/use.py
-  - .ropeproject/history.json
 golden: manual
 note: a field rename whose owner's base does not resolve (pydantic missing from the configured venv)

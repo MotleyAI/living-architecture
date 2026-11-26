@@ -23,6 +23,5 @@ expect:
   files:
   - pkg/models.py
   - pkg/use.py
-  - .ropeproject/history.json
 golden: manual
 note: Any, dict[str, Any], a union of two keyed classes and a type variable keep the key

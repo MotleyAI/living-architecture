@@ -20,5 +20,4 @@ expect:
   exit: 1
   files:
   - pkg/conflicts.py
-  - .ropeproject/history.json
 note: 'the body assigns a local of the new name: name-conflict'

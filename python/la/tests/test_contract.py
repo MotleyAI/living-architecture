@@ -635,12 +635,6 @@ NEW_TEMPLATES = {
     "refactor.resolution-changed":
         "{path}:{line}: {name} would not resolve as it does now, so nothing was refactored; move it by hand",
     "refactor.skipped": "{prog}: not a source file, skipped: {path}",
-    "refactor.rope-walk":
-        "rope cannot follow {path}:{line}, so nothing was refactored (a rope bug, not a source error);"
-        " trmv-compliance --select rope-walk lists every such file",
-    "compliance.rope-walk":
-        "{path}:{line}: rope-walk: rope cannot follow this construct, so trmv-refactor would refuse this file"
-        " (a rope bug, not a source error)",
     "compliance.tsconfig": "{path}: tsconfig: {flag} is not enabled",
     "compliance.explicit-any": "{path}:{line}: explicit-any: an `{any}` type — use a real type or `{top}`",
     "compliance.ts-untyped-def": "{path}:{line}: untyped-def: {name} is implicitly any",
@@ -744,8 +738,6 @@ REMOVED_TEMPLATES = {"c4-layout.migrate"}
 UNPRODUCED_BY_DESIGN = {
     "arch-migrate.rollback-failed": "no corpus case can fail a restore; pinned by the migrate rollback unit tests",
     "refactor.conflicting-edits": "TypeScript never returns differing rename edits across projects (node/test/refactor.test.ts)",
-    "refactor.rope-walk": "no known input reaches a walker gap; pinned by the rope-walk unit tests",
-    "compliance.rope-walk": "no known input reaches a walker gap; pinned by the rope-walk unit tests",
     "refactor.file-changed": "needs a concurrent edit no corpus case can make; pinned by the rename-union unit tests",
 }
 
@@ -971,7 +963,7 @@ def test_refactor_prose_extensions() -> None:
 def test_attr_blindspot_is_a_check_of_both_languages() -> None:
     languages = _shared_yaml("languages.yaml")
     assert languages["python"]["compliance_checks"] == ["untyped-def", "unannotated-attr", "explicit-any", "mock",
-                                                        "rope-walk", "attr-blindspot", "string-blindspot"]
+                                                        "attr-blindspot", "string-blindspot"]
     assert languages["typescript"]["compliance_checks"] == ["tsconfig", "explicit-any", "untyped-def", "mock",
                                                             "attr-blindspot", "string-blindspot"]
 

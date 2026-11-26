@@ -14,7 +14,6 @@ git:
 - commit: init
 expect:
   exit: 0
-note: imports inside the source's blocks stay; a TYPE_CHECKING import the moved code
-  needs gets a new block after the destination's leading import block (rope emptied
-  the source's block)
+note: imports inside the source's blocks stay; a TYPE_CHECKING import the moved code needs gets a new block after the destination's
+  leading import block
 golden: manual

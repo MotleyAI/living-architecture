@@ -1,0 +1,120 @@
+Renaming <tag> to <mark>:
+
+
+--- a/pkg/constructs.py
++++ b/pkg/constructs.py
+@@ -6,7 +6,7 @@
+ w = 3
+ 
+ 
+-def tag(value: object = "") -> str:
++def mark(value: object = "") -> str:
+     return str(value)
+ 
+ 
+@@ -19,70 +19,70 @@
+     pass
+ 
+ 
+-def kwonly(*, m: str = tag("(host)")) -> str:
++def kwonly(*, m: str = mark("(host)")) -> str:
+     return m
+ 
+ 
+-def annotated(p: Annotated[str | None, tag("t")] = None) -> str:
+-    return tag(p)
++def annotated(p: Annotated[str | None, mark("t")] = None) -> str:
++    return mark(p)
+ 
+ 
+-async def probe(p: Annotated[str | None, tag(value="param text")] = None) -> str:
++async def probe(p: Annotated[str | None, mark(value="param text")] = None) -> str:
+     """Docstring text."""
+-    return tag(p)
++    return mark(p)
+ 
+ 
+-def returns() -> Annotated[str, tag("(")]:
+-    return tag()
++def returns() -> Annotated[str, mark("(")]:
++    return mark()
+ 
+ 
+-def star(*s: Annotated[str, tag("(")], **k: Annotated[str, tag(")")]) -> str:
+-    return tag(s)
++def star(*s: Annotated[str, mark("(")], **k: Annotated[str, mark(")")]) -> str:
++    return mark(s)
+ 
+ 
+-def emoji(s: str = "😀", p: Annotated[str | None, tag("(")] = None) -> Annotated[str, "é("]:
+-    return tag(s)
++def emoji(s: str = "😀", p: Annotated[str | None, mark("(")] = None) -> Annotated[str, "é("]:
++    return mark(s)
+ 
+ 
+-f: Callable[..., str] = lambda e, /, g=tag(")"), *h, i=tag("("), **j: tag(e)
+-n = tag(f"{d}" "(")
++f: Callable[..., str] = lambda e, /, g=mark(")"), *h, i=mark("("), **j: mark(e)
++n = mark(f"{d}" "(")
+ (checks,) = (
+-    tag(
++    mark(
+         "SELECT count() FROM system.query_log WHERE type = 'QueryFinish' "
+-        f"AND user = '{tag(user)}' "
++        f"AND user = '{mark(user)}' "
+         "AND query LIKE '%getSetting(%readonly%'"
+     ),
+ )
+-o = f"{tag(a)!r:>{w}} {b=} {f'{tag(c)}('}" ")" "é("
++o = f"{mark(a)!r:>{w}} {b=} {f'{mark(c)}('}" ")" "é("
+ 
+ 
+-class A(Base, metaclass=Meta, x=tag(")")):
++class A(Base, metaclass=Meta, x=mark(")")):
+     pass
+ 
+ 
+ try:
+-    t1 = tag("(")
++    t1 = mark("(")
+ except ValueError:
+-    t2 = tag(")")
++    t2 = mark(")")
+ else:
+-    t3 = tag("(")
++    t3 = mark("(")
+ finally:
+-    t4 = tag(")")
++    t4 = mark(")")
+ 
+-r = tag(rb"(" + Rb"(" + bR")" + br")")
++r = mark(rb"(" + Rb"(" + bR")" + br")")
+ 
+ 
+ def trampoline(body: str) -> str:
+-    return f"#!/bin/sh\n'''exec' '{tag(sys.executable)}' \"$0\" \"$@\"\n' '''\n{body}"
++    return f"#!/bin/sh\n'''exec' '{mark(sys.executable)}' \"$0\" \"$@\"\n' '''\n{body}"
+ 
+ 
+-q = f'{tag(a)}"""{b}'
+-s = f"'''{tag(y)}" + f"{y}'''" + f"{y}'''{y}" + f"'''" + f'"""{a}' + f'{a}"""'
+-t = f"""{tag(a)}'''{b}""" + f'''{a}"""{tag(b)}'''
+-u = "'''" f"{tag(y)}" "'''" + rf"'''{a}" + Rf'{a}"""' + fR"""{tag(a)}'''""" + F"'''{a}" + RF'{tag(a)}"""'
+-v = f"{{'''}} {tag(y)}" + f"{a}""" + (f"{tag(a)}"  # """ ''' " '
++q = f'{mark(a)}"""{b}'
++s = f"'''{mark(y)}" + f"{y}'''" + f"{y}'''{y}" + f"'''" + f'"""{a}' + f'{a}"""'
++t = f"""{mark(a)}'''{b}""" + f'''{a}"""{mark(b)}'''
++u = "'''" f"{mark(y)}" "'''" + rf"'''{a}" + Rf'{a}"""' + fR"""{mark(a)}'''""" + F"'''{a}" + RF'{mark(a)}"""'
++v = f"{{'''}} {mark(y)}" + f"{a}""" + (f"{mark(a)}"  # """ ''' " '
+      """x""")
+ x = f"""
+-'''{tag(a)}
++'''{mark(a)}
+ '''
+-""" + f"\"\"\"{tag(a)}" + f'\'\'\'{a}\''
++""" + f"\"\"\"{mark(a)}" + f'\'\'\'{a}\''
+
+
+
+APPLIED. 1 file(s) changed:
+  pkg/constructs.py

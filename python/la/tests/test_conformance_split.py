@@ -15,7 +15,7 @@ REPO_ROOT = next(p for p in Path(__file__).resolve().parents if (p / "shared").i
 CORPUS = REPO_ROOT / "conformance"
 PACKAGES = ("trmv", "la")
 UNPRODUCED_BY_DESIGN = {
-    "trmv": {"refactor.conflicting-edits", "refactor.rope-walk", "compliance.rope-walk", "refactor.file-changed"},
+    "trmv": {"refactor.conflicting-edits", "refactor.file-changed"},
     "la": {"arch-migrate.rollback-failed"},
 }
 

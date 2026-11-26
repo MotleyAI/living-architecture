@@ -18,6 +18,5 @@ expect:
   files:
   - pkg/a.py
   - pkg/b.py
-note: a source with a byte order mark keeps it; the destination gets none (rope crashed
-  on the mark)
+note: a source with a byte order mark keeps it; the destination gets none
 golden: manual

@@ -32,7 +32,7 @@ describe('trmv-compliance kinds', () => {
 
   it('lists the attribute checks of each language', () => {
     const sorted = (id: string): string[] => (language(id).compliance_checks as string[]).toSorted();
-    expect(sorted('python')).toEqual(['attr-blindspot', 'explicit-any', 'mock', 'rope-walk', 'string-blindspot', 'unannotated-attr', 'untyped-def']);
+    expect(sorted('python')).toEqual(['attr-blindspot', 'explicit-any', 'mock', 'string-blindspot', 'unannotated-attr', 'untyped-def']);
     expect(sorted('typescript')).toEqual(['attr-blindspot', 'explicit-any', 'mock', 'string-blindspot', 'tsconfig', 'untyped-def']);
   });
 });

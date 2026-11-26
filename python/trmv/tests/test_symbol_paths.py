@@ -320,7 +320,6 @@ def test_dry_run_by_path_writes_nothing(
     assert code == 0
     assert message("refactor.dry-run", count=2) in out
     assert file_tree(root) == before
-    assert not (root / ".ropeproject").exists()
 
 
 def test_move_symbol_by_path(tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]) -> None:

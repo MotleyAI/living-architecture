@@ -33,7 +33,7 @@ COMMAND_PACKAGES = [
     "trmv.refactor", "trmv.twin", "trmv.typecheck",
 ]
 HEAVY = [
-    "rope", "trmv.refactor", "trmv.typecheck",
+    "trmv.refactor", "trmv.typecheck",
     *(f"living_architecture.{p}" for p in ("archcheck", "c4", "conventions", "affected")),
 ]
 SHIMS = ["la-fetch-review-comments", "la-reply-invalid-coderabbit", "la-reply-to-pr-thread", "la-fetch-failed-pr-checks",

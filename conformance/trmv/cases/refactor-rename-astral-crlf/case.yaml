@@ -19,6 +19,5 @@ expect:
   files:
   - pkg/models.py
   - pkg/rec.py
-  - .ropeproject/history.json
 golden: manual
 note: a reference after astral and non-ASCII characters in a CRLF file with no final newline

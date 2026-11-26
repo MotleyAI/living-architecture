@@ -14,7 +14,6 @@ git:
 - commit: init
 expect:
   exit: 0
-note: an importer star-importing the source and another module gets the moved name
-  after the source's star; the moved code follows the destination's docstring (rope
-  put it above)
+note: an importer star-importing the source and another module gets the moved name after the source's star; the moved code
+  follows the destination's docstring
 golden: manual

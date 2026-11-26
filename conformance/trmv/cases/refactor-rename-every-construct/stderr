@@ -1,0 +1,8 @@
+[resolve]
+[checks]
+[references]
+[references 1/1] entry 1: tag -> mark
+[rules]
+[rules 1/1] entry 1: tag -> mark: clean
+[conflicts]
+[write]

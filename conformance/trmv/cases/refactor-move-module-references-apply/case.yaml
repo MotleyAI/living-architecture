@@ -35,6 +35,5 @@ expect:
   - tests/test_unsorted.py
   - pkg/sql/client.py
   - pkg/database/client.py
-  - .ropeproject/history.json
 golden: manual
 note: the written files keep every byte outside the references, including CRLF endings and a missing final newline

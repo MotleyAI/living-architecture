@@ -20,6 +20,5 @@ expect:
   exit: 0
   files:
   - pkg/lam.py
-  - .ropeproject/history.json
 golden: manual
 note: 'a lambda parameter is renamed with every use its lambda binds'

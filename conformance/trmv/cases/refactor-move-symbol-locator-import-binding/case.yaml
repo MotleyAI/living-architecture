@@ -20,6 +20,5 @@ expect:
   - pkg/use.py
   - pkg/engine.py
   - pkg/dest.py
-note: --symbol on an import binding is not followed to the declaring file; refused
-  naming --file (rope moved Engine out of pkg/engine.py)
+note: --symbol on an import binding is not followed to the declaring file; refused naming --file
 golden: manual

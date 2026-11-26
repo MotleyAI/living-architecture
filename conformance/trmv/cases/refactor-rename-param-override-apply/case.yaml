@@ -21,5 +21,4 @@ expect:
   files:
   - pkg/hier_base.py
   - pkg/hier_sub.py
-  - .ropeproject/history.json
 note: the override rename applied

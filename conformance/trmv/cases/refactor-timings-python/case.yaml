@@ -21,6 +21,5 @@ expect:
   files:
   - pkg/a.py
   - pkg/b.py
-  - .ropeproject/history.json
 golden: manual
 note: '--timings on a Python rename: its stdout and stderr unchanged, then the phases that ran in list order and total'

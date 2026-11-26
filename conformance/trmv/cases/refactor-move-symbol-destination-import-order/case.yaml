@@ -14,6 +14,5 @@ git:
 - commit: init
 expect:
   exit: 0
-note: the destination gains __future__ first, then stdlib, third-party and project
-  imports after its leading block (rope dropped __future__)
+note: the destination gains __future__ first, then stdlib, third-party and project imports after its leading block
 golden: manual

@@ -14,5 +14,5 @@ git:
 - commit: init
 expect:
   exit: 0
-note: 'a name the moved code reads through a first-party star import: the destination imports it by name (rope added none, leaving C unbound)'
+note: 'a name the moved code reads through a first-party star import: the destination imports it by name'
 golden: manual

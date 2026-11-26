@@ -89,24 +89,24 @@ def test_export_requests_do_not_grow_with_entries(
     assert counts == [exports, exports]
 
 
-ROPE_ONLY = {
+STATIC_ONLY = {
     "pkg/a.py": "def foo() -> int:\n    return 1\n",
     "scripts/use.py": "from pkg.a import foo\n\nfoo()\n",
     "pyrightconfig.json": '{"executionEnvironments": [{"root": "scripts"}]}\n',
 }
 
 
-def test_a_map_with_an_entry_rope_resolves_sends_the_same_requests(
+def test_a_map_with_an_entry_only_python_s_import_rules_resolve_sends_the_same_requests(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
 ) -> None:
     entries = [{"file": "pkg/a.py", "symbol": "foo", "new_name": "bar"}]
     requests, (code, out, err), _root = _counted(
-        tmp_path, "rope", {**ROPE_ONLY, "map.yaml": _map(entries)}, ["rename-map", "map.yaml"], monkeypatch, capsys)
+        tmp_path, "static", {**STATIC_ONLY, "map.yaml": _map(entries)}, ["rename-map", "map.yaml"], monkeypatch, capsys)
     assert (code, err) == (0, ""), err
     assert "+from pkg.a import bar\n" in out
     assert "+bar()\n" in out
     resolved, (code, _out, err), _root = _counted(
-        tmp_path, "resolved", {**{k: v for k, v in ROPE_ONLY.items() if k != "pyrightconfig.json"},
+        tmp_path, "resolved", {**{k: v for k, v in STATIC_ONLY.items() if k != "pyrightconfig.json"},
                                "map.yaml": _map(entries)}, ["rename-map", "map.yaml"], monkeypatch, capsys)
     assert (code, err) == (0, ""), err
     assert requests.per_occurrence() == {}

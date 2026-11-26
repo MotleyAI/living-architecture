@@ -44,7 +44,7 @@ def test_a_member_renamed_onto_a_name_a_library_base_declares(
 def test_a_member_renamed_onto_a_name_a_project_ancestor_declares_through_a_cast_base(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
 ) -> None:
-    # rope evaluates the cast to a builtin object; the checker to Root.
+    # The checker evaluates the cast base to Root.
     root = write_project(tmp_path / "proj", {
         "pkg/root.py": "class Root:\n    def new(self) -> int:\n        return 0\n",
         "pkg/m.py": (

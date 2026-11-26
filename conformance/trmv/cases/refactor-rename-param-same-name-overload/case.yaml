@@ -21,5 +21,4 @@ expect:
   files:
   - pkg/ovl.py
   - pkg/ovl_use.py
-  - .ropeproject/history.json
 note: a rename to the old name in an overload group changes nothing
