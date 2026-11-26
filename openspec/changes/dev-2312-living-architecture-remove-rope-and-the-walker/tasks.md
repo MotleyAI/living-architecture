@@ -1,5 +1,5 @@
 Calibration notes (read first):
-- Paths are DEV-2320's layout (`python/dr/...`, `shared/dr/`, `conformance/dr/`, `plugin/dr/`, `node/dr/`); where
+- Paths are DEV-2320's layout (`python/trmv/...`, `shared/trmv/`, `conformance/trmv/`, `plugin/trmv/`, `node/trmv/`); where
   DEV-2320 placed a file elsewhere, its location wins (design.md, Context).
 - Group 0 runs before any test is written. Never rebase or stash; a merge message's first line names the merged ref in
   single quotes (`Merge branch 'origin/main' …`).
@@ -12,8 +12,8 @@ Calibration notes (read first):
 
 ## 0. Base
 
-- [ ] 0.1 When the user says DEV-2320 is ready, merge it into this branch (origin/main if its PR has merged, else its branch), then check `git tag` and `scripts/release-check`: if any 0.13.x has shipped, STOP and ask the user (design decision 9); verify `uv sync` in `python/` and `npm ci` in `node/` succeed
-- [ ] 0.2 Run `rg -n -i '\brope|rope[_-]|_rope|WalkerGap|walker[- ]gap' python node shared plugin docs conformance openspec/specs scripts .github` (ignoring durations files and vendored snapshots) and map every hit to a task below or to a kept hit of design decisions 1 and 3; STOP and ask about any hit that maps to neither; re-check that the `deterministic-refactor` skill holds no rope text
+- [x] 0.1 Merge origin/main (it carries DEV-2320 and the trmv rename), then check `git tag`: if v0.15.0 has shipped, STOP and ask the user (design decision 9); verify `uv sync --all-packages` in `python/` and `npm ci` in `node/` succeed
+- [ ] 0.2 Run `rg -n -i '\brope|rope[_-]|_rope|WalkerGap|walker[- ]gap' python node shared plugin docs conformance openspec/specs scripts .github` (ignoring durations files and vendored snapshots) and map every hit to a task below or to a kept hit of design decisions 1 and 3; STOP and ask about any hit that maps to neither; re-check that the `trmv:rename-move` skill holds no rope text
 
 ## 1. Tests
 
@@ -27,16 +27,16 @@ Calibration notes (read first):
 
 ## 2. Shared contract
 
-- [ ] 2.1 In `shared/dr`: remove `refactor.rope-walk` and `compliance.rope-walk` from `findings.yaml`, `rope-walk` from `languages.yaml` `compliance_checks` and from the `cli.yaml` `--select` help, "rope's moves" from the `cli.yaml` refactor description; reword the `vectors/diff.yaml` header; run `scripts/sync-shared`; verify `scripts/sync-shared --check`, the drift tests, and that `dr-doctor --contract-hash`, `la-doctor`'s dr hash and every snapshot agree
+- [ ] 2.1 In `shared/trmv`: remove `refactor.rope-walk` and `compliance.rope-walk` from `findings.yaml`, `rope-walk` from `languages.yaml` `compliance_checks` and from the `cli.yaml` `--select` help, "rope's moves" from the `cli.yaml` refactor description; reword the `vectors/diff.yaml` header; run `scripts/sync-shared`; verify `scripts/sync-shared --check`, the drift tests, and that `trmv-doctor --contract-hash`, `la-doctor`'s trmv hash and every snapshot agree
 
 ## 3. Module rename
 
-- [ ] 3.1 Rename `refactor/rope_refactor.py` to `refactor/python_refactor.py` with `dr-refactor` (a module rename), following the `deterministic-refactor` skill (dry-run, review, `--apply`, the gate); verify `dr-typecheck` against its baseline and the local test scope
+- [ ] 3.1 Rename `refactor/rope_refactor.py` to `refactor/python_refactor.py` with `trmv-refactor` (a module rename), following the `trmv:rename-move` skill (dry-run, review, `--apply`, the gate); verify `trmv-typecheck` against its baseline and the local test scope
 
 ## 4. Remove rope
 
 - [ ] 4.1 Delete `refactor/rope_patches.py`; remove the walker-gap check from a move's `checks` phase, the `WalkerGap` handler, `walker_gaps`, the `rope-walk` compliance check and every helper that only rope needed; verify the tests of groups 1 and 2 pass
-- [ ] 4.2 Remove `rope>=1.15` from `python/dr/pyproject.toml`, relock `python/uv.lock`, reword the "imports (rope)" comment in `python/pyproject.toml`; verify `uv sync --locked`, that `import rope` fails in the workspace venv, and the local test scope
+- [ ] 4.2 Remove `rope>=1.15` from `python/trmv/pyproject.toml`, relock `python/uv.lock`, reword the "imports (rope)" comment in `python/pyproject.toml`; verify `uv sync --locked`, that `import rope` fails in the workspace venv, and the local test scope
 
 ## 5. Rewording
 
@@ -45,12 +45,12 @@ Calibration notes (read first):
 
 ## 6. Docs and the language reference
 
-- [ ] 6.1 `docs/refactoring-internals.md`: the rope node out of the diagram, its table row out, the "being removed" sentence replaced by a pointer to the design doc, one line documenting that the project's `[tool.rope]` table sets source folders, the Python path and ignored resources; `docs/deterministic-refactoring.md`: `rope-walk` out of the compliance table; `docs/python-refactoring-design.md`: past tense, "How the change is made safely" dropped; verify the docs/links tests
-- [ ] 6.2 `plugin/dr/languages/python.md`: delete exactly the approved `rope-walk` bullet (design decision 4); verify the skills tests and `npx -y @anthropic-ai/claude-code plugin validate plugin/dr`
+- [ ] 6.1 `docs/refactoring-internals.md`: the rope node out of the diagram, its table row out, the "being removed" sentence replaced by a pointer to the design doc, one line documenting that the project's `[tool.rope]` table sets source folders, the Python path and ignored resources; `docs/rename-and-move.md`: `rope-walk` out of the compliance table; `docs/python-refactoring-design.md`: past tense, "How the change is made safely" dropped; verify the docs/links tests
+- [ ] 6.2 `plugin/trmv/languages/python.md`: delete exactly the approved `rope-walk` bullet (design decision 4); verify the skills tests and `npx -y @anthropic-ai/claude-code plugin validate plugin/trmv`
 
 ## 7. Finish
 
 - [ ] 7.1 Prune the deleted tests' entries from the pytest-split durations files; verify no entry names a test that no longer exists
-- [ ] 7.2 Re-run the rope grep of task 0.2; verify only the kept hits remain; re-check the 0.13.x tag precondition of task 0.1
-- [ ] 7.3 Run the enforcement bundle (`la-arch-check`, `npx likec4 validate`, `dr-typecheck` against its baseline) and the full local test scope through both twins (`scripts/conformance-cross` over the touched cases); verify all green
+- [ ] 7.2 Re-run the rope grep of task 0.2; verify only the kept hits remain; re-check the 0.15.0 tag precondition of task 0.1
+- [ ] 7.3 Run the enforcement bundle (`la-arch-check`, `npx likec4 validate`, `trmv-typecheck` against its baseline) and the full local test scope through both twins (`scripts/conformance-cross` over the touched cases); verify all green
 - [ ] 7.4 Confirm keyword-only parameter renames are covered (`refactor-rename-param-keyword-only-apply`, `refactor-symbol-keyword-only-param`) and propose closing DEV-2291 to the user (DEV-2296 is already Done)

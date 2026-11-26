@@ -5,8 +5,8 @@
 **Migration**: None needed; a refactor that this requirement refused now runs like any other.
 
 ### Requirement: Python rope-walk compliance check
-**Reason**: The check reported files rope's walker could not follow; with rope gone, `dr-refactor` refuses no such file.
-**Migration**: Drop `rope-walk` from any `dr-compliance --select`; selecting it now exits 2 like any id no language lists.
+**Reason**: The check reported files rope's walker could not follow; with rope gone, `trmv-refactor` refuses no such file.
+**Migration**: Drop `rope-walk` from any `trmv-compliance --select`; selecting it now exits 2 like any id no language lists.
 
 ### Requirement: Python refactors walk every source construct
 **Reason**: Its walker-coverage clauses and two scenarios concern rope's walker, which is gone; a MODIFIED block cannot drop a scenario.
@@ -27,7 +27,7 @@
 ## MODIFIED Requirements
 
 ### Requirement: Compliance check sets are per language
-Each language's `dr-compliance` checks SHALL be listed in the language registry. Without `--select`, every
+Each language's `trmv-compliance` checks SHALL be listed in the language registry. Without `--select`, every
 check of each file's language SHALL run. A selected id that no language lists SHALL exit 2; a selected id that
 only another language lists SHALL not apply to a file. Python's checks SHALL be `untyped-def`,
 `unannotated-attr`, `explicit-any`, `mock`, `attr-blindspot` and `string-blindspot`; TypeScript's SHALL
@@ -35,55 +35,55 @@ be `tsconfig`, `explicit-any`, `untyped-def`, `mock`, `attr-blindspot` and `stri
 `attr-blindspot` and `string-blindspot`, SHALL each run only when selected (or no `--select` is given) and `--attr
 NAME` is given. A `--select` naming an attribute check without `--attr` SHALL print `compliance.attr-required`,
 `{check}` the first attribute check `--select` names, on stderr and exit 2; `--attr` with a `--select` that names
-no attribute check SHALL print `compliance.attr-unselected` on stderr and exit 2. Every kind a `dr-compliance`
+no attribute check SHALL print `compliance.attr-unselected` on stderr and exit 2. Every kind a `trmv-compliance`
 finding prints, other than `parse-error`, SHALL be a registry check id. On files that reference no
 `Any`, Python's output without `--attr` SHALL be unchanged.
 
 #### Scenario: Python default unchanged
-- **WHEN** `dr-compliance pkg` runs without `--select` and without `--attr` in a Python repo whose files reference no
+- **WHEN** `trmv-compliance pkg` runs without `--select` and without `--attr` in a Python repo whose files reference no
   `Any`
 - **THEN** stdout equals today's golden
 
 #### Scenario: Python default reports Any
-- **WHEN** `dr-compliance pkg/a.py` runs without `--select` and `pkg/a.py` has `def f(x: Any) -> None`
+- **WHEN** `trmv-compliance pkg/a.py` runs without `--select` and `pkg/a.py` has `def f(x: Any) -> None`
 - **THEN** the `explicit-any` finding for that line is printed and the exit code is 1
 
 #### Scenario: Language-specific id
-- **WHEN** `dr-compliance --select tsconfig pkg/a.py` runs
+- **WHEN** `trmv-compliance --select tsconfig pkg/a.py` runs
 - **THEN** nothing is reported and the exit code is 0
 
 #### Scenario: Python-only id on a TypeScript file
-- **WHEN** `dr-compliance --select unannotated-attr web/a.ts` runs through either twin
+- **WHEN** `trmv-compliance --select unannotated-attr web/a.ts` runs through either twin
 - **THEN** nothing is reported and the exit code is 0
 
 #### Scenario: Selecting attr-blindspot
-- **WHEN** `dr-compliance --select attr-blindspot --attr formula pkg` runs on files with untyped `def` parameters
+- **WHEN** `trmv-compliance --select attr-blindspot --attr formula pkg` runs on files with untyped `def` parameters
   and untyped `.formula` receivers
 - **THEN** only `attr-blindspot` lines are printed and the exit code is 1
 
 #### Scenario: attr-blindspot without --attr
-- **WHEN** `dr-compliance --select attr-blindspot pkg` runs
+- **WHEN** `trmv-compliance --select attr-blindspot pkg` runs
 - **THEN** stderr is `compliance.attr-required` naming `attr-blindspot`, stdout is empty and the exit code is 2
 
 #### Scenario: --attr outside the selection
-- **WHEN** `dr-compliance --select untyped-def --attr formula pkg` runs
+- **WHEN** `trmv-compliance --select untyped-def --attr formula pkg` runs
 - **THEN** stderr is `compliance.attr-unselected`, stdout is empty and the exit code is 2
 
 #### Scenario: Selecting string-blindspot
-- **WHEN** `dr-compliance --select string-blindspot --attr formula pkg` runs on files holding `o.formula` and
+- **WHEN** `trmv-compliance --select string-blindspot --attr formula pkg` runs on files holding `o.formula` and
   `getattr(o, "formula")` with `o: Any`
 - **THEN** only the `string-blindspot` line of the `getattr` call is printed and the exit code is 1
 
 #### Scenario: Selecting attr-blindspot leaves string forms out
-- **WHEN** `dr-compliance --select attr-blindspot --attr formula pkg` runs on the same files
+- **WHEN** `trmv-compliance --select attr-blindspot --attr formula pkg` runs on the same files
 - **THEN** only the `attr-blindspot` line of `o.formula` is printed
 
 #### Scenario: string-blindspot without --attr
-- **WHEN** `dr-compliance --select string-blindspot pkg` runs
+- **WHEN** `trmv-compliance --select string-blindspot pkg` runs
 - **THEN** stderr is `compliance.attr-required` naming `string-blindspot`, stdout is empty and the exit code is 2
 
 #### Scenario: Both attribute checks by default
-- **WHEN** `dr-compliance --attr formula pkg` runs without `--select` on the same files
+- **WHEN** `trmv-compliance --attr formula pkg` runs without `--select` on the same files
 - **THEN** both lines are printed, sorted by path, line and column
 
 ### Requirement: Every refusal of a run is reported in one report
@@ -171,8 +171,8 @@ SHALL print their findings as they are.
   one-entry map prints it
 
 ### Requirement: Python refactors resolve every occurrence from one occurrence index
-A Python `dr-refactor` `rename`, `rename-map` or `retarget` of symbols other than modules, and Python
-`dr-compliance --attr`, SHALL resolve every occurrence of the old names from one occurrence index of the run: for each
+A Python `trmv-refactor` `rename`, `rename-map` or `retarget` of symbols other than modules, and Python
+`trmv-compliance --attr`, SHALL resolve every occurrence of the old names from one occurrence index of the run: for each
 occurrence of an old name in the candidate files (the project's Python sources whose text holds an old name, or a
 string constant equal to one under any escaped spelling), its kind (name, member access, keyword argument, dict-literal
 key, string-member name, dotted patch target, `Literal`-typed string, forward-reference string, `__all__` entry, import
@@ -191,8 +191,8 @@ SHALL be printed with the leftovers, sorted by path, line and column, and a `--k
 line.
 
 The export SHALL run under the same verification as la's pyright#11919 patch: a basedpyright version it is not
-verified for, or a hook that does not match the bundle exactly, SHALL make `dr-refactor` print the
-`refactor.pyright-failed` finding on stderr, write nothing and exit 1, and `dr-compliance --attr` print
+verified for, or a hook that does not match the bundle exactly, SHALL make `trmv-refactor` print the
+`refactor.pyright-failed` finding on stderr, write nothing and exit 1, and `trmv-compliance --attr` print
 `compliance.pyright-failed` and exit 2. An exported span that does not slice to the old name's spelling in the file as
 read SHALL be refused the same way. The language server SHALL start only when the run needs it, and at most once per
 run; a run whose every entry is a module rename, `move-symbol` and `move-module` SHALL NOT start it.
@@ -263,7 +263,7 @@ run; a run whose every entry is a module rename, `move-symbol` and `move-module`
 ## ADDED Requirements
 
 ### Requirement: Python refactors handle every source construct
-The Python `dr-refactor` SHALL refactor every construct of the Python versions the package supports like any other
+The Python `trmv-refactor` SHALL refactor every construct of the Python versions the package supports like any other
 code, including:
 - annotations of parameters, `*args`, `**kwargs` and returns, in `def` and `async def`;
 - `lambda` parameters of every kind;
@@ -279,7 +279,7 @@ Source positions SHALL be compared in characters, so non-ASCII text anywhere in 
 refactor.
 
 #### Scenario: Annotated parameter with a keyword default inside the annotation
-- **WHEN** `dr-refactor rename` runs on a project whose module holds `async def probe(p: Annotated[_Payload | None, Field(description="param text")] = None) -> str:`
+- **WHEN** `trmv-refactor rename` runs on a project whose module holds `async def probe(p: Annotated[_Payload | None, Field(description="param text")] = None) -> str:`
 - **THEN** it prints the rename's diff and exits 0
 
 #### Scenario: f-string concatenated with a literal holding a parenthesis
@@ -303,11 +303,11 @@ refactor.
 - **THEN** a rename of `p` prints its diff and exits 0
 
 ### Requirement: A Python dry-run leaves the tree unchanged
-The Python `dr-refactor` without `--apply` SHALL leave the project tree unchanged. With `--apply`, it SHALL change only the files the refactor rewrites,
+The Python `trmv-refactor` without `--apply` SHALL leave the project tree unchanged. With `--apply`, it SHALL change only the files the refactor rewrites,
 creates, moves or deletes, and the type-check baseline it realigns.
 
 #### Scenario: A dry-run leaves the tree unchanged
-- **WHEN** `dr-refactor rename --file pkg/a.py --symbol foo --new-name bar` runs in a committed project
+- **WHEN** `trmv-refactor rename --file pkg/a.py --symbol foo --new-name bar` runs in a committed project
 - **THEN** `git status` shows no change: no file is modified, created or deleted
 
 #### Scenario: An apply changes only the refactored files
@@ -478,7 +478,7 @@ nothing, and exit with the highest exit code of its findings.
 - **THEN** stderr holds a `[references]` line: the `checks` phase refuses nothing for that pair
 
 #### Scenario: Sites from outside the project
-- **WHEN** `dr-refactor --project proj rename-map ...` runs from the directory holding `proj` with
+- **WHEN** `trmv-refactor --project proj rename-map ...` runs from the directory holding `proj` with
   `--keep pkg/a.py:7`, `--with pkg/b.py:5` or `--without pkg/b.py:5`, each a path under `proj`
 - **THEN** each site is found; the same run with `--keep proj/pkg/a.py:7` prints `refactor.site-missing`, exit 2
 
