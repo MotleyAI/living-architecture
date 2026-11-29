@@ -18,6 +18,8 @@ PACKAGES = ("trmv", "la")
 DURATIONS = "tests/durations"
 CONFORMANCE_CASES = "tests/test_conformance.py::test_case"
 UV_RUN = "uv run --locked --no-build"
+OPENSPEC_INIT = REPO_ROOT / "plugin" / "la" / "skills" / "openspec-init" / "SKILL.md"
+OPENSPEC_PIN_RE = re.compile(r"@fission-ai/openspec@(\d+\.\d+\.\d+)")
 # Per package: the tests its cross-twin run collects, as node/scripts/conformance.mjs runs them.
 CROSS_TESTS = {"trmv": ["tests/test_conformance.py", "tests/test_module_map_equivalence.py"], "la": ["tests/test_conformance.py"]}
 # Per job kind: shard count, environment and pytest arguments, as the CI job runs them in a package.
@@ -77,7 +79,7 @@ def test_checks_run_in_the_first_shard_only() -> None:
 def test_uv_steps_install_only_locked_prebuilt_dependencies() -> None:
     runs = [_normal(step.get("run", "")).split() for job in _jobs().values() for step in job["steps"]]
     uv = [tokens for tokens in runs if tokens[:2] in (["uv", "sync"], ["uv", "run"])]
-    assert len(uv) == 7
+    assert len(uv) == 9
     assert all("--locked" in tokens and "--no-build" in tokens for tokens in uv), uv
 
 
@@ -88,6 +90,32 @@ def test_idle_workers_steal_queued_tests(package: str) -> None:
     pytest_options = tomllib.loads(pyproject.read_text(encoding="utf-8"))["tool"]["pytest"]
     addopts = shlex.split(pytest_options["ini_options"]["addopts"])
     assert addopts[addopts.index("--dist") + 1] == "worksteal"
+
+
+def _runs_in(job: dict, directory: str) -> list[str]:
+    """The job's commands whose working directory is `directory`."""
+    default = job.get("defaults", {}).get("run", {}).get("working-directory")
+    return [_normal(s["run"]) for s in job["steps"] if "run" in s and s.get("working-directory", default) == directory]
+
+
+def test_real_openspec_job_runs_both_twins_with_the_skill_pinned_cli() -> None:
+    pins = set(OPENSPEC_PIN_RE.findall(OPENSPEC_INIT.read_text(encoding="utf-8")))
+    assert len(pins) == 1
+    jobs = [job for job in _jobs().values() if any("@fission-ai/openspec" in s.get("run", "") for s in job["steps"])]
+    assert len(jobs) == 1
+    runs = [_normal(step.get("run", "")) for step in jobs[0]["steps"]]
+    assert [version for run in runs for version in OPENSPEC_PIN_RE.findall(run)] == sorted(pins)
+    [python] = [run.split() for run in _runs_in(jobs[0], "python/la") if "pytest" in run.split()]
+    assert python[python.index("-m") + 1] == "integration"
+    assert "openspec_store" in python[python.index("-k") + 1]
+    assert any(run.split()[:3] == ["npm", "run", "test:integration"] for run in _runs_in(jobs[0], "node"))
+
+
+def test_node_integration_script_runs_la_store_tests() -> None:
+    scripts = {name: json.loads((REPO_ROOT / "node" / name / "package.json").read_text(encoding="utf-8"))["scripts"]
+               for name in ("", "la")}
+    assert "test/openspec-store.integration.test.ts" in scripts["la"]["test:integration"].split()
+    assert "npm run test:integration -w la" in scripts[""]["test:integration"]
 
 
 def test_cross_twin_job_is_twin_by_three_shards() -> None:

@@ -1,0 +1,23 @@
+kind: neutral
+command: la-config
+args:
+- get
+- openspec_store_path
+env:
+  HOME: <ROOT>/h
+git:
+- write:
+    README.md: |
+      demo
+- commit: init
+- common_dir:
+    living-architecture/living-architecture.yaml: |
+      format: <FORMAT>
+      openspec: true
+normalize:
+- pattern: la-[0-9a-f]{12}
+  replace: la-<ID>
+expect:
+  exit: 0
+note: 'XDG_DATA_HOME unset: the store is under .local/share of the home directory'
+golden: manual

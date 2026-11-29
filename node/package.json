@@ -11,7 +11,7 @@
     "lint": "eslint .",
     "typecheck": "npm run typecheck -w trmv && npm run typecheck -w la",
     "test": "npm test -w trmv && npm test -w la",
-    "test:integration": "npm run test:integration -w trmv",
+    "test:integration": "npm run test:integration -w trmv && npm run test:integration -w la",
     "conformance": "node scripts/conformance.mjs"
   },
   "devDependencies": {

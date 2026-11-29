@@ -1,4 +1,5 @@
-"""la's stealth config: the stealth file loaded through trmv's resolver, its refusals, and the private store id."""
+"""la's stealth config: the stealth file loaded through trmv's resolver, its refusals, and the private store's id and
+path."""
 
 import hashlib
 import subprocess
@@ -6,7 +7,8 @@ from pathlib import Path
 
 import pytest
 
-from living_architecture.config import ConfigError, load_config, openspec_store_id
+from living_architecture import config
+from living_architecture.config import ConfigError, la_view, load_config, openspec_store_id
 
 
 def _write(path: Path, text: str) -> None:
@@ -35,6 +37,52 @@ def test_store_id_follows_the_stealth_dir(tmp_path: Path) -> None:
     path = tmp_path.resolve() / ".git" / "living-architecture"
     expected = "la-" + hashlib.sha256(str(path).encode("utf-8")).hexdigest()[:12]
     assert openspec_store_id(path) == expected
+
+
+STORE_ID = "la-0123456789ab"
+HOME_STORE = f"/h/.local/share/living-architecture/openspec/{STORE_ID}"
+WINDOWS_HOME_STORE = rf"C:\Users\u\AppData\Local\living-architecture\openspec\{STORE_ID}"
+
+
+@pytest.mark.parametrize(
+    ("env", "expected"),
+    [
+        ({"XDG_DATA_HOME": "/d"}, f"/d/living-architecture/openspec/{STORE_ID}"),
+        ({}, HOME_STORE),
+        ({"XDG_DATA_HOME": ""}, HOME_STORE),
+        ({"XDG_DATA_HOME": "data"}, HOME_STORE),
+    ],
+    ids=["absolute", "unset", "empty", "relative"],
+)
+def test_store_path_follows_xdg_data_home(env: dict[str, str], expected: str) -> None:
+    assert config.openspec_store_path(STORE_ID, env, "/h", windows=False) == expected
+
+
+@pytest.mark.parametrize(
+    ("env", "expected"),
+    [
+        ({"LOCALAPPDATA": r"D:\data"}, rf"D:\data\living-architecture\openspec\{STORE_ID}"),
+        ({}, WINDOWS_HOME_STORE),
+        ({"LOCALAPPDATA": ""}, WINDOWS_HOME_STORE),
+        ({"LOCALAPPDATA": "data"}, WINDOWS_HOME_STORE),
+    ],
+    ids=["absolute", "unset", "empty", "relative"],
+)
+def test_store_path_follows_localappdata_on_windows(env: dict[str, str], expected: str) -> None:
+    assert config.openspec_store_path(STORE_ID, env, r"C:\Users\u", windows=True) == expected
+
+
+def test_linked_worktree_shares_the_store_path(repo: Path, tmp_path_factory: pytest.TempPathFactory,
+                                               monkeypatch: pytest.MonkeyPatch) -> None:
+    _stealth(repo, "openspec: true\n")
+    linked = tmp_path_factory.mktemp("linked").resolve() / "wt"
+    identity = ["-c", "user.name=t", "-c", "user.email=t@example.invalid"]
+    for argv in (["commit", "-q", "--allow-empty", "-m", "init"], ["worktree", "add", "-q", "-b", "feat", str(linked)]):
+        subprocess.run(["git", *identity, *argv], cwd=repo, check=True, capture_output=True)
+    monkeypatch.setenv("XDG_DATA_HOME", "/d")
+    store_id = openspec_store_id(repo / ".git" / "living-architecture")
+    paths = [la_view(root).derived["openspec_store_path"] for root in (repo, linked)]
+    assert paths == [f"/d/living-architecture/openspec/{store_id}"] * 2
 
 
 def test_the_stealth_file_is_loaded(repo: Path) -> None:

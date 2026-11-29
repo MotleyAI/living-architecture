@@ -67,6 +67,14 @@ describe('config keys in skills', () => {
   });
 });
 
+describe('the private OpenSpec store in skills', () => {
+  it.each(['la:openspec-init', 'la:pr'])('%s takes its path from the config', (id) => {
+    const text = skillText(id);
+    expect(text).not.toContain('living-architecture/openspec');
+    expect(text).toContain('la-config get openspec_store_path');
+  });
+});
+
 describe('language idioms', () => {
   it.each(LANGUAGES)('plugin/trmv/languages/%s.md exists', (language) => {
     expect(existsSync(join(PLUGIN_ROOT, 'trmv', 'languages', `${language}.md`))).toBe(true);

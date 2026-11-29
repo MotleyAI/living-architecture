@@ -1,12 +1,13 @@
-// la's stealth config: the stealth file loaded through trmv's resolver, its refusals, and the private store id.
+// la's stealth config: the stealth file loaded through trmv's resolver, its refusals, and the private store's id and path.
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { mkdirSync, mkdtempSync, realpathSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { ConfigError } from '../../trmv/src/config/index.js';
-import { loadConfig, openspecStoreId } from '../src/config/index.js';
+import { loadConfig, openspecStoreId, openspecStorePath } from '../src/config/index.js';
+import { run } from './cli-run.js';
 
 function write(path: string, text: string): string {
   mkdirSync(dirname(path), { recursive: true });
@@ -42,6 +43,47 @@ describe('openspecStoreId', () => {
   it('follows the stealth dir', () => {
     const dir = join(repo(), '.git', 'living-architecture');
     expect(openspecStoreId(dir)).toBe(`la-${createHash('sha256').update(dir).digest('hex').slice(0, 12)}`);
+  });
+});
+
+describe('openspecStorePath', () => {
+  const id = 'la-0123456789ab';
+  const homeStore = `/h/.local/share/living-architecture/openspec/${id}`;
+  const windowsHomeStore = `C:\\Users\\u\\AppData\\Local\\living-architecture\\openspec\\${id}`;
+
+  afterEach(() => vi.unstubAllEnvs());
+
+  it.each([
+    ['absolute', { XDG_DATA_HOME: '/d' }, `/d/living-architecture/openspec/${id}`],
+    ['unset', {}, homeStore],
+    ['empty', { XDG_DATA_HOME: '' }, homeStore],
+    ['relative', { XDG_DATA_HOME: 'data' }, homeStore],
+  ])('follows an XDG_DATA_HOME that is %s', (_name, env, expected) => {
+    expect(openspecStorePath(id, env, '/h', false)).toBe(expected);
+  });
+
+  it.each([
+    ['absolute', { LOCALAPPDATA: 'D:\\data' }, `D:\\data\\living-architecture\\openspec\\${id}`],
+    ['unset', {}, windowsHomeStore],
+    ['empty', { LOCALAPPDATA: '' }, windowsHomeStore],
+    ['relative', { LOCALAPPDATA: 'data' }, windowsHomeStore],
+  ])('follows a LOCALAPPDATA that is %s on Windows', (_name, env, expected) => {
+    expect(openspecStorePath(id, env, 'C:\\Users\\u', true)).toBe(expected);
+  });
+
+  it('is shared by a linked worktree', () => {
+    const root = repo();
+    stealth(root, 'openspec: true\n');
+    const linked = join(realpathSync(mkdtempSync(join(tmpdir(), 'la-stealth-wt-'))), 'wt');
+    const git = (...argv: string[]): void => {
+      execFileSync('git', ['-c', 'user.name=t', '-c', 'user.email=t@example.invalid', ...argv], { cwd: root, stdio: 'pipe' });
+    };
+    git('commit', '-q', '--allow-empty', '-m', 'init');
+    git('worktree', 'add', '-q', '-b', 'feat', linked);
+    vi.stubEnv('XDG_DATA_HOME', '/d');
+    const expected = `/d/living-architecture/openspec/${openspecStoreId(join(root, '.git', 'living-architecture'))}\n`;
+    const printed = [root, linked].map((cwd) => run(cwd, 'la-config', ['get', 'openspec_store_path']).out);
+    expect(printed).toEqual([expected, expected]);
   });
 });
 

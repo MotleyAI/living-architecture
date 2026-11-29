@@ -1,0 +1,24 @@
+kind: neutral
+command: la-config
+args:
+- get
+- openspec_store_path
+env:
+  HOME: <ROOT>/h
+  XDG_DATA_HOME: ''
+git:
+- write:
+    README.md: |
+      demo
+- commit: init
+- common_dir:
+    living-architecture/living-architecture.yaml: |
+      format: <FORMAT>
+      openspec: true
+normalize:
+- pattern: la-[0-9a-f]{12}
+  replace: la-<ID>
+expect:
+  exit: 0
+note: an empty XDG_DATA_HOME counts as unset
+golden: manual
