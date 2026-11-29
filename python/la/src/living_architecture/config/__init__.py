@@ -5,9 +5,13 @@ from __future__ import annotations
 
 import argparse
 import hashlib
+import ntpath
+import os
+import posixpath
 import re
 import subprocess
-from collections.abc import Callable
+import sys
+from collections.abc import Callable, Mapping
 from pathlib import Path
 from typing import Any, Literal
 
@@ -20,6 +24,7 @@ from living_architecture.contract import (
     manifest,
     materialize_defaults,
     message,
+    openspec_stores_dir,
     schema,
     stealth_path,
     validate,
@@ -227,6 +232,21 @@ def private_store(root: Path, cfg: LaConfig, raw: RawConfig) -> Path | None:
     return stealth_dir(root, "la")
 
 
+def openspec_store_path(store_id: str, env: Mapping[str, str], home: str, *, windows: bool) -> str:
+    """The private OpenSpec store `store_id`'s path in the user's data folder; an unset, empty or relative
+    `LOCALAPPDATA` (Windows) or `XDG_DATA_HOME` counts as unset."""
+    paths, variable, fallback = (ntpath, "LOCALAPPDATA", ("AppData", "Local")) if windows else (
+        posixpath, "XDG_DATA_HOME", (".local", "share"))
+    configured = env.get(variable, "")
+    data = configured if paths.isabs(configured) else paths.join(home, *fallback)
+    return paths.join(data, *openspec_stores_dir(), store_id)
+
+
+def store_path(store: Path) -> str:
+    """The private OpenSpec store's path for la's stealth directory `store`, in this process's environment."""
+    return openspec_store_path(openspec_store_id(store), os.environ, str(Path.home()), windows=sys.platform == "win32")
+
+
 def plans_dir(directory: Path) -> Path:
     """Where the /la:pr flow keeps its plans in stealth mode with openspec false."""
     return directory / stealth_path("plans_dir")
@@ -248,7 +268,9 @@ def la_view(root: Path) -> ConfigView:
         del values["leaks"]
     stealth_file, derived = stealth_view(root, "la")
     store = private_store(root, config, raw)
-    derived = {**derived, "openspec_store": "" if store is None else openspec_store_id(store)}
+    shown = {} if store is None else {"openspec_store": openspec_store_id(store), "openspec_store_path": store_path(store)}
+    values = {**values, **shown}
+    derived = {**derived, "openspec_store": "", "openspec_store_path": "", **shown}
     return ConfigView(
         values=values, overrides=raw.overrides, local_file=local_config_file(),
         languages=languages_of(config, raw), stealth_file=stealth_file, derived=derived,

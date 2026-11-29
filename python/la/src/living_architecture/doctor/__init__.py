@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import os
 import shutil
 import subprocess
 from pathlib import Path
@@ -16,6 +17,7 @@ from living_architecture.config import (
     openspec_store_id,
     private_store,
     resolve_raw,
+    store_path,
     tracks_openspec,
 )
 from living_architecture.contract import (
@@ -24,7 +26,6 @@ from living_architecture.contract import (
     identity,
     local_config_file,
     message,
-    stealth_path,
     stealth_registry,
 )
 from trmv import twin
@@ -68,21 +69,31 @@ def _dr_problem() -> str | None:
     return message("doctor.trmv-mismatch", reported=reported, version=__version__, expected=expected, install=install)
 
 
-def _store_registered(store_id: str) -> bool:
-    """Whether the OpenSpec CLI lists `store_id` among its registered stores."""
+def _same_dir(root: object, path: str) -> bool:
+    """Whether `root` is an existing directory that is `path`, with symbolic links resolved on both sides."""
+    try:
+        return isinstance(root, str) and os.path.isdir(root) and os.path.realpath(root) == os.path.realpath(path)
+    except (OSError, ValueError):
+        return False
+
+
+def _store_ready(store_id: str, path: str) -> bool:
+    """Whether the OpenSpec CLI lists `store_id` with `path` as its root."""
     try:
         proc = subprocess.run(["openspec", "store", "list", "--json"], capture_output=True, check=False)
         stores = json.loads(proc.stdout).get("stores", []) if proc.returncode == 0 else []
     except (OSError, ValueError, AttributeError):
         return False
-    return any(isinstance(s, dict) and s.get("id") == store_id for s in stores)
+    if not isinstance(stores, list):
+        return False
+    return any(isinstance(s, dict) and s.get("id") == store_id and _same_dir(s.get("root"), path) for s in stores)
 
 
 def _openspec_problem(root: Path, cfg: LaConfig, raw: RawConfig) -> str | None:
     store = private_store(root, cfg, raw)
     if store is not None:
         store_id = openspec_store_id(store)
-        ready = (store / stealth_path("openspec_store")).is_dir() and _store_registered(store_id)
+        ready = _store_ready(store_id, store_path(store))
         return None if ready else message("doctor.private-store-missing", id=store_id)
     if raw.source is not None and raw.source.stealth and not cfg.openspec:
         return None

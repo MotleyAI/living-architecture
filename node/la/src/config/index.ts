@@ -3,7 +3,8 @@
 import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { existsSync, statSync } from 'node:fs';
-import { join } from 'node:path';
+import { homedir } from 'node:os';
+import { join, posix, win32 } from 'node:path';
 import {
   ConfigError,
   type ConfigFile,
@@ -33,6 +34,7 @@ import {
   manifest,
   materializeDefaults,
   message,
+  openspecStoresDir,
   schema,
   schemaOrdered,
   stealthPath,
@@ -170,6 +172,24 @@ export function privateStore(root: string, cfg: LaConfig, raw: RawConfig): strin
   return stealthDir(root, 'la');
 }
 
+/**
+ * The private OpenSpec store `id`'s path in the user's data folder; an unset, empty or relative `LOCALAPPDATA`
+ * (Windows) or `XDG_DATA_HOME` counts as unset.
+ */
+export function openspecStorePath(id: string, env: Record<string, string | undefined>, home: string, windows: boolean): string {
+  const [paths, variable, fallback] = windows
+    ? [win32, 'LOCALAPPDATA', ['AppData', 'Local']]
+    : [posix, 'XDG_DATA_HOME', ['.local', 'share']];
+  const configured = env[variable] ?? '';
+  const data = paths.isAbsolute(configured) ? configured : paths.join(home, ...fallback);
+  return paths.join(data, ...openspecStoresDir(), id);
+}
+
+/** The private OpenSpec store's path for la's stealth directory `store`, in this process's environment. */
+export function storePath(store: string): string {
+  return openspecStorePath(openspecStoreId(store), process.env, homedir(), process.platform === 'win32');
+}
+
 /** Where the /la:pr flow keeps its plans in stealth mode with openspec false. */
 export function plansDir(directory: string): string {
   return join(directory, stealthPath('plans_dir'));
@@ -194,13 +214,14 @@ export function laView(root: string): ConfigView {
   values.conventions.text_ratio_max = new PyFloat(config.conventions.text_ratio_max);
   const [stealthFile, derived] = stealthView(root, 'la');
   const store = privateStore(root, config, raw);
+  const shown = store === null ? {} : { openspec_store: openspecStoreId(store), openspec_store_path: storePath(store) };
   return {
-    values,
+    values: { ...values, ...shown },
     overrides: raw.overrides,
     localFile: localConfigFile(),
     languages: languagesOf(config, raw),
     stealthFile,
-    derived: { ...derived, openspec_store: store === null ? '' : openspecStoreId(store) },
+    derived: { ...derived, openspec_store: '', openspec_store_path: '', ...shown },
   };
 }
 

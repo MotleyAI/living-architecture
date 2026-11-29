@@ -142,9 +142,10 @@ file.
 ## Stealth mode
 
 Stealth mode lets one person use the tools and the `/la:pr` flow in a repo they don't own, so that nothing committed,
-pushed or posted shows they were used. It keeps every la and trmv file outside the working tree, in the repo's git
-common directory `<C>` (`git rev-parse --git-common-dir`). Git never tracks it, and every linked worktree of the
-repo shares it. A submodule has its own.
+pushed or posted shows they were used. It keeps every la and trmv file outside the working tree. The config, the plans
+and the waivers live in the repo's git common directory `<C>` (`git rev-parse --git-common-dir`). Git never tracks
+it, and every linked worktree of the repo shares it. A submodule has its own. The private OpenSpec store (below) lives
+in your data folder.
 
 **Switching it on.** Put the config in a stealth directory instead of the repo root:
 `<C>/living-architecture/living-architecture.yaml` for la, or `<C>/trmv/trmv.yaml` in a repo that uses only trmv.
@@ -170,8 +171,13 @@ or untracked and not ignored. The paths are `living-architecture.yaml`, `living-
 already tracks is the repo's own.
 
 **OpenSpec and plans.** `openspec` stays your choice. With `openspec: true`, a repo that tracks `openspec/` keeps its
-changes there. Otherwise they go to a private OpenSpec store at `<C>/living-architecture/openspec/`, registered with
-the OpenSpec CLI. `la-config get openspec_store` prints its id, `la-doctor` reports it when it is not set up, and
+changes there. Otherwise they go to a private OpenSpec store, registered with the OpenSpec CLI. The OpenSpec CLI
+refuses a store inside a git repository, so the store lives at `<data>/living-architecture/openspec/<id>`. `<data>` is
+`$XDG_DATA_HOME`, else `~/.local/share`. On Windows it is `%LOCALAPPDATA%`, else `AppData\Local` under your home
+folder. A variable that is empty or not an absolute path counts as unset. `<id>` is derived from the path of
+`<C>/living-architecture/`, so every linked worktree shares one store. A clone that is moved or renamed gets a new id
+and needs a new store. `la-config get openspec_store` prints the id and `la-config get openspec_store_path` the path.
+`la-doctor` reports the store when the OpenSpec CLI does not list the id with that path as an existing root, and
 `/la:openspec-init` sets it up. With `openspec: false` the `/la:pr` plan is kept in `<C>/living-architecture/plans/`,
 so `--require-plan-store` accepts any tracker. In stealth mode the flow writes nothing to the tracker.
 

@@ -28,8 +28,8 @@ commands:
       get:
         help: >-
           print one value by dotted key, e.g. reviewers.codex; `languages` prints the repo languages,
-          lang.<language>.<key> a language fact, `stealth` whether the stealth config is read and `openspec_store` the
-          private OpenSpec store's id when it applies
+          lang.<language>.<key> a language fact, `stealth` whether the stealth config is read, `openspec_store` the
+          private OpenSpec store's id and `openspec_store_path` its path when it applies
         positionals:
           - {name: key, help: dotted config key}
       show:

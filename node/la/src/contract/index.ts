@@ -66,9 +66,15 @@ export function localConfigFile(): string {
   return LA.yaml('config.yaml').local_file;
 }
 
-/** A stealth-mode path in la's stealth directory: `plans_dir`, `waiver_ledger` or `openspec_store`. */
+/** A stealth-mode path in la's stealth directory: `plans_dir` or `waiver_ledger`. */
 export function stealthPath(key: string): string {
   return LA.yaml('config.yaml')[key];
+}
+
+/** The private OpenSpec stores' folder under the user's data folder, as its two path segments. */
+export function openspecStoresDir(): [string, string] {
+  const config = LA.yaml('config.yaml');
+  return [config.data_dir, config.openspec_stores];
 }
 
 /** la's stealth path registry, and the prefix whose paths count when the repo tracks none under it. */
