@@ -1,0 +1,34 @@
+kind: neutral
+command: la-doctor
+bins:
+- dir: fake-openspec
+  position: before
+  files:
+    openspec: |
+      #!/bin/sh
+      [ "$*" = "store list --json" ] || { echo "fake openspec: unexpected $*" >&2; exit 99; }
+      c=$(git rev-parse --path-format=absolute --git-common-dir) || exit 99
+      id=la-$(printf %s "$c/living-architecture" | sha256sum | cut -c1-12)
+      printf '{"stores": [{"id": "%s", "root": "%s"}], "status": []}\n' "$id" "$(cd "$XDG_DATA_HOME" && pwd -P)/living-architecture/openspec/$id"
+env:
+  XDG_DATA_HOME: <ROOT>/data
+git:
+- write:
+    README.md: |
+      demo
+- commit: init
+- common_dir:
+    living-architecture/living-architecture.yaml: |
+      format: <FORMAT>
+      openspec: true
+- sh: |
+      c=$(git rev-parse --path-format=absolute --git-common-dir)
+      id=la-$(printf %s "$c/living-architecture" | sha256sum | cut -c1-12)
+      mkdir -p "<ROOT>/real/living-architecture/openspec/$id"
+      ln -s "<ROOT>/real" "<ROOT>/data"
+normalize:
+- version
+expect:
+  exit: 0
+note: 'the data folder is a symbolic link and the CLI lists the resolved root: no OpenSpec finding'
+golden: manual

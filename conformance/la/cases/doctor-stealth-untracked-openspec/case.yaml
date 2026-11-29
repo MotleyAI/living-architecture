@@ -9,7 +9,9 @@ bins:
       [ "$*" = "store list --json" ] || { echo "fake openspec: unexpected $*" >&2; exit 99; }
       c=$(git rev-parse --path-format=absolute --git-common-dir) || exit 99
       id=la-$(printf %s "$c/living-architecture" | sha256sum | cut -c1-12)
-      printf '{"stores": [{"id": "%s", "root": "%s"}], "status": []}\n' "$id" "$c/living-architecture/openspec"
+      printf '{"stores": [{"id": "%s", "root": "%s"}], "status": []}\n' "$id" "$XDG_DATA_HOME/living-architecture/openspec/$id"
+env:
+  XDG_DATA_HOME: <ROOT>/data
 git:
 - write:
     README.md: |
@@ -19,9 +21,10 @@ git:
     living-architecture/living-architecture.yaml: |
       format: <FORMAT>
       openspec: true
-- common_dir:
-    living-architecture/openspec/openspec/config.yaml: |
-      schema: spec-driven
+- sh: |
+      c=$(git rev-parse --path-format=absolute --git-common-dir)
+      id=la-$(printf %s "$c/living-architecture" | sha256sum | cut -c1-12)
+      mkdir -p "$XDG_DATA_HOME/living-architecture/openspec/$id"
 - write:
     openspec/changes/x/proposal.md: |
       # x

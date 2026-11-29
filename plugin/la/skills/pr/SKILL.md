@@ -216,7 +216,7 @@ trmv was used. These rules then override every stage skill:
   OpenSpec. With `OPENSPEC=1` and a repo that tracks nothing under `openspec/`, the change lives in the private
   OpenSpec store: every `openspec`
   command takes `--store $(la-config get openspec_store)`, and stage-end commits of the change go to the store's own
-  git repository (`git -C <C>/living-architecture/openspec`), naming only this change's paths; retry a commit that
+  git repository (`git -C "$(la-config get openspec_store_path)"`), naming only this change's paths; retry a commit that
   hits another worktree's `index.lock`. With `OPENSPEC=0` the plan is `<C>/living-architecture/plans/<CHANGE_ID>.md`:
   `pr-plan` writes it, and every stage reads it where a stage skill names the tracker plan comment.
 - **Stage detection** reads that durable plan: `openspec validate <CHANGE_ID> --strict --store <id>` passes, or the

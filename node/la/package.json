@@ -67,6 +67,7 @@
     "build": "node scripts/build.mjs",
     "typecheck": "tsc -p tsconfig.json",
     "test": "vitest run",
+    "test:integration": "LA_INTEGRATION=1 vitest run test/openspec-store.integration.test.ts",
     "prepack": "npm --prefix .. run build && node -e \"for (const f of ['README.md', 'LICENSE']) require('node:fs').copyFileSync('../../' + f, f)\""
   },
   "dependencies": {

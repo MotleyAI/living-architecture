@@ -21,6 +21,7 @@ import {
   openspecStoreId,
   privateStore,
   resolveRaw,
+  storePath,
   tracksOpenspec,
 } from '../config/index.js';
 import {
@@ -34,7 +35,6 @@ import {
   message,
   osErrorText,
   pluginProblem,
-  stealthPath,
   stealthRegistry,
   which,
   whichPath,
@@ -73,13 +73,29 @@ function probe(root: string, path: string): boolean | string {
 
 const isDir = (path: string): boolean => existsSync(path) && statSync(path).isDirectory();
 
-/** Whether the OpenSpec CLI lists `storeId` among its registered stores. */
-function storeRegistered(storeId: string): boolean {
+/** Whether `root` is an existing directory that is the same directory as `path`, symbolic links followed. */
+function sameDir(root: unknown, path: string): boolean {
+  if (typeof root !== 'string') return false;
+  try {
+    if (!isDir(root)) return false;
+    const [a, b] = [statSync(root, { bigint: true }), statSync(path, { bigint: true })];
+    return a.dev === b.dev && a.ino === b.ino;
+  } catch {
+    return false;
+  }
+}
+
+/** Whether the OpenSpec CLI lists `storeId` with `path` as its root. */
+function storeReady(storeId: string, path: string): boolean {
   const proc = spawnSync('openspec', ['store', 'list', '--json'], { encoding: 'utf8' }); // NOSONAR(S4036) — runs the user's own openspec from PATH by design
   if (proc.error !== undefined || proc.status !== 0) return false;
   try {
     const stores: unknown = JSON.parse(proc.stdout).stores;
-    return Array.isArray(stores) && stores.some((s) => s !== null && typeof s === 'object' && (s as { id?: unknown }).id === storeId);
+    return Array.isArray(stores) && stores.some((s) => {
+      if (s === null || typeof s !== 'object') return false;
+      const entry = s as { id?: unknown; root?: unknown };
+      return entry.id === storeId && sameDir(entry.root, path);
+    });
   } catch {
     return false;
   }
@@ -89,7 +105,7 @@ function openspecProblem(root: string, config: LaConfig, raw: RawConfig): string
   const store = privateStore(root, config, raw);
   if (store !== null) {
     const id = openspecStoreId(store);
-    return isDir(join(store, stealthPath('openspec_store'))) && storeRegistered(id) ? null : message('doctor.private-store-missing', { id });
+    return storeReady(id, storePath(store)) ? null : message('doctor.private-store-missing', { id });
   }
   if (raw.source?.stealth && !config.openspec) return null;
   const hasOpenspec = isDir(join(root, 'openspec'));

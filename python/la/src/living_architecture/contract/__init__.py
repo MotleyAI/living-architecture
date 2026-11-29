@@ -64,8 +64,14 @@ def local_config_file() -> str:
 
 
 def stealth_path(key: str) -> str:
-    """A stealth-mode path in la's stealth directory: `plans_dir`, `waiver_ledger` or `openspec_store`."""
+    """A stealth-mode path in la's stealth directory: `plans_dir` or `waiver_ledger`."""
     return _config()[key]
+
+
+def openspec_stores_dir() -> tuple[str, str]:
+    """The private OpenSpec stores' folder under the user's data folder, as its two path segments."""
+    config = _config()
+    return config["data_dir"], config["openspec_stores"]
 
 
 def stealth_registry() -> tuple[list[str], str]:

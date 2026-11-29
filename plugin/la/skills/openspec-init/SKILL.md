@@ -29,8 +29,8 @@ write `openspec/` into the repo; set up the private store instead and skip Steps
 
 1. If `$OPENSPEC_CMD store --help` fails, STOP and tell me this OpenSpec CLI has no stores, so stealth mode needs a
    newer one.
-2. Run `$OPENSPEC_CMD store setup $(la-config get openspec_store) --path <C>/living-architecture/openspec --init-git`,
-   where `<C>` is `git rev-parse --path-format=absolute --git-common-dir`.
+2. Run `$OPENSPEC_CMD store setup $(la-config get openspec_store) --path "$(la-config get openspec_store_path)" --init-git`.
+   If it fails, STOP and show me its output.
 3. Verify: `la-doctor` reports no private-store finding, and
    `$OPENSPEC_CMD list --store $(la-config get openspec_store)` succeeds.
 4. Stage and commit nothing in the repo. Hand back `--store $(la-config get openspec_store)` for every later
