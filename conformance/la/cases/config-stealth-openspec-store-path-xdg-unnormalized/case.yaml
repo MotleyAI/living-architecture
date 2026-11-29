@@ -1,0 +1,24 @@
+kind: neutral
+command: la-config
+args:
+- get
+- openspec_store_path
+env:
+  HOME: <ROOT>/h
+  XDG_DATA_HOME: /<ROOT>/./x/../data
+git:
+- write:
+    README.md: |
+      demo
+- commit: init
+- common_dir:
+    living-architecture/living-architecture.yaml: |
+      format: <FORMAT>
+      openspec: true
+normalize:
+- pattern: la-[0-9a-f]{12}
+  replace: la-<ID>
+expect:
+  exit: 0
+note: the private store's path under an XDG_DATA_HOME with a doubled leading slash, a . and a .., normalized as the OpenSpec CLI does
+golden: manual

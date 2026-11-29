@@ -70,9 +70,9 @@ def _dr_problem() -> str | None:
 
 
 def _same_dir(root: object, path: str) -> bool:
-    """Whether `root` is an existing directory that is `path`, with symbolic links resolved on both sides."""
+    """Whether `root` is an existing directory that is the same directory as `path`, symbolic links followed."""
     try:
-        return isinstance(root, str) and os.path.isdir(root) and os.path.realpath(root) == os.path.realpath(path)
+        return isinstance(root, str) and os.path.isdir(root) and os.path.samefile(root, path)
     except (OSError, ValueError):
         return False
 

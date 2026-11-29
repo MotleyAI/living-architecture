@@ -58,6 +58,7 @@ describe('openspecStorePath', () => {
     ['unset', {}, homeStore],
     ['empty', { XDG_DATA_HOME: '' }, homeStore],
     ['relative', { XDG_DATA_HOME: 'data' }, homeStore],
+    ['unnormalized', { XDG_DATA_HOME: '//d/./x/../data' }, `/d/data/living-architecture/openspec/${id}`],
   ])('follows an XDG_DATA_HOME that is %s', (_name, env, expected) => {
     expect(openspecStorePath(id, env, '/h', false)).toBe(expected);
   });
@@ -67,6 +68,11 @@ describe('openspecStorePath', () => {
     ['unset', {}, windowsHomeStore],
     ['empty', { LOCALAPPDATA: '' }, windowsHomeStore],
     ['relative', { LOCALAPPDATA: 'data' }, windowsHomeStore],
+    ['drive-relative', { LOCALAPPDATA: '\\data' }, windowsHomeStore],
+    ['non-letter-drive', { LOCALAPPDATA: '1:\\data' }, windowsHomeStore],
+    ['incomplete-unc', { LOCALAPPDATA: '\\\\srv' }, windowsHomeStore],
+    ['unnormalized', { LOCALAPPDATA: 'D:/x/../data' }, `D:\\data\\living-architecture\\openspec\\${id}`],
+    ['unc', { LOCALAPPDATA: '\\\\srv\\share' }, `\\\\srv\\share\\living-architecture\\openspec\\${id}`],
   ])('follows a LOCALAPPDATA that is %s on Windows', (_name, env, expected) => {
     expect(openspecStorePath(id, env, 'C:\\Users\\u', true)).toBe(expected);
   });

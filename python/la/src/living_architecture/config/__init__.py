@@ -232,14 +232,22 @@ def private_store(root: Path, cfg: LaConfig, raw: RawConfig) -> Path | None:
     return stealth_dir(root, "la")
 
 
+def _fully_qualified(path: str, *, windows: bool) -> bool:
+    """Whether `path` is absolute; on Windows only a drive letter with a root, or a UNC server and share."""
+    if not windows:
+        return path.startswith("/")
+    return re.match(r"[A-Za-z]:\\|\\\\[^\\]+\\[^\\]", path.replace("/", "\\")) is not None
+
+
 def openspec_store_path(store_id: str, env: Mapping[str, str], home: str, *, windows: bool) -> str:
-    """The private OpenSpec store `store_id`'s path in the user's data folder; an unset, empty or relative
-    `LOCALAPPDATA` (Windows) or `XDG_DATA_HOME` counts as unset."""
+    """The private OpenSpec store `store_id`'s path in the user's data folder, normalized as the OpenSpec CLI does; an
+    unset, empty or relative `LOCALAPPDATA` (Windows) or `XDG_DATA_HOME` counts as unset."""
     paths, variable, fallback = (ntpath, "LOCALAPPDATA", ("AppData", "Local")) if windows else (
         posixpath, "XDG_DATA_HOME", (".local", "share"))
     configured = env.get(variable, "")
-    data = configured if paths.isabs(configured) else paths.join(home, *fallback)
-    return paths.join(data, *openspec_stores_dir(), store_id)
+    data = configured if _fully_qualified(configured, windows=windows) else paths.join(home, *fallback)
+    path = paths.normpath(paths.join(data, *openspec_stores_dir(), store_id))
+    return "/" + path.lstrip("/") if not windows else path
 
 
 def store_path(store: Path) -> str:

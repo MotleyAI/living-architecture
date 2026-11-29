@@ -1,6 +1,6 @@
 // `la-doctor`: check the installed tools match the plugin's minor series and the repo config is valid.
 import { spawnSync } from 'node:child_process';
-import { existsSync, realpathSync, statSync } from 'node:fs';
+import { existsSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import {
   ConfigError,
@@ -73,11 +73,13 @@ function probe(root: string, path: string): boolean | string {
 
 const isDir = (path: string): boolean => existsSync(path) && statSync(path).isDirectory();
 
-/** Whether `root` is an existing directory that is `path`, with symbolic links resolved on both sides. */
+/** Whether `root` is an existing directory that is the same directory as `path`, symbolic links followed. */
 function sameDir(root: unknown, path: string): boolean {
   if (typeof root !== 'string') return false;
   try {
-    return isDir(root) && realpathSync(root) === realpathSync(path);
+    if (!isDir(root)) return false;
+    const [a, b] = [statSync(root, { bigint: true }), statSync(path, { bigint: true })];
+    return a.dev === b.dev && a.ino === b.ino;
   } catch {
     return false;
   }

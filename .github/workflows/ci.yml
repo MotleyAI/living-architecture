@@ -129,7 +129,7 @@ jobs:
         working-directory: python
       - run: uv run --locked --no-build pytest -q -n 0 -m integration -k openspec_store
         working-directory: python/la
-      - run: npm ci
+      - run: npm ci --ignore-scripts
         working-directory: node
       - run: npm run build
         working-directory: node

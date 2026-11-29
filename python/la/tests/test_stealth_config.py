@@ -18,7 +18,8 @@ def _write(path: Path, text: str) -> None:
 
 @pytest.fixture
 def repo(tmp_path: Path) -> Path:
-    root = tmp_path.resolve()
+    root = tmp_path.resolve() / "repo"
+    root.mkdir()
     subprocess.run(["git", "init", "-q", "-b", "main"], cwd=root, check=True, capture_output=True)
     return root
 
@@ -51,8 +52,9 @@ WINDOWS_HOME_STORE = rf"C:\Users\u\AppData\Local\living-architecture\openspec\{S
         ({}, HOME_STORE),
         ({"XDG_DATA_HOME": ""}, HOME_STORE),
         ({"XDG_DATA_HOME": "data"}, HOME_STORE),
+        ({"XDG_DATA_HOME": "//d/./x/../data"}, f"/d/data/living-architecture/openspec/{STORE_ID}"),
     ],
-    ids=["absolute", "unset", "empty", "relative"],
+    ids=["absolute", "unset", "empty", "relative", "unnormalized"],
 )
 def test_store_path_follows_xdg_data_home(env: dict[str, str], expected: str) -> None:
     assert config.openspec_store_path(STORE_ID, env, "/h", windows=False) == expected
@@ -65,17 +67,22 @@ def test_store_path_follows_xdg_data_home(env: dict[str, str], expected: str) ->
         ({}, WINDOWS_HOME_STORE),
         ({"LOCALAPPDATA": ""}, WINDOWS_HOME_STORE),
         ({"LOCALAPPDATA": "data"}, WINDOWS_HOME_STORE),
+        ({"LOCALAPPDATA": r"\data"}, WINDOWS_HOME_STORE),
+        ({"LOCALAPPDATA": r"1:\data"}, WINDOWS_HOME_STORE),
+        ({"LOCALAPPDATA": r"\\srv"}, WINDOWS_HOME_STORE),
+        ({"LOCALAPPDATA": "D:/x/../data"}, rf"D:\data\living-architecture\openspec\{STORE_ID}"),
+        ({"LOCALAPPDATA": r"\\srv\share"}, rf"\\srv\share\living-architecture\openspec\{STORE_ID}"),
     ],
-    ids=["absolute", "unset", "empty", "relative"],
+    ids=["absolute", "unset", "empty", "relative", "drive-relative", "non-letter-drive", "incomplete-unc", "unnormalized",
+         "unc"],
 )
 def test_store_path_follows_localappdata_on_windows(env: dict[str, str], expected: str) -> None:
     assert config.openspec_store_path(STORE_ID, env, r"C:\Users\u", windows=True) == expected
 
 
-def test_linked_worktree_shares_the_store_path(repo: Path, tmp_path_factory: pytest.TempPathFactory,
-                                               monkeypatch: pytest.MonkeyPatch) -> None:
+def test_linked_worktree_shares_the_store_path(repo: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     _stealth(repo, "openspec: true\n")
-    linked = tmp_path_factory.mktemp("linked").resolve() / "wt"
+    linked = repo.parent / "wt"
     identity = ["-c", "user.name=t", "-c", "user.email=t@example.invalid"]
     for argv in (["commit", "-q", "--allow-empty", "-m", "init"], ["worktree", "add", "-q", "-b", "feat", str(linked)]):
         subprocess.run(["git", *identity, *argv], cwd=repo, check=True, capture_output=True)

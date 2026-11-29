@@ -172,16 +172,22 @@ export function privateStore(root: string, cfg: LaConfig, raw: RawConfig): strin
   return stealthDir(root, 'la');
 }
 
+/** Whether `path` is absolute; on Windows only a drive letter with a root, or a UNC server and share. */
+function fullyQualified(path: string, windows: boolean): boolean {
+  if (!windows) return path.startsWith('/');
+  return /^(?:[A-Za-z]:\\|\\\\[^\\]+\\[^\\])/.test(path.replaceAll('/', '\\'));
+}
+
 /**
- * The private OpenSpec store `id`'s path in the user's data folder; an unset, empty or relative `LOCALAPPDATA`
- * (Windows) or `XDG_DATA_HOME` counts as unset.
+ * The private OpenSpec store `id`'s path in the user's data folder, normalized as the OpenSpec CLI does; an unset,
+ * empty or relative `LOCALAPPDATA` (Windows) or `XDG_DATA_HOME` counts as unset.
  */
 export function openspecStorePath(id: string, env: Record<string, string | undefined>, home: string, windows: boolean): string {
   const [paths, variable, fallback] = windows
     ? [win32, 'LOCALAPPDATA', ['AppData', 'Local']]
     : [posix, 'XDG_DATA_HOME', ['.local', 'share']];
   const configured = env[variable] ?? '';
-  const data = paths.isAbsolute(configured) ? configured : paths.join(home, ...fallback);
+  const data = fullyQualified(configured, windows) ? configured : paths.join(home, ...fallback);
   return paths.join(data, ...openspecStoresDir(), id);
 }
 
