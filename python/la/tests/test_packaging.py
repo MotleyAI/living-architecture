@@ -132,7 +132,6 @@ def test_installed_artifact_runs_every_command(kind, artifacts, tmp_path, fake_g
         (("la-check-conventions", "--file", "a.py"), 0, None),
         (("la-count-comments", "a.py"), 0, None),
         (("trmv-typecheck",), 2, ""),
-        (("la-typecheck",), 2, ""),
         (("trmv-compliance", "a.py"), 0, ""),
         (("trmv-mock-lint", "a.py"), 0, ""),
         (("trmv-refactor", "--help"), 0, None),

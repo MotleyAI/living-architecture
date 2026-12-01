@@ -20,5 +20,5 @@ expect:
   - pkg/store.py
 golden: manual
 note: 'three identical-shaped entries, a stale one, and an unbaselined error (line 12) above a baselined one (line 13): exactly
-  the entries basedpyright matches (lines 10-12) are rewritten, the stale one kept, so la-typecheck reports the same new error
+  the entries basedpyright matches (lines 10-12) are rewritten, the stale one kept, so trmv-typecheck reports the same new error
   (line 13) as before'

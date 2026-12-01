@@ -99,12 +99,6 @@ restructure; their goldens are hand-written.
 | *(new)* `--realign-from` across languages: TypeScript checked without it; a mixed repo identical through either twin | 0 | `typecheck-realign-ts-plain`, `typecheck-realign-mixed` |
 | *(new)* the `--realign-from` hint ends a failing plain Python check with a baseline file; none without a baseline, none under the flag | 1 | `typecheck-python-realign-hint`, `typecheck-python-new-errors`, `typecheck-realign-beside-new-error` |
 
-## trmv-typecheck: the run the la-typecheck alias mirrors
-
-| Branch | Exit | Cases |
-|---|---|---|
-| *(new)* the alias: `trmv-typecheck`'s stdout and exit, its stderr after one deprecation line naming `trmv-typecheck` and `0.14.0` | 1 | `typecheck-trmv-python-new-errors` |
-
 ## trmv-typecheck in stealth mode
 
 | Branch | Exit | Cases |

@@ -3,7 +3,7 @@ command: la-reply-to-pr-thread
 args:
 - https://github.com/o/r/pull/5#discussion_r1
 stdin: |
-  Fixed; la-typecheck passes now
+  Fixed; la-arch-check passes now
 git:
 - common_dir:
     living-architecture/living-architecture.yaml: |
@@ -25,6 +25,6 @@ expect:
   - gh.log
   stderr:
     contains:
-    - 'stdin:1: la-typecheck'
+    - 'stdin:1: la-arch-check'
 note: in stealth a body naming a token is refused before any gh call
 golden: manual

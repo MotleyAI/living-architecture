@@ -1,4 +1,4 @@
-"""`la-typecheck --realign-from`: the backward mapping, entry taking in list order, and renamed baseline keys."""
+"""`trmv-typecheck --realign-from`: the backward mapping, entry taking in list order, and renamed baseline keys."""
 
 from trmv.lang.baseline import Key
 from trmv.lang.realign import Entries, back_key, merged, realigned, rekeyed

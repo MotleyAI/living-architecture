@@ -172,7 +172,7 @@ def test_trmv_commands_are_native_to_both_twins(command: str) -> None:
     assert not selected(case, variant, "python", cross=False)
 
 
-@pytest.mark.parametrize("command", ["la-check-conventions", "la-count-comments", "la-typecheck"])
+@pytest.mark.parametrize("command", ["la-check-conventions", "la-count-comments", "trmv-typecheck"])
 def test_conventions_and_typecheck_are_neutral(command: str) -> None:
     case = _case(command=command, kind="adapter", languages=["typescript"])
     [variant] = variants(case)

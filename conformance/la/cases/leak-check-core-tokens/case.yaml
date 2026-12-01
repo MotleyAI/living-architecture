@@ -17,7 +17,7 @@ stdin: |
   living-architecture.local.yaml
   architecture/index.yaml
   trmv-mock-lint
-  la-typecheck
+  la-count-comments
 git:
 - common_dir:
     living-architecture/living-architecture.yaml: |

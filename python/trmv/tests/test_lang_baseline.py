@@ -1,4 +1,4 @@
-"""The basedpyright baseline pieces `trmv-refactor` and `la-typecheck --realign-from` share."""
+"""The basedpyright baseline pieces `trmv-refactor` and `trmv-typecheck --realign-from` share."""
 
 from pathlib import Path
 
