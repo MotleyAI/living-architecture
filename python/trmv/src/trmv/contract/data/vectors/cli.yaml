@@ -214,3 +214,23 @@ cases:
   command: trmv-mock-lint
   argv: [--base, main]
   exit: 2
+- name: typecheck defaults
+  command: trmv-typecheck
+  argv: []
+  args: {write_baseline: false, realign_from: null, base: null, language: null}
+- name: typecheck realign from a ref
+  command: trmv-typecheck
+  argv: [--realign-from, HEAD~1]
+  args: {write_baseline: false, realign_from: HEAD~1, base: null, language: null}
+- name: typecheck realign with the internal language request
+  command: trmv-typecheck
+  argv: [--language, python, --realign-from, HEAD]
+  args: {write_baseline: false, realign_from: HEAD, base: null, language: python}
+- name: typecheck realign without a ref
+  command: trmv-typecheck
+  argv: [--realign-from]
+  exit: 2
+- name: typecheck realign with write is exclusive
+  command: trmv-typecheck
+  argv: [--realign-from, HEAD, --write-baseline]
+  exit: 2

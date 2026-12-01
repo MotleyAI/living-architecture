@@ -1,4 +1,4 @@
-// tsc as la-typecheck's TypeScript checker: its `--pretty false` diagnostics and the multiset baseline ratchet.
+// tsc as trmv-typecheck's TypeScript checker: its `--pretty false` diagnostics and the multiset baseline ratchet.
 import { spawnSync } from 'node:child_process';
 import { existsSync, realpathSync, writeFileSync } from 'node:fs';
 import { isAbsolute, join, relative, sep } from 'node:path';
@@ -140,7 +140,7 @@ function reportAdded(diagnostics: TscDiagnostic[], base: Counts, now: Counts): n
   return added;
 }
 
-/** Run tsc and ratchet its diagnostics against the baseline; the la-typecheck exit code. */
+/** Run tsc and ratchet its diagnostics against the baseline; the trmv-typecheck exit code. */
 export function checkTypescript({ repoRoot, argv, command, baseline, write, base: given }: TscRun): number {
   const [cmd = ''] = argv;
   const proc = spawnTsc(repoRoot, argv);

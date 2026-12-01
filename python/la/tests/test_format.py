@@ -154,7 +154,6 @@ ARGV = {
     "la-arch-migrate": [],
     "la-check-conventions": ["--base", "main"],
     "la-count-comments": ["a.py"],
-    "la-typecheck": [],
     "la-affected-tests": ["--base", "main"],
     "la-leak-check": ["--base", "main"],
     "la-fetch-review-comments": ["--help"],
@@ -187,8 +186,6 @@ def test_format_check_runs_unless_the_manifest_exempts_the_command(command: str,
     refusal = _message("format.missing", current=_current()) + "\n"
     if command in ("la-doctor", "trmv-doctor"):
         assert refusal not in proc.stderr
-    elif command == "la-typecheck":
-        assert (proc.returncode, proc.stdout, proc.stderr) == (2, "", _message("typecheck-alias.deprecated") + "\n" + refusal)
     elif MANIFEST[command].get("format") == "exempt":
         assert refusal.strip() not in proc.stdout + proc.stderr
     else:

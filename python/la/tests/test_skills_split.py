@@ -71,11 +71,6 @@ def test_skill_references_resolve_in_their_plugin(item: tuple[str, Path]) -> Non
 
 
 @pytest.mark.parametrize("item", ALL_SKILLS, ids=_id)
-def test_no_skill_names_the_deprecated_alias(item: tuple[str, Path]) -> None:
-    assert "la-typecheck" not in item[1].read_text(encoding="utf-8")
-
-
-@pytest.mark.parametrize("item", ALL_SKILLS, ids=_id)
 def test_tool_users_run_their_plugins_preflight(item: tuple[str, Path]) -> None:
     package, path = item
     text = path.read_text(encoding="utf-8")

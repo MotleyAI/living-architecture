@@ -417,17 +417,6 @@ restructure; their goldens are hand-written.
 | `--range`: added, removed, unchanged, new file; repo-relative ref paths | 0 | `count-comments-range`, `count-comments-range-paths-are-repo-relative` |
 | usage: no args; `--range` with too few args | 2 | `count-comments-usage-no-args`, `count-comments-range-too-few-args` |
 
-## la-typecheck (deprecated alias of trmv-typecheck)
-
-| Branch | Exit | Cases |
-|---|---|---|
-| *(new)* the alias: `trmv-typecheck`'s stdout and exit, its stderr after one deprecation line naming `trmv-typecheck` and `0.14.0` | 1 | `typecheck-alias-python-new-errors` |
-| *(new)* the line once on a mixed repo, before the python header (forwarded section silent) | 1 | `typecheck-alias-mixed-deprecation-once` |
-| *(new)* write mode through the alias | 0 | `typecheck-alias-write-baseline` |
-| *(new)* no line under `LA_FORWARDED=1`, plain or with the internal `--language` | 0 | `typecheck-alias-forwarded-no-line`, `typecheck-alias-forwarded-language-no-line` |
-| *(new)* `--help`: no line | 0 | `typecheck-alias-help` |
-| *(new)* a usage error: `trmv-typecheck`'s, no line | 2 | `typecheck-alias-usage-error` |
-
 ## Review shims and their bundled scripts
 
 | Branch | Exit | Cases |

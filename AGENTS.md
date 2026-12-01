@@ -88,8 +88,7 @@ language: the other language's files run in the other twin (found by `trmv-docto
 language's source hands its raw arguments to that twin. `la-check-conventions` and `la-count-comments` are
 neutral: the other language's files come back as a conventions-facts document (`la-check-conventions --language
 L --emit facts`, paths on stdin).
-`trmv-typecheck` runs the other language's section as `trmv-typecheck --language L` in its twin; `la-typecheck` is its
-deprecated alias until 0.16.0.
+`trmv-typecheck` runs the other language's section as `trmv-typecheck --language L` in its twin.
 
 Integration tests run a real checker and are deselected by default: `uv run pytest -m integration` in
 `python/trmv` and `python/la`, `npm run build && npm run test:integration` in `node/`. la's need the OpenSpec CLI

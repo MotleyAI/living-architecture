@@ -121,21 +121,6 @@ commands:
       la-count-comments FILE...                  per-file + total counts
       la-count-comments --range REF PATH...      net added vs a git ref (working tree)
 
-  la-typecheck:
-    help: >-
-      Run each applicable language's type checker against its committed baseline, which only ever shrinks.
-      A language applies when commands.typecheck sets it, or when the repo has its files and a root marker.
-    exit: {0: no errors outside the baseline, 1: new errors, 2: 'usage, config or checker error, or format refusal'}
-    options:
-      - {name: --write-baseline, type: flag,
-         help: 'write the baseline of each applicable language that has none (once, when adopting the gate)'}
-      - {name: --realign-from, type: string, metavar: REF,
-         help: 'move each Python baseline entry to where its error is now, given a commit where the baseline matched,
-           then check'}
-      - {name: --language, type: string, choices: [python, typescript], internal: true,
-         help: check only this language}
-    exclusive: [[write_baseline, realign_from]]
-
   la-leak-check:
     help: >-
       In stealth mode, report the tokens that show la or trmv was used: in the branch name, the commit messages, the

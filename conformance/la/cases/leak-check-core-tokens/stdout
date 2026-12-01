@@ -15,4 +15,4 @@ stdin:11: living-architecture
 stdin:12: architecture/index.yaml
 stdin:13: trmv-mock-lint
 stdin:13: trmv
-stdin:14: la-typecheck
+stdin:14: la-count-comments

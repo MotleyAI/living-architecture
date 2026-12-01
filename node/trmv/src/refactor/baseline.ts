@@ -19,7 +19,7 @@ interface Instance {
   start: number;
 }
 
-/** The pre-emit errors of `file` in `services`' programs, keyed as `la-typecheck` keys tsc's output. */
+/** The pre-emit errors of `file` in `services`' programs, keyed as `trmv-typecheck` keys tsc's output. */
 function diagnostics(services: TS.LanguageService[], file: string, repoRoot: string): Instance[] {
   const host: TS.FormatDiagnosticsHost = { getCurrentDirectory: () => repoRoot, getCanonicalFileName: (name) => name, getNewLine: () => '\n' };
   const seen = new Set<string>();

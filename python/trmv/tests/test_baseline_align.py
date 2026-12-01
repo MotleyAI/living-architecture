@@ -50,9 +50,9 @@ def checker_path(monkeypatch: pytest.MonkeyPatch) -> None:
 
 
 def _typecheck(root: Path, *argv: str) -> tuple[int, str]:
-    """`la-typecheck` in `root`, as a process (the checker writes to the inherited stdout)."""
+    """`trmv-typecheck` in `root`, as a process (the checker writes to the inherited stdout)."""
     env = {**os.environ, "PATH": f"{BIN_DIR}{os.pathsep}{os.environ['PATH']}"}
-    proc = subprocess.run([str(BIN_DIR / "la-typecheck"), *argv], cwd=root, env=env, capture_output=True, text=True,
+    proc = subprocess.run([str(BIN_DIR / "trmv-typecheck"), *argv], cwd=root, env=env, capture_output=True, text=True,
                           check=False)
     return proc.returncode, proc.stdout
 

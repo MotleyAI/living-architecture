@@ -1,4 +1,4 @@
-"""la-typecheck with the real basedpyright from this project's venv."""
+"""trmv-typecheck with the real basedpyright from this project's venv."""
 
 import hashlib
 import os
@@ -18,7 +18,7 @@ REPRO_ERROR = 'error: Type "int" is not assignable to declared type "str"'
 
 def _typecheck(root: Path, *args: str) -> subprocess.CompletedProcess[str]:
     env = {**os.environ, "PATH": f"{BIN_DIR}{os.pathsep}{os.environ['PATH']}"}
-    return subprocess.run([str(BIN_DIR / "la-typecheck"), *args], cwd=root, env=env, capture_output=True, text=True,
+    return subprocess.run([str(BIN_DIR / "trmv-typecheck"), *args], cwd=root, env=env, capture_output=True, text=True,
                           check=False)
 
 
