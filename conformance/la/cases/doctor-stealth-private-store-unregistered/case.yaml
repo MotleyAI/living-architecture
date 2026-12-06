@@ -1,0 +1,33 @@
+kind: neutral
+command: la-doctor
+bins:
+- dir: fake-openspec
+  position: before
+  files:
+    openspec: |
+      #!/bin/sh
+      [ "$*" = "store list --json" ] || { echo "fake openspec: unexpected $*" >&2; exit 99; }
+      echo '{"stores": [], "status": []}'
+env:
+  XDG_DATA_HOME: <ROOT>/data
+git:
+- write:
+    README.md: |
+      demo
+- commit: init
+- common_dir:
+    living-architecture/living-architecture.yaml: |
+      format: <FORMAT>
+      openspec: true
+- sh: |
+      c=$(git rev-parse --path-format=absolute --git-common-dir)
+      id=la-$(printf %s "$c/living-architecture" | sha256sum | cut -c1-12)
+      mkdir -p "$XDG_DATA_HOME/living-architecture/openspec/$id"
+normalize:
+- version
+- pattern: la-[0-9a-f]{12}
+  replace: la-<ID>
+expect:
+  exit: 1
+note: 'the store directory exists but the OpenSpec CLI does not list its id: the finding naming /la:openspec-init'
+golden: manual

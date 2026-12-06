@@ -107,7 +107,7 @@ export function mapYaml(entries: Record<string, string | number>[]): string {
     .concat('\n');
 }
 
-/** `.tsc-baseline.json` as la-typecheck writes it, from `[file, code, message, count]` keys. */
+/** `.tsc-baseline.json` as trmv-typecheck writes it, from `[file, code, message, count]` keys. */
 export function tscBaseline(keys: [string, string, string, number][]): string {
   const sorted = keys.toSorted((a, b) => byCodePoint(a[0], b[0]) || byCodePoint(a[1], b[1]) || byCodePoint(a[2], b[2]));
   const out: Record<string, { code: string; message: string; count: number }[]> = {};

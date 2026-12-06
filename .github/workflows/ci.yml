@@ -108,6 +108,34 @@ jobs:
           scripts/conformance-cross --twin ${{ matrix.twin }} --splits 3 --group ${{ matrix.shard }}
           --durations-path tests/durations/cross-${{ matrix.twin }}.json
 
+  # The stealth private OpenSpec store through both la twins against the real OpenSpec CLI, at the version
+  # /la:openspec-init pins.
+  openspec-store:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: node/package-lock.json
+      - uses: astral-sh/setup-uv@c18668ad3cf93ea998bef934396af7bb5c839dc7 # v10.2.0
+        with:
+          python-version: "3.13"
+      - run: npm install -g --ignore-scripts @fission-ai/openspec@1.11.0
+      - run: uv sync --locked --all-packages --no-build
+        working-directory: python
+      - run: uv run --locked --no-build pytest -q -n 0 -m integration -k openspec_store
+        working-directory: python/la
+      - run: npm ci --ignore-scripts
+        working-directory: node
+      - run: npm run build
+        working-directory: node
+      - run: npm run test:integration -w la
+        working-directory: node
+
   # The TypeScript flow with only Node: both packed npm twins in a container without python or uv, with a PATH trap
   # that fails the run on any call to python, python3, uv or uvx.
   acceptance-node-only:

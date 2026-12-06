@@ -1,0 +1,27 @@
+kind: neutral
+command: la-doctor
+hide:
+- openspec
+env:
+  XDG_DATA_HOME: <ROOT>/data
+git:
+- write:
+    README.md: |
+      demo
+- commit: init
+- common_dir:
+    living-architecture/living-architecture.yaml: |
+      format: <FORMAT>
+      openspec: true
+- sh: |
+      c=$(git rev-parse --path-format=absolute --git-common-dir)
+      id=la-$(printf %s "$c/living-architecture" | sha256sum | cut -c1-12)
+      mkdir -p "$XDG_DATA_HOME/living-architecture/openspec/$id"
+normalize:
+- version
+- pattern: la-[0-9a-f]{12}
+  replace: la-<ID>
+expect:
+  exit: 1
+note: 'no openspec executable on PATH: the finding, no other error'
+golden: manual

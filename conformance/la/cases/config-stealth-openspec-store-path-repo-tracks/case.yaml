@@ -1,0 +1,21 @@
+kind: neutral
+command: la-config
+args:
+- get
+- openspec_store_path
+env:
+  HOME: <ROOT>/h
+  XDG_DATA_HOME: <ROOT>/data
+git:
+- write:
+    openspec/specs/a/spec.md: |
+      # a
+- commit: init
+- common_dir:
+    living-architecture/living-architecture.yaml: |
+      format: <FORMAT>
+      openspec: true
+expect:
+  exit: 0
+note: 'the repo tracks openspec/, so no private store: an empty line'
+golden: manual

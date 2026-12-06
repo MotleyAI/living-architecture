@@ -5,7 +5,7 @@ import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { checkFormat, compareVersions, currentFormat, isVersion, releasedFormats, stampFormat } from '../../trmv/src/config/index.js';
 import { loadYaml, renderTemplate } from '../../trmv/src/contract/index.js';
-import { type Run, run, tempRepo } from './cli-run.js';
+import { run, tempRepo } from './cli-run.js';
 import { LA_SHARED, NODE_ROOT, REPO_ROOT, SHARED, VECTORS, field, loadYamlFile, readJson } from '../../trmv/test/helpers.js';
 
 // Read with the twin's own YAML profile, so each value has the shape the check receives.
@@ -147,8 +147,8 @@ const ARGV: Record<string, string[]> = {
   'la-arch-migrate': [],
   'la-check-conventions': ['--base', 'main'],
   'la-count-comments': ['a.ts'],
-  'la-typecheck': [],
   'la-affected-tests': ['--base', 'main'],
+  'la-leak-check': ['--base', 'main'],
   'la-fetch-review-comments': ['--help'],
   'la-reply-invalid-coderabbit': ['--help'],
   'la-reply-to-pr-thread': ['--help'],
@@ -170,25 +170,10 @@ describe('the format check in dispatch', () => {
 
   it.each(Object.keys(MANIFEST).sort())('%s runs the check unless the manifest exempts it', (command) => {
     const root = tempRepo({ [CONFIG]: 'tracker: linear\n', 'a.ts': 'export function f(): void {}\n' });
-    // The alias runs the trmv-typecheck beside its entry point, here a stub refusing as the real one does.
-    const entry = process.argv[1] ?? '';
-    if (command === 'la-typecheck') {
-      const bin = join(root, '.alias-bin');
-      mkdirSync(bin);
-      writeFileSync(join(bin, 'trmv-typecheck'), '#!/bin/sh\nexit 2\n', { mode: 0o755 });
-      process.argv[1] = join(bin, command);
-    }
-    let result: Run;
-    try {
-      result = run(root, command, ARGV[command] ?? []);
-    } finally {
-      process.argv[1] = entry;
-    }
+    const result = run(root, command, ARGV[command] ?? []);
     const missing = `${refusal('format.missing')}\n`;
     if (command === 'la-doctor' || command === 'trmv-doctor') expect(result.err).not.toContain(missing);
-    else if (command === 'la-typecheck') {
-      expect(result).toEqual({ code: 2, out: '', err: `${FINDINGS['typecheck-alias.deprecated']}\n` });
-    } else if (MANIFEST[command]?.format === 'exempt') expect(result.out + result.err).not.toContain(missing.trim());
+    else if (MANIFEST[command]?.format === 'exempt') expect(result.out + result.err).not.toContain(missing.trim());
     else expect(result).toEqual({ code: 2, out: '', err: missing });
   });
 });

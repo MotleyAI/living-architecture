@@ -208,6 +208,13 @@ def test_pr_follows_tracker_and_openspec_config():
     assert "gh issue develop --list" in text
 
 
+@pytest.mark.parametrize("name", ["la:openspec-init", "la:pr"])
+def test_private_store_path_comes_from_the_config(name):
+    text = _skill_text(name)
+    assert "living-architecture/openspec" not in text
+    assert "la-config get openspec_store_path" in text
+
+
 def _leaks(text: str) -> list[str]:
     tokens = sorted({token for tokens in LEAKS.values() for token in tokens})
     return [token for token in tokens if re.search(rf"(?<!\w){re.escape(token)}(?!\w)", text)]

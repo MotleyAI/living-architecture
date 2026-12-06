@@ -1014,7 +1014,6 @@ def _option(command: str, name: str) -> dict:
         ("la-arch-check", "--emit", "string", ["facts"]),
         ("la-check-conventions", "--language", "string", ["python", "typescript"]),
         ("la-check-conventions", "--emit", "string", ["facts"]),
-        ("la-typecheck", "--language", "string", ["python", "typescript"]),
     ],
 )
 def test_manifest_internal_options(command: str, name: str, type_: str, choices: list[str] | None) -> None:
@@ -1022,18 +1021,10 @@ def test_manifest_internal_options(command: str, name: str, type_: str, choices:
     assert (option["type"], option.get("choices"), option.get("internal")) == (type_, choices, True)
 
 
-def test_manifest_declares_la_typecheck() -> None:
-    spec = _shared_yaml("cli.yaml")["commands"]["la-typecheck"]
-    assert "native" not in spec
-    assert not spec.get("passthrough")
-    assert set(spec["exit"]) == {0, 1, 2}
-    write = _option("la-typecheck", "--write-baseline")
-    assert (write["type"], write.get("internal")) == ("flag", None)
-
-
 FORMAT_EXEMPT = {
     "la-arch-migrate",
     "la-doctor",
+    "la-leak-check",
     "trmv-doctor",
     "la-fetch-review-comments",
     "la-reply-invalid-coderabbit",

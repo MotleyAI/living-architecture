@@ -60,14 +60,14 @@ def test_trmv_manifest_defines_exactly_the_trmv_commands() -> None:
 def test_la_manifest_defines_only_la_commands() -> None:
     commands = set(_commands("la"))
     assert all(name.startswith("la-") for name in commands), commands
-    assert {"la-typecheck", "la-doctor", "la-config", "la-arch-check"} <= commands
+    assert {"la-count-comments", "la-doctor", "la-config", "la-arch-check"} <= commands
 
 
 def test_format_exempt_commands() -> None:
     exempt = {
         name for package in ("trmv", "la") for name, spec in _commands(package).items() if spec.get("format") == "exempt"
     }
-    assert exempt == {"la-arch-migrate", "la-doctor", "trmv-doctor", *REVIEW_SHIMS}
+    assert exempt == {"la-arch-migrate", "la-doctor", "la-leak-check", "trmv-doctor", *REVIEW_SHIMS}
 
 
 def test_trmv_commands_native_languages() -> None:

@@ -1,3 +1,14 @@
 # la's committed config file at the repo root, and one contributor's git-ignored overrides of its per-person keys.
 file: living-architecture.yaml
 local_file: living-architecture.local.yaml
+# Stealth mode. la's stealth directory holds its stealth config (trmv's `stealth_files`); below, paths in it:
+# `plans_dir` keeps the /la:pr plan with openspec false and `waiver_ledger` the conventions waivers. The private
+# OpenSpec store lives outside the repo, at `<data>/<data_dir>/<openspec_stores>/<store id>`, `<data>` being the
+# user's data folder. la's stealth path registry lists the repo-relative paths that must not show in a stealth
+# repo's working tree; every path under `stealth_registry_prefix` counts too when the repo tracks none under it at HEAD.
+plans_dir: plans
+waiver_ledger: waivers.yaml
+data_dir: living-architecture
+openspec_stores: openspec
+stealth_registry: [living-architecture.yaml, living-architecture.local.yaml, architecture/index.yaml]
+stealth_registry_prefix: openspec/
