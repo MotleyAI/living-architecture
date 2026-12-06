@@ -141,7 +141,7 @@ restructure; their goldens are hand-written.
 | *(new)* an explicit file of no registered language skipped with a warning | 0 | `compliance-unknown-extension-skipped` |
 | *(new)* directory expansion: a Python-only repo ignores a stray `.js`; with no repo language every registered language's files | 1 | `compliance-directory-skips-other-language`, `compliance-directory-no-repo-language` |
 | *(new)* directory expansion when git fails to list the repo's files | 2 | `trmv-compliance-git-failed` |
-| *(new)* `rope-walk`: every construct rope's walker used to fail on passes, f-strings holding triple quotes included; the Python-only check does not apply to a TypeScript file | 0 | `compliance-rope-walk-clean`, `compliance-select-rope-walk-ts-file` |
+| *(new)* a Python-only check does not apply to a TypeScript file | 0 | `compliance-select-python-only-ts-file` |
 | *(new)* `explicit-any`: nested and variadic annotations, one finding per `Any`; in the default check set | 1 | `compliance-explicit-any-nested`, `compliance-explicit-any-default` |
 | *(new)* `explicit-any`: every spelling of `Any` (name, alias, module alias, full path, `typing_extensions`, star import); import lines unreported | 1 | `compliance-explicit-any-spellings` |
 | *(new)* `explicit-any` outside annotations: a `TypeVar` bound, a generic base, an alias value, a cast, a generic call, a plain reference | 1 | `compliance-explicit-any-outside-annotations` |
@@ -198,7 +198,7 @@ restructure; their goldens are hand-written.
 | Branch | Exit | Cases |
 |---|---|---|
 | *(new)* a config that cannot be read refuses in checks as one that is not valid YAML does, never a crash (both languages) | 2 | `refactor-config-permission-denied` |
-| rename: dry-run / apply by name, line+col, offset; hierarchy on/off; `--unsure include` warning; *(new)* changes printed sorted by path | 0 | `refactor-rename-dry-run`, `refactor-rename-apply`, `refactor-rename-single-file-dry-run`, `refactor-rename-single-file-apply`, `refactor-rename-line-col`, `refactor-rename-no-in-hierarchy`, `refactor-rename-offset`, `refactor-rename-unsure-include` |
+| rename: dry-run / apply by name, line+col, offset; hierarchy on/off; `--unsure include` warning; *(new)* changes printed sorted by path; *(new)* a dry-run leaves the tree unchanged, an apply changes only the renamed files | 0 | `refactor-rename-dry-run`, `refactor-rename-apply`, `refactor-rename-single-file-dry-run`, `refactor-rename-single-file-apply`, `refactor-rename-line-col`, `refactor-rename-no-in-hierarchy`, `refactor-rename-offset`, `refactor-rename-unsure-include` |
 | *(new)* `--unsure include` renames an access whose receiver the checker types `Unknown`, still listing the blind spot; without it the access is left | 0 | `refactor-rename-unsure-untyped-receiver`, `refactor-rename-unsure-skipped` |
 | move-symbol (*(new)* sorted by path); move-module (tracked, the move staged; untracked); `--project` | 0 | `refactor-move-symbol-apply`, `refactor-move-module-apply`, `refactor-move-module-uncommitted`, `refactor-project-flag` |
 | no locator; line, column (*(new)* the line's characters plus one) or offset (*(new)*) out of range; path outside the project | 1 | `refactor-no-locator`, `refactor-line-out-of-range`, `refactor-col-out-of-range`, `refactor-offset-out-of-range`, `refactor-path-outside-project` |
@@ -211,7 +211,7 @@ restructure; their goldens are hand-written.
 | *(new)* move-symbol: the destination's aliased import of the symbol is removed and each use of the alias becomes the symbol's name | 0 | `refactor-move-symbol-dest-alias` |
 | *(new)* a source symlinked outside the project; a symlink loop (the source, a parent); a symlink followed before `..`; a module directory symlinked outside | 1 | `refactor-symlink-outside-project`, `refactor-symlink-loop`, `refactor-symlink-loop-parent`, `refactor-symlink-dotdot`, `refactor-move-module-symlink-outside` |
 | *(new)* a package directory moves through the Python twin; its expansion takes `--project`'s repo languages | 0 | `refactor-move-module-package`, `refactor-move-module-project-languages` |
-| *(new)* rename across annotated parameters, f-strings concatenated with literals and f-strings holding triple quotes | 0 | `refactor-rename-rope-walk-constructs` |
+| *(new)* rename across annotated parameters, f-strings concatenated with literals and f-strings holding triple quotes; a function called inside annotations, lambda parameters, class keywords, try/else/finally, prefixed strings and f-strings holding quotes is renamed at every call | 0 | `refactor-rename-source-constructs`, `refactor-rename-every-construct` |
 | *(new)* move-module edits only at references: gated, interleaved, unsorted, multi-name and parenthesized from-imports, a function-local import, a self-alias, a dotted use, a package-attribute use, a use through another module, relative imports recomputed (sibling, parent, the moved module's own, moving together, across top-level packages), backslash, semicolon, CRLF, no final newline, non-ASCII (dry-run, apply); module rename over the same shapes (paired: TypeScript import and export declarations, `import()` calls and types, `import x = require()`, `require()` in a JavaScript source and a relative module augmentation, each specifier in its own extension style) | 0 | `refactor-move-module-references`, `refactor-move-module-references-apply`, `refactor-move-module-chain`, `refactor-move-module-package-relative`, `refactor-move-module-cross-top-level`, `refactor-rename-module-references` |
 | *(new)* `--keep` on a module rename: a kept file and a kept line keep the old name (paired) | 0 | `refactor-rename-module-keep` |
 | *(new)* a module rename refuses `--with` / `--without` in `checks`: it has no stand-ins (paired) | 2 | `refactor-rename-module-not-stand-in` |
@@ -479,7 +479,6 @@ survive the restructure, so the corpus does not pin them, and the post-change be
 contract:
 
 - `trmv-compliance`, `trmv-mock-lint`: a path that does not exist; `trmv-mock-lint` on a file with a syntax error
-- `trmv-refactor`: rope errors on a location that is not a renameable symbol
 
 ## Excluded from byte comparison
 

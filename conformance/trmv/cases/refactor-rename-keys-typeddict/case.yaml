@@ -23,6 +23,5 @@ expect:
   files:
   - pkg/models.py
   - pkg/use.py
-  - .ropeproject/history.json
 golden: manual
 note: 'TypedDict: a parameter, an annotated variable and a return; the model fields stay'

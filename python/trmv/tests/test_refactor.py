@@ -1,16 +1,15 @@
 import re
 import sys
-from collections.abc import Callable
 from pathlib import Path
 
 import pytest
-from rope.refactor import patchedast
 
-from project_files import file_tree
-from refactor_cli import entry_refusal, readouterr
+from project_files import file_tree, write_project
+from refactor_cli import entry_refusal, readouterr, run, run_raw
 from trmv.cli.trmv_refactor import trmv_refactor as main
 from trmv.contract import message
-from trmv.refactor.rope_refactor import RefactorError, _offset_from_line_col
+from trmv.refactor import writer
+from trmv.refactor.python_refactor import RefactorError, _offset_from_line_col
 
 
 @pytest.fixture
@@ -48,7 +47,6 @@ def test_rename_dry_run_writes_nothing(project: Path, capsys: pytest.CaptureFixt
     assert _rename_foo(project) == 0
     assert "DRY-RUN. 2 file(s) would change" in readouterr(capsys).out
     assert file_tree(project) == before
-    assert not (project / ".ropeproject").exists()
 
 
 def test_rename_apply_changes_only_the_renamed_files(project: Path) -> None:
@@ -56,7 +54,6 @@ def test_rename_apply_changes_only_the_renamed_files(project: Path) -> None:
     assert _rename_foo(project, "--apply") == 0
     after = file_tree(project)
     assert sorted(k for k in before.keys() | after.keys() if before.get(k) != after.get(k)) == ["pkg/a.py", "pkg/b.py"]
-    assert not (project / ".ropeproject").exists()
 
 
 def test_rename_apply_rewrites_references(project: Path) -> None:
@@ -107,7 +104,6 @@ def test_path_outside_project(
 
 
 def test_rename_in_file_with_kwonly_string_default(project: Path) -> None:
-    # Regression: unpatched rope raises MismatchedTokenError on this signature.
     target = project / "pkg" / "k.py"
     target.write_text('def f(*, m: str = "(host)") -> str:\n    return m\n\n\ndef g() -> str:\n    return f()\n')
     _run(project, "--apply", "rename", "--file", str(target), "--symbol", "g", "--new-name", "h")
@@ -170,11 +166,19 @@ SCENARIOS = [
         ['+def f(s: str = "😀", q: A[F(d="(")] = None) -> str:', "+    return str(q)"],
         id="non-ascii-before-annotation",
     ),
+    pytest.param(
+        "class Base:\n    pass\n\n\ndef first[T: Base = Base](x: T) -> T:\n    return x\n",
+        "Base",
+        "Root",
+        ["+class Root:", "+def first[T: Root = Root](x: T) -> T:"],
+        id="pep695-type-parameters",
+        marks=pytest.mark.skipif(sys.version_info < (3, 13), reason="type parameter defaults"),
+    ),
 ]
 
 
 @pytest.mark.parametrize(("source", "name", "new_name", "added"), SCENARIOS)
-def test_rename_walks_every_construct(
+def test_rename_handles_every_construct(
     project: Path, capsys: pytest.CaptureFixture[str], source: str, name: str, new_name: str, added: list[str]
 ) -> None:
     target = project / "pkg" / "m.py"
@@ -222,7 +226,7 @@ def test_async_definitions_rename_like_sync_ones(
     assert target.read_text(encoding="utf-8") == source.replace(name, new_name)
 
 
-def test_rope_refusal_is_the_cannot_rename_finding(project: Path, capsys: pytest.CaptureFixture[str]) -> None:
+def test_a_location_naming_no_symbol_is_the_cannot_rename_finding(project: Path, capsys: pytest.CaptureFixture[str]) -> None:
     before = file_tree(project)
     text = (project / "pkg" / "a.py").read_text()
     offset = text.index("\nclass")
@@ -232,109 +236,152 @@ def test_rope_refusal_is_the_cannot_rename_finding(project: Path, capsys: pytest
     assert file_tree(project) == before
 
 
-def _move_foo(project: Path, *flags: str) -> int:
-    return _run(project, *flags, "move-symbol", "--file", str(project / "pkg" / "a.py"), "--symbol", "foo",
-                "--dest", str(project / "pkg" / "c.py"))
+ANNOTATED = (
+    "from pkg.a import foo\n"
+    "\n"
+    'def f(p: F("(") = None):\n'
+    "    a = 1\n"
+    "    e = foo()\n"
+    "    return g(a)\n"
+)
+CONCATENATED = 'from pkg.a import foo\n\n\ndef use() -> None:\n    x = foo()\n    y = f"{x}" "z"\n'
 
 
-def _gap_refused(project: Path, capsys: pytest.CaptureFixture[str], line: int, *flags: str) -> None:
-    """The move of foo, which pkg/gap.py spells, refuses at that module's gap, reported once."""
-    before = file_tree(project)
-    assert _move_foo(project, *flags) == 1
-    captured = readouterr(capsys)
-    assert captured.out == ""
-    assert captured.err == message("refactor.rope-walk", path="pkg/gap.py", line=line) + "\n"
-    assert file_tree(project) == before
-
-
-@pytest.mark.parametrize("flags", [(), ("--apply",)], ids=["dry-run", "apply"])
-def test_walker_crash_is_refused_at_the_construct(
-    project: Path,
-    capsys: pytest.CaptureFixture[str],
-    restore_rope_visitor: Callable[[str], None],
-    annotation_gap: str,
-    flags: tuple[str, ...],
-) -> None:
-    restore_rope_visitor("_arg")
-    (project / "pkg" / "gap.py").write_text(annotation_gap)
-    _gap_refused(project, capsys, 3, *flags)
-
-
-def test_silent_walker_gap_is_refused(
-    project: Path, capsys: pytest.CaptureFixture[str], restore_rope_visitor: Callable[[str], None]
-) -> None:
-    restore_rope_visitor("_JoinedStr")
-    # rope walks a module only to place offsets among its inner scopes, so the gap sits in a function.
-    (project / "pkg" / "gap.py").write_text('from pkg.a import foo\n\n\ndef use() -> None:\n    x = foo()\n    y = f"{x}" "z"\n')
-    _gap_refused(project, capsys, 6)
-
-
-def test_exception_inside_ropes_walker_is_a_gap(
-    project: Path, capsys: pytest.CaptureFixture[str], monkeypatch: pytest.MonkeyPatch
-) -> None:
-    # A string pattern that never matches makes rope's _consume_pattern raise AttributeError.
-    monkeypatch.setattr(patchedast._Source, "_string_pattern", re.compile("(?!)"))
-    (project / "pkg" / "gap.py").write_text('from pkg.a import foo\n\n\ndef use() -> str:\n    foo()\n    return "x"\n')
-    _gap_refused(project, capsys, 4)
-
-
-def test_value_error_inside_ropes_walker_is_a_gap(
-    project: Path, capsys: pytest.CaptureFixture[str], monkeypatch: pytest.MonkeyPatch
-) -> None:
-    def unmatched(self: patchedast._PatchingASTWalker, node: object) -> None:
-        self._handle(node, ["\x00"])  # rope's consume_joined_string raises ValueError
-
-    monkeypatch.setattr(patchedast._PatchingASTWalker, "_JoinedStr", unmatched)
-    (project / "pkg" / "gap.py").write_text('from pkg.a import foo\n\n\ndef use() -> None:\n    x = foo()\n    y = f"{x}"\n')
-    _gap_refused(project, capsys, 4)
-
-
-SILENT_GAP = 'from pkg.a import foo\n\n\ndef use() -> None:\n    x = foo()\n    y = f"{x}" "z"\n'
-
-
-@pytest.mark.parametrize(("visitor", "gap"), [("_arg", None), ("_JoinedStr", SILENT_GAP)], ids=["crash", "silent"])
-def test_a_gap_in_a_module_rope_does_not_walk_is_not_refused(
-    project: Path,
-    capsys: pytest.CaptureFixture[str],
-    restore_rope_visitor: Callable[[str], None],
-    annotation_gap: str,
-    visitor: str,
-    gap: str | None,
-) -> None:
-    restore_rope_visitor(visitor)
-    text = gap or annotation_gap
-    (project / "pkg" / "gap.py").write_text(text)
+@pytest.mark.parametrize("text", [ANNOTATED, CONCATENATED], ids=["annotated-parameter", "concatenated-fstring"])
+def test_a_rename_rewrites_every_module_spelling_it(project: Path, capsys: pytest.CaptureFixture[str], text: str) -> None:
+    (project / "pkg" / "m.py").write_text(text)
     assert _rename_foo(project, "--apply") == 0
-    assert "rope cannot follow" not in readouterr(capsys).err
-    assert (project / "pkg" / "gap.py").read_text() == text.replace("foo", "bar")
+    assert readouterr(capsys).err == ""
+    assert (project / "pkg" / "m.py").read_text() == text.replace("foo", "bar")
     assert (project / "pkg" / "a.py").read_text().startswith("def bar() -> int:")
 
 
-def test_exception_outside_ropes_walker_propagates(project: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    def broken(self: object, node: object) -> None:
-        raise AttributeError("not a walker gap")
-
-    monkeypatch.setattr(patchedast._PatchingASTWalker, "_Name", broken)
-    with pytest.raises(AttributeError, match="not a walker gap"):
-        _move_foo(project)
-
-
-def test_a_rename_walks_no_module(
-    project: Path,
-    capsys: pytest.CaptureFixture[str],
-    restore_rope_visitor: Callable[[str], None],
-    annotation_gap: str,
-) -> None:
-    restore_rope_visitor("_arg")
-    gap = 'def f(p: F("(") = None):\n    return p\n'
+def test_a_rename_located_in_a_using_module(project: Path, capsys: pytest.CaptureFixture[str]) -> None:
+    annotated = 'def f(p: F("(") = None):\n    return p\n'
     sources = {
-        "pkg/a.py": "def foo() -> int:\n    return 1\n\n\n" + gap,
-        "pkg/b.py": "from pkg.a import foo\n\n\ndef use() -> int:\n    return foo()\n\n\n" + gap,
-        "pkg/gap.py": annotation_gap,
+        "pkg/a.py": "def foo() -> int:\n    return 1\n\n\n" + annotated,
+        "pkg/b.py": "from pkg.a import foo\n\n\ndef use() -> int:\n    return foo()\n\n\n" + annotated,
+        "pkg/m.py": ANNOTATED,
     }
     for rel, text in sources.items():
         (project / rel).write_text(text)
-    assert _rename_foo(project, "--apply", rel="pkg/gap.py") == 0
-    assert "rope cannot follow" not in readouterr(capsys).err
+    assert _rename_foo(project, "--apply", rel="pkg/m.py") == 0
+    assert readouterr(capsys).err == ""
     for rel, text in sources.items():
         assert (project / rel).read_text() == text.replace("foo", "bar")
+
+
+MOVE_FILES = {
+    "pkg/sql/__init__.py": "",
+    "pkg/sql/client.py": "X = 1\n",
+    "pkg/database/__init__.py": "",
+    "pkg/a.py": "import os\n\n\ndef f() -> str:\n    return os.sep\n\n\ndef g() -> str:\n    return f()\n",
+    "pkg/b.py": '"""B."""\n',
+    "use.py": "from pkg.a import f\nfrom pkg.sql import client\n\nprint(f(), client.X)\n",
+}
+SYMBOL_ARGV = ["move-symbol", "--file", "pkg/a.py", "--symbol", "f", "--dest", "pkg/b.py"]
+MODULE_ARGV = ["move-module", "--module", "pkg/sql/client.py", "--dest", "pkg/database"]
+SYMBOL_OUT = """Moving global <f>:
+
+
+--- a/pkg/a.py
++++ b/pkg/a.py
+@@ -1,8 +1,4 @@
+-import os
+-
+-
+-def f() -> str:
+-    return os.sep
++from pkg.b import f
+\x20
+\x20
+ def g() -> str:
+
+--- a/pkg/b.py
++++ b/pkg/b.py
+@@ -1 +1,6 @@
+ \"\"\"B.\"\"\"
++import os
++
++
++def f() -> str:
++    return os.sep
+
+--- a/use.py
++++ b/use.py
+@@ -1,4 +1,4 @@
+-from pkg.a import f
++from pkg.b import f
+ from pkg.sql import client
+\x20
+ print(f(), client.X)
+
+
+
+DRY-RUN. 3 file(s) would change. Re-run with --apply.
+"""
+MODULE_OUT = """Moving module <client>:
+
+
+rename from pkg/sql/client.py
+rename to pkg/database/client.py
+--- a/use.py
++++ b/use.py
+@@ -1,4 +1,4 @@
+ from pkg.a import f
+-from pkg.sql import client
++from pkg.database import client
+\x20
+ print(f(), client.X)
+
+
+
+DRY-RUN. 2 file(s) would change. Re-run with --apply.
+"""
+
+
+@pytest.mark.parametrize(("argv", "out"), [(SYMBOL_ARGV, SYMBOL_OUT), (MODULE_ARGV, MODULE_OUT)],
+                         ids=["move-symbol", "move-module"])
+def test_a_move_prints_its_changes(tmp_path: Path, monkeypatch: pytest.MonkeyPatch,
+                                   capsys: pytest.CaptureFixture[str], argv: list[str], out: str) -> None:
+    root = write_project(tmp_path / "proj", MOVE_FILES)
+    assert run(root, argv, monkeypatch, capsys) == (0, out, "")
+
+
+@pytest.mark.usefixtures("no_server")
+@pytest.mark.parametrize("flags", [[], ["--apply"]], ids=["dry-run", "apply"])
+@pytest.mark.parametrize("argv", [SYMBOL_ARGV, MODULE_ARGV], ids=["move-symbol", "move-module"])
+def test_a_move_starts_no_language_server(tmp_path: Path, monkeypatch: pytest.MonkeyPatch,
+                                          capsys: pytest.CaptureFixture[str], flags: list[str], argv: list[str]) -> None:
+    root = write_project(tmp_path / "proj", MOVE_FILES)
+    code, _out, err = run(root, [*flags, *argv], monkeypatch, capsys)
+    assert (code, err) == (0, "")
+
+
+@pytest.mark.parametrize(
+    ("files", "argv", "touched"),
+    [
+        ({**MOVE_FILES, "ref.py": "import pkg.sql.client\n\nprint(pkg.sql.client.X)\n"}, MODULE_ARGV, "ref.py"),
+        ({**MOVE_FILES, "pkg/sql/dialects.py": "from pkg.sql import client\n\nD = client.X\n"},
+         ["move-module", "--module", "pkg/sql", "--dest", "pkg/database"], "pkg/sql/dialects.py"),
+        (MOVE_FILES, ["move-module", "--module", "pkg/sql", "--dest", "pkg/database"], "pkg/sql/client.py"),
+    ],
+    ids=["reference-only-file", "child-of-a-moved-package", "unedited-moved-file"],
+)
+def test_a_file_changed_between_read_and_write_writes_nothing(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str],
+    files: dict[str, str], argv: list[str], touched: str,
+) -> None:
+    root = write_project(tmp_path / "proj", files)
+    original = writer.verify
+
+    def touching(at: Path, writes: list[writer.FileWrite]) -> None:
+        (root / touched).write_text((root / touched).read_text(encoding="utf-8") + "# edited\n", encoding="utf-8")
+        original(at, writes)
+
+    monkeypatch.setattr(writer, "verify", touching)
+    before = file_tree(root)
+    code, _out, err = run_raw(root, ["--apply", *argv], monkeypatch, capsys)
+    assert code == 1
+    assert err.endswith(message("refactor.file-changed", path=touched) + "\n")
+    assert file_tree(root) == {**before, touched: before[touched] + b"# edited\n"}

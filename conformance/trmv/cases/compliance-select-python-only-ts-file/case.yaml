@@ -1,0 +1,14 @@
+kind: neutral
+languages:
+- python
+- typescript
+fixture: trmv-mixed
+command: trmv-compliance
+args:
+- --select
+- unannotated-attr
+- web/a.ts
+expect:
+  exit: 0
+golden: manual
+note: the Python-only unannotated-attr check is known to either twin but does not apply to a TypeScript file

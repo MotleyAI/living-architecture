@@ -23,6 +23,5 @@ expect:
   - pkg/rec.py
   - sitecustomize.py
   - MARKER
-  - .ropeproject/history.json
 golden: manual
 note: a repo-root sitecustomize.py is never imported by the language server's interpreter probe, even with the repo on PYTHONPATH

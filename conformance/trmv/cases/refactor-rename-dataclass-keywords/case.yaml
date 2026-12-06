@@ -20,6 +20,5 @@ expect:
   - pkg/d.py
   - pkg/models.py
   - pkg/use.py
-  - .ropeproject/history.json
 golden: manual
 note: standard-library dataclass field keyword arguments follow the field

@@ -208,6 +208,7 @@ which uses it:
 - [Running the checks in CI](https://github.com/MotleyAI/living-architecture/blob/main/docs/ci.md)
 - [Renames and moves](https://github.com/MotleyAI/living-architecture/blob/main/docs/rename-and-move.md)
 - [Inside trmv-refactor](https://github.com/MotleyAI/living-architecture/blob/main/docs/refactoring-internals.md): the libraries and processes behind it
+- [Why Python refactoring doesn't use rope](https://github.com/MotleyAI/living-architecture/blob/main/docs/python-refactoring-design.md): the design of the Python refactors, and why it has no refactoring library in it
 - [Development](https://github.com/MotleyAI/living-architecture/blob/main/docs/development.md): working from a checkout, layout, releasing
 - [Contributing](https://github.com/MotleyAI/living-architecture/blob/main/CONTRIBUTING.md) and
   [release notes](https://github.com/MotleyAI/living-architecture/releases)

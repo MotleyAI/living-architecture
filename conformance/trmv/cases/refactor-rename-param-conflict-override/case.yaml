@@ -21,5 +21,4 @@ expect:
   files:
   - pkg/conflict_base.py
   - pkg/conflict_sub.py
-  - .ropeproject/history.json
 note: 'the override reads a global of the new name: name-conflict naming the override''s file'

@@ -20,5 +20,4 @@ expect:
   exit: 1
   files:
   - pkg/conflicts.py
-  - .ropeproject/history.json
 note: 'the new name is already a parameter: name-conflict, nothing written'

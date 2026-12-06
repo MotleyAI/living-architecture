@@ -21,7 +21,6 @@ expect:
   files:
   - pkg/models.py
   - pkg/rec.py
-  - .ropeproject/history.json
 normalize:
 - pattern: "(?s)(its stderr:\\n).*?\\n(  Error: Cannot find module '/nonexistent.js'\\n).*"
   replace: "\\1  <NODE STDERR>\\n\\2  <NODE STDERR>\\n"

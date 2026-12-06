@@ -1,4 +1,4 @@
-// The unified diff rope prints: Python difflib's SequenceMatcher (autojunk on) and unified_diff, ported.
+// The unified diff trmv-refactor prints: Python difflib's SequenceMatcher (autojunk on) and unified_diff, ported.
 
 type Block = [number, number, number];
 type Opcode = [string, number, number, number, number];
@@ -139,7 +139,7 @@ function range(start: number, stop: number): string {
   return `${length === 0 ? start : start + 1},${length}`;
 }
 
-/** The diff of one file as rope prints it: `a/`/`b/` labels, three context lines, no end-of-file marker. */
+/** The diff of one file as trmv-refactor prints it: `a/`/`b/` labels, three context lines, no end-of-file marker. */
 export function unifiedDiff(oldText: string, newText: string, path: string): string {
   const [a, b] = [lines(oldText), lines(newText)];
   const groups = new SequenceMatcher(a, b).groupedOpcodes(CONTEXT);

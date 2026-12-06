@@ -14,6 +14,5 @@ git:
 - commit: init
 expect:
   exit: 0
-note: 'a name the moved code reads through a star import the resolver cannot list:
-  the destination gets that star import (rope added none, leaving join unbound)'
+note: 'a name the moved code reads through a star import the resolver cannot list: the destination gets that star import'
 golden: manual

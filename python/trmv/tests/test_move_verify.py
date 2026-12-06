@@ -14,7 +14,7 @@ import pytest
 from project_files import file_tree, write_project
 from refactor_cli import run
 from trmv.contract import message
-from trmv.refactor import rope_refactor
+from trmv.refactor import python_refactor
 from trmv.refactor.module_move import ModuleMove
 from trmv.refactor.move_project import MoveProject
 from trmv.refactor.move_verify import Fingerprint, Moved, fingerprint
@@ -99,8 +99,8 @@ CASE = pytest.mark.parametrize("case", list(CASES.values()), ids=list(CASES))
 
 def _inject(monkeypatch: pytest.MonkeyPatch, fault: Fault) -> None:
     """Pass the texts both planners return through `fault`."""
-    symbol_texts: Callable[[MoveProject, str, MovedSymbol, str], Texts] = rope_refactor.symbol_move_texts
-    module_texts: Callable[[MoveProject, str, str], tuple[ModuleMove, Texts]] = rope_refactor.module_move_texts
+    symbol_texts: Callable[[MoveProject, str, MovedSymbol, str], Texts] = python_refactor.symbol_move_texts
+    module_texts: Callable[[MoveProject, str, str], tuple[ModuleMove, Texts]] = python_refactor.module_move_texts
 
     def symbol(project: MoveProject, source: str, moved: MovedSymbol, dest: str) -> Texts:
         return fault(symbol_texts(project, source, moved, dest))
@@ -109,8 +109,8 @@ def _inject(monkeypatch: pytest.MonkeyPatch, fault: Fault) -> None:
         move, texts = module_texts(project, source, dest)
         return move, fault(texts)
 
-    monkeypatch.setattr(rope_refactor, "symbol_move_texts", symbol)
-    monkeypatch.setattr(rope_refactor, "module_move_texts", module)
+    monkeypatch.setattr(python_refactor, "symbol_move_texts", symbol)
+    monkeypatch.setattr(python_refactor, "module_move_texts", module)
 
 
 def _listing(root: Path) -> list[str]:

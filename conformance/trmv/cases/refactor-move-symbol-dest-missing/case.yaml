@@ -20,4 +20,4 @@ expect:
   - pkg/a.py
   - pkg/nope.py
 golden: manual
-note: a missing destination module is refused before rope runs
+note: a missing destination module is refused before anything is computed

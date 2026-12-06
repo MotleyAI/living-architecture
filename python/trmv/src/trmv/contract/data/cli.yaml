@@ -79,7 +79,7 @@ commands:
   trmv-refactor:
     native: [python, typescript]
     help: >-
-      IDE-grade refactors (Python via la's own renames and rope's moves, TypeScript via its language service): rename,
+      IDE-grade refactors (Python via trmv's own renames and moves, TypeScript via its language service): rename,
       rename-map, generate-map, retarget, move-symbol, move-module. Rewrites every import and reference across the project and keeps the type-check
       baseline aligned. Dry-run by default; pass --apply to write. Symbol location comes from --symbol (the
       declaration's path inside --file, e.g. Class.method), --offset, or --line/--col (1-based, as an editor/LSP
@@ -218,7 +218,7 @@ commands:
     native: [python, typescript]
     help: >-
       Report constructs that make a rename un-verifiable, with each file's language's checks (Python:
-      untyped-def, unannotated-attr, explicit-any, mock, rope-walk, attr-blindspot, string-blindspot; TypeScript:
+      untyped-def, unannotated-attr, explicit-any, mock, attr-blindspot, string-blindspot; TypeScript:
       tsconfig, explicit-any, untyped-def, mock, attr-blindspot, string-blindspot). attr-blindspot and string-blindspot
       need --attr NAME: x.NAME accesses, and accesses naming NAME by a string, whose receiver is untyped.
     exit: {0: clean, 1: violations, 2: usage error or format refusal}

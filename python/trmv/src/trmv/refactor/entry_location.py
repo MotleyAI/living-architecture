@@ -1,4 +1,4 @@
-"""A Python rename's entry located without rope: the declaration at a locator's site from the syntax tree, la's static
+"""A Python rename's entry located: the declaration at a locator's site from the syntax tree, la's static
 resolver, else the checker's definition; its kind and its canonical key."""
 
 from __future__ import annotations

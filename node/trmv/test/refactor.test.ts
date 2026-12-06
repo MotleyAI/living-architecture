@@ -1,4 +1,4 @@
-// The TS refactor's shared pieces: the unified diff (shared/vectors/diff.yaml, as rope prints it), the merge of
+// The TS refactor's shared pieces: the unified diff (shared/vectors/diff.yaml), the merge of
 // per-project edits, whose conflict branch no real TypeScript input reaches, and the writer.
 import { chmodSync, existsSync, lstatSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, renameSync, statSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';

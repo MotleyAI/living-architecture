@@ -18,6 +18,5 @@ expect:
   files:
   - pkg/a.py
   - pkg/b.py
-note: 'the moved code reads a name bound only under try/except: refused naming the
-  import''s line, nothing written (rope imported json from the source)'
+note: 'the moved code reads a name bound only under try/except: refused naming the import''s line, nothing written'
 golden: manual

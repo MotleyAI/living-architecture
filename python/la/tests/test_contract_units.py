@@ -117,8 +117,7 @@ def test_twin_runner_and_install_commands(name: str, package: str, runner: str, 
 @pytest.mark.parametrize(
     ("name", "checks"),
     [
-        ("python", ["untyped-def", "unannotated-attr", "explicit-any", "mock", "rope-walk", "attr-blindspot",
-                    "string-blindspot"]),
+        ("python", ["untyped-def", "unannotated-attr", "explicit-any", "mock", "attr-blindspot", "string-blindspot"]),
         ("typescript", ["tsconfig", "explicit-any", "untyped-def", "mock", "attr-blindspot", "string-blindspot"]),
     ],
 )

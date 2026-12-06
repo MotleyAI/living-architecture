@@ -491,7 +491,7 @@ def test_module_use_a_comprehension_walrus_shadows_is_unchanged(tmp_path: Path) 
 HEADER_READS ="def g(pa=pa.f, /, *, y: pa.f = 1) -> pa.f:\n    return pa\n\n\nitems = [pa for pa in pa.f()]\n"
 
 
-def test_symbol_uses_rope_misses_in_a_def_header_are_rewritten(tmp_path: Path) -> None:
+def test_symbol_uses_in_a_def_header_are_rewritten(tmp_path: Path) -> None:
     root = _write(tmp_path, {**SYMBOL_PROJECT, "use.py": "import pkg.a as pa\n\n\n" + HEADER_READS})
     assert _move_f(root, "--apply") == 0
     assert (root / "use.py").read_text() == "import pkg.b\n\n\n" + HEADER_READS.replace("pa.f", "pkg.b.f")
@@ -536,7 +536,7 @@ def test_parenthesized_receivers_are_rewritten(tmp_path: Path) -> None:
     assert (root / "use.py").read_text() == expected
 
 
-def test_module_uses_rope_misses_keep_a_package_binding(tmp_path: Path) -> None:
+def test_module_uses_in_a_def_header_keep_a_package_binding(tmp_path: Path) -> None:
     files = {**MODULE_PROJECT, "pkg/sql/__init__.py": "from pkg.sql import client\n"}
     use = "import pkg.sql as s\n\n\ndef g(x=s.client.X) -> object:\n    return [s for s in s.client.ITEMS]\n"
     root = _write(tmp_path, {**files, "use.py": use})

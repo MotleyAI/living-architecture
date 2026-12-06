@@ -2,7 +2,7 @@
 
 A rename's completeness can only be proven by a type checker over code the checker can resolve. This flags
 the blind spots: untyped-def, unannotated-attr, explicit-any (a reference to `typing.Any`), mock (a double not bound
-to a spec), rope-walk (a file rope's walker cannot cover) and, given an attribute name, attr-blindspot (`x.NAME`
+to a spec) and, given an attribute name, attr-blindspot (`x.NAME`
 accesses) and string-blindspot (accesses naming NAME by a string) whose receiver basedpyright types as `Unknown` or
 `Any`.
 """
@@ -24,10 +24,7 @@ from trmv.refactor.mock_spec_lint import mock_findings
 from trmv.refactor.occurrence_index import RunIndex, ServerSession
 from trmv.refactor.outcomes import blindspot_text
 from trmv.refactor.python_source import SourceFile
-from trmv.refactor.rope_patches import apply_rope_patches, walk_gap_line
 from trmv.refactor.routing import RoutingError, compliance_selection, run_split, split
-
-apply_rope_patches()
 
 ALL_CHECKS = tuple(language("python")["compliance_checks"])
 ATTR_CHECKS = ("attr-blindspot", "string-blindspot")
@@ -175,8 +172,6 @@ def _findings(path: Path, selected: set[str], spots: list[tuple[int, str]]) -> l
         out += check_explicit_any(path, source)
     if "mock" in selected:
         out += mock_findings(path)
-    if "rope-walk" in selected and (line := walk_gap_line(source)) is not None:
-        out.append((line, message("compliance.rope-walk", path=str(path), line=line)))
     return [text for _, text in sorted([*out, *spots], key=lambda found: found[0])]
 
 

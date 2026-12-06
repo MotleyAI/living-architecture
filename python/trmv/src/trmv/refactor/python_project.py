@@ -1,5 +1,4 @@
-"""rope 1.15's project rules, ported verbatim: source folders, module names, module lookup and the PEP-263 coding
-cookie, so a rename reads the project as rope did without building a rope project."""
+"""A Python project's layout: source folders, module names, module lookup and the PEP-263 coding cookie."""
 
 from __future__ import annotations
 
@@ -25,7 +24,7 @@ def _realpath(path: str) -> str:
 
 
 def _pattern(pattern: str) -> re.Pattern[str]:
-    """rope's `_ResourceMatcher` pattern."""
+    """An ignored-resource glob as a regex: `*` and `?` within one path segment, `//` any number of folders."""
     body = pattern.replace(".", "\\.").replace("*", "[^/]*").replace("?", "[^/]").replace("//", "/(.*/)?")
     return re.compile("^(.*/)?" + body + "(/.*)?$")
 
@@ -44,12 +43,12 @@ def _init(rel: str) -> str:
 
 
 def _is_resource(path: str) -> bool:
-    """rope's `get_resource` finds `path`: it exists as a file or a directory."""
+    """`path` exists as a file or a directory."""
     return os.path.exists(path) and (os.path.isfile(path) or os.path.isdir(path))
 
 
 def _find_in(folder: str, modname: str) -> str | None:
-    """rope's `_find_module_in_folder` over real paths: a package directory, else a `.py` module."""
+    """`modname` under `folder` over real paths: a package directory, else a `.py` module."""
     module = folder
     packages = modname.split(".")
     for pkg in packages[:-1]:
@@ -68,7 +67,8 @@ def _find_in(folder: str, modname: str) -> str | None:
 
 
 class ProjectLayout:
-    """The project at `root` as rope 1.15 lays it out, configured by `[tool.rope]` in its `pyproject.toml`."""
+    """The project at `root`, configured by `[tool.rope]` in its `pyproject.toml` (`source_folders`, `python_path`,
+    `ignored_resources`)."""
 
     def __init__(self, root: Path) -> None:
         self.root = root
@@ -87,12 +87,12 @@ class ProjectLayout:
         return {k: v for k, v in table.items() if isinstance(v, list)} if isinstance(table, dict) else {}
 
     def path(self, rel: str) -> str:
-        """A project resource's real path, as rope builds it."""
+        """A project resource's path under the root's real path."""
         return os.path.join(self.address, *rel.split("/"))
 
     def _children(self, rel: str) -> list[str]:
         try:
-            names = os.listdir(self.path(rel))
+            names = sorted(os.listdir(self.path(rel)))
         except OSError:
             return []
         out: list[str] = []
@@ -149,7 +149,7 @@ class ProjectLayout:
         raise ValueError(path)
 
     def modname(self, path: Path) -> str:
-        """rope's `libutils.modname` of the project file or folder at `path`."""
+        """The dotted module name of the project file or folder at `path`, up through its enclosing packages."""
         rel = self._rel(path)
         if os.path.isdir(self.path(rel)):
             module_name, folder = _name(rel), _parent(rel)
@@ -163,8 +163,7 @@ class ProjectLayout:
         return module_name
 
     def find_module(self, modname: str, folder: Path | None = None, *, python_path: bool = True) -> Path | None:
-        """rope's `Project.find_module`: the source folders, then (with `python_path`) the Python path, then
-        `folder`."""
+        """Where `modname` lives: the source folders, then (with `python_path`) the Python path, then `folder`."""
         for rel in self.source_rels:
             found = _find_in(self.path(rel), modname)
             if found is not None:
@@ -210,7 +209,7 @@ def _find_coding(text: bytes) -> str | None:
 
 
 def read_str_coding(source: bytes | str) -> str | None:
-    """rope's PEP-263 coding cookie of the first two lines; None when there is none."""
+    """The PEP-263 coding cookie of the first two lines; None when there is none."""
     if isinstance(source, bytes):
         lines: list[bytes] = source.split(b"\n", 2)[:2]
         pattern: re.Pattern[bytes] = re.compile(_CODING)
