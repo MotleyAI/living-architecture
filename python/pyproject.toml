@@ -31,7 +31,7 @@ src = ["trmv/src", "la/src", "conformance/src", "trmv/tests", "la/tests"]
 "*/tests/*" = ["FLY002"]
 
 # This repo dogfoods its own compliance conditions: the verifier runs against
-# the project's own venv so imports (rope) resolve.
+# the project's own venv so its third-party imports resolve.
 [tool.basedpyright]
 venvPath = "."
 venv = ".venv"

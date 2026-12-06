@@ -1,4 +1,4 @@
-"""A refactor's changes rendered as rope 1.15's change descriptions rendered them, so the printed diff stays the same."""
+"""A refactor's changes as printed: a file's edit as a unified diff, a move as one line."""
 
 from __future__ import annotations
 
@@ -8,7 +8,7 @@ from trmv.contract import message
 
 
 def _shown(text: str) -> str:
-    """`text` with every line ending as `\\n`, as rope reads a file."""
+    """`text` with every line ending as `\\n`."""
     return text.replace("\r\n", "\n").replace("\r", "\n")
 
 

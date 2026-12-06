@@ -45,7 +45,7 @@ python:
     - '**/conftest.py'
   declaration_globs: []
   excluded_dirs: [.git, .hg, .mypy_cache, .pytest_cache, .ropeproject, .svn, .tox, .venv, _svn, venv]
-  compliance_checks: [untyped-def, unannotated-attr, explicit-any, mock, rope-walk, attr-blindspot, string-blindspot]
+  compliance_checks: [untyped-def, unannotated-attr, explicit-any, mock, attr-blindspot, string-blindspot]
   string_member_calls:
     - {call: getattr, module: builtins, qualname: getattr, syntax: getattr, object: 0, member: 1, default: 2}
     - {call: setattr, module: builtins, qualname: setattr, syntax: setattr, object: 0, member: 1}

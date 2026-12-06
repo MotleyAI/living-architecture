@@ -81,7 +81,6 @@ What a rename leaves unrenamed:
 - `string-blindspot` → the same fix, for a member named by a string (`getattr(x, "NAME")`,
   `x.model_fields["NAME"]`). A line ending `and a miss raises no error` (`hasattr`, `getattr` with a default) fails
   silently after a rename, so fix it first.
-- `rope-walk` → rope cannot walk this construct, so `trmv-refactor` refuses a move whose files include it. It is a rope bug, not a source error: report it with the named line; rewriting the construct is only a stopgap.
 - Overrides carry `@typing.override`, so a renamed base method orphans them visibly.
 
 ## Imports

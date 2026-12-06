@@ -1,4 +1,4 @@
-"""A Python module rename without rope, as one entry of a rename map: the module's file or package directory moved, every
+"""A Python module rename, as one entry of a rename map: the module's file or package directory moved, every
 spelling of it in an import and every name or attribute that Python's scoping resolves to it rewritten, in each file's
 own text."""
 

@@ -98,7 +98,7 @@ computed edits for map and name conflicts. Everything that needs no reference se
 in `checks` and refuses at once, listing every failure: entries that do not resolve, `--keep` / `--with` /
 `--without` / `--docs-pick` sites naming no file or line, a `--docs-pick` without `--docs`, line keeps whose line
 spells no old name (a comment's spelling counts only with `--docs`, or in a Python type comment), a new name the
-scope declaring the entry's symbol already holds and no other entry frees, Python walker gaps, an unreadable or
+scope declaring the entry's symbol already holds and no other entry frees, an unreadable or
 invalid config, and a checker that cannot run. Once every entry's edits
 are final, before `conflicts`, each keep and stand-in site is resolved exactly: an unneeded whole-file or directory
 keep or `--keep-literal` prints a `WARNING:` and the run goes on, while an unmatched line keep (named with the nearest
@@ -134,7 +134,7 @@ only when:
 
 | Language | Checks |
 |---|---|
-| Python | `untyped-def`, `unannotated-attr`, `explicit-any`, `mock`, `rope-walk`, `attr-blindspot`, `string-blindspot` |
+| Python | `untyped-def`, `unannotated-attr`, `explicit-any`, `mock`, `attr-blindspot`, `string-blindspot` |
 | TypeScript | `tsconfig` (`strict`, `noImplicitAny`, `noImplicitOverride` enabled), `explicit-any`, `untyped-def` (implicitly-`any` parameters, as the type checker sees them), `mock`, `attr-blindspot`, `string-blindspot` |
 
 `--select` picks a subset. `attr-blindspot` and `string-blindspot` run only with `--attr NAME`. `attr-blindspot`

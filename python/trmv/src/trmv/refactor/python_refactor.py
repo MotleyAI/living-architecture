@@ -1,5 +1,5 @@
 """`trmv-refactor`: Python refactors, all computed by la: renames, rename maps, retargets and moves (`move-symbol`,
-`move-module`); rope only checks a move's files for walker gaps."""
+`move-module`)."""
 
 from __future__ import annotations
 
@@ -34,16 +34,12 @@ from trmv.refactor.rename_map import (
     emit,
     entry_options,
     run_map,
-    walker_gaps,
 )
-from trmv.refactor.rope_patches import WalkerGap, apply_rope_patches
 from trmv.refactor.routing import language_files
 from trmv.refactor.symbol_move import symbol_move_texts
 from trmv.refactor.symbol_path import LocatorError, is_wildcard, wildcard_refused
 from trmv.refactor.timings import timed
 from trmv.refactor.writer import FileChanged, FileMove, FileWrite, WriteFailed
-
-apply_rope_patches()
 
 __all__ = ["Locator", "RefactorError", "run_refactor"]
 
@@ -69,11 +65,10 @@ def _emit(project: MoveProject, header: str, texts: dict[str, str], moves: list[
          unchanged=unchanged)
 
 
-def _checks(project: MoveProject, progress: Progress, failures: list[Refusal], names: set[str], source: Path) -> None:
-    """The `checks` phase of a move: walker gaps in the files spelling `names`, the checker; `Refused` with them
-    and the resolution `failures`."""
+def _checks(project: MoveProject, progress: Progress, failures: list[Refusal], source: Path) -> None:
+    """The `checks` phase of a move: the checker; `Refused` with its failure and the resolution `failures`."""
     progress.phase("checks")
-    failures = [*failures, *walker_gaps(project.root, project.snapshot.text, names), *baseline_probe(project.root, source)]
+    failures = [*failures, *baseline_probe(project.root, source)]
     if failures:
         raise Refused(failures)
     progress.phase("references")
@@ -111,7 +106,7 @@ def move_symbol(root: Path, *, file: str, locator: Locator, dest: str, apply: bo
         failures.append(refusal(str(exc), 2))
     except RefactorError as exc:
         failures.append(refusal(str(exc)))
-    _checks(project, progress, failures, {moved.name} if moved is not None else set(), Path(file))
+    _checks(project, progress, failures, Path(file))
     assert moved is not None
     header = message("refactor.move-symbol-header", name=moved.name)
     if target == source:
@@ -140,9 +135,7 @@ def move_module(root: Path, *, module: str, dest: str, apply: bool, progress: Pr
                 raise RefactorError(message("refactor.destination-exists", path=taken))
     except RefactorError as exc:
         failures.append(refusal(str(exc)))
-    named = Path(module).parent if Path(module).name == "__init__.py" else Path(module)
-    name = named.name if named.is_dir() else named.stem
-    _checks(project, progress, failures, {name}, _first_source(Path(module)))
+    _checks(project, progress, failures, _first_source(Path(module)))
     with timed("references"):
         move, texts = module_move_texts(project, source, folder)
     _emit(project, message("refactor.move-module-header", name=move.basename), texts, [move.move], apply, progress)
@@ -198,9 +191,6 @@ def run_refactor(*, project_root: str, command: str, apply: bool, options: dict[
         return exc.code
     except RefactorError as exc:
         print(exc, file=sys.stderr)
-        return 1
-    except WalkerGap as gap:
-        print(message("refactor.rope-walk", path=gap.path, line=gap.line), file=sys.stderr)
         return 1
     except FileChanged as changed:
         print(message("refactor.file-changed", path=changed.path), file=sys.stderr)

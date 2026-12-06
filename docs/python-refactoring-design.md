@@ -3,8 +3,8 @@
 The Python `trmv-refactor` is built from three parts: basedpyright for everything a type decides, la's own static
 resolver for everything that needs no types, and la's own edit writer. This page explains why that is the design
 to choose for a verified refactoring tool, and why a general refactoring library such as
-[rope](https://github.com/python-rope/rope) doesn't belong in it. rope is being removed from the Python twin; for
-how `trmv-refactor` works today, see [Inside trmv-refactor](refactoring-internals.md).
+[rope](https://github.com/python-rope/rope) doesn't belong in it. The Python twin used rope until it was replaced by
+this design; for how `trmv-refactor` works, see [Inside trmv-refactor](refactoring-internals.md).
 
 ## What the tool must be
 
@@ -79,13 +79,3 @@ valid Python, and a third answer to "what does this name mean" next to the check
 
 The design keeps one rule instead: basedpyright decides what a type decides, the static resolver decides what
 scoping and imports decide, and neither does the other's job.
-
-## How the change is made safely
-
-Each part replaces rope's role beside the rope path it replaces. Both run over every Python refactor conformance
-case, the unit fixtures and a real project's rename map, and their edit and finding sets are compared. Any
-difference stops the work until it is explained; no golden is regenerated to absorb one. Renames move first, then
-moves, and only then is rope removed with its patch layer and the `rope-walk` refusal and compliance check.
-
-The output stays the same except for those `rope-walk` refusals, which can no longer happen, and the `leftover`
-line for a name no resolver can resolve.
