@@ -20,7 +20,7 @@ a phase check and conformance cases) guard nothing that can still fail.
 - Docstrings, docs, the Python language reference and conformance notes stop describing behaviour by reference to rope.
   The project's `[tool.rope]` table keeps setting source folders, the Python path and ignored resources, and is
   documented.
-- Ships in the next minor (0.15.0), cut by its own release PR; no version bump of its own.
+- Ships in the next minor (0.17.0), cut by its own release PR; no version bump of its own.
 
 ## Capabilities
 

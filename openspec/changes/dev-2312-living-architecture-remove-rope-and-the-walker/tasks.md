@@ -52,6 +52,6 @@ Calibration notes (read first):
 ## 7. Finish
 
 - [ ] 7.1 Prune the deleted tests' entries from the pytest-split durations files; verify no entry names a test that no longer exists
-- [ ] 7.2 Re-run the rope grep of task 0.2; verify only the kept hits remain; re-check the 0.15.0 tag precondition of task 0.1
+- [ ] 7.2 Re-run the rope grep of task 0.2; verify only the kept hits remain; re-check that v0.17.0 has not shipped (design decision 9)
 - [ ] 7.3 Run the enforcement bundle (`la-arch-check`, `npx likec4 validate`, `trmv-typecheck` against its baseline) and the full local test scope through both twins (`scripts/conformance-cross` over the touched cases); verify all green
 - [ ] 7.4 Confirm keyword-only parameter renames are covered (`refactor-rename-param-keyword-only-apply`, `refactor-symbol-keyword-only-param`) and propose closing DEV-2291 to the user (DEV-2296 is already Done)

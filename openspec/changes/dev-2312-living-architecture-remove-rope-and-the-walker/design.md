@@ -78,8 +78,8 @@ Tags: `(user)` the user's choice, `(default)` an obvious default, `(codex)` a Co
 7. **The module rename is done with `trmv-refactor`** (`rename` of the module), following the `trmv:rename-move`
    skill and its gate, not by hand. (default)
 8. **Paths follow the trmv layout on main.** (user)
-9. **No version bump** of its own: v0.14.0 shipped DEV-2320 and the trmv rename, and this change ships in 0.15.0,
-   which a release PR cuts. Checked at task 0.1 and again before the PR: if v0.15.0 has shipped without this change,
+9. **No version bump** of its own: v0.14.0 shipped DEV-2320 and the trmv rename, and v0.15.0 and v0.16.0 shipped
+   without this change; it ships in 0.17.0, which a release PR cuts. Checked again before the PR: if v0.17.0 has shipped without this change,
    stop and ask. (default; precondition (codex))
 10. **No separate "nothing imports rope" test**: with the dependency gone, any rope import fails the suite. (default)
 11. **Spec form**: OpenSpec 1.11 refuses a MODIFIED block that drops a scenario, so the four requirements losing one
@@ -108,9 +108,9 @@ Tags: `(user)` the user's choice, `(default)` an obvious default, `(codex)` a Co
 - [A captured oracle literal encodes a rope quirk nobody wants] → the literals pin today's output, which is the
   behaviour the issue keeps; review them like goldens, and raise any that looks wrong instead of changing it.
 - [The module rename misses a reference] → `trmv-refactor` plus the type-check gate and the full local scope.
-- [0.15.0 ships before this merges] → decision 9's precondition stops the work.
+- [0.17.0 ships before this merges] → decision 9's precondition stops the work.
 
 ## Migration Plan
 
-Ships in 0.15.0. Scripts calling `trmv-compliance --select rope-walk` must drop the id (exit 2 otherwise).
+Ships in 0.17.0. Scripts calling `trmv-compliance --select rope-walk` must drop the id (exit 2 otherwise).
 Rollback is reverting the change; nothing in a target repo changes.
