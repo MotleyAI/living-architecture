@@ -9,6 +9,7 @@ from typing import TypedDict
 
 import pytest
 
+from trmv.refactor import python_project
 from trmv.refactor.python_project import ProjectLayout, read_str_coding
 
 # Each layout: files (empty unless given) and symlinks (link -> target, relative to the root).
@@ -52,7 +53,7 @@ class Expected(TypedDict):
 
 EXPECTED: dict[str, Expected] = {
     'duplicate-dotted-modules': Expected(
-        source_folders=['src', 'lib'],
+        source_folders=['lib', 'src'],
         modnames={
             'lib': 'lib',
             'lib/dup': 'dup',
@@ -66,18 +67,18 @@ EXPECTED: dict[str, Expected] = {
             'src/same.py': 'same',
         },
         lookups={
-            'collections.abc': [None, None, None, None],
-            'dup': ['src/dup', 'src/dup', 'src/dup', 'src/dup'],
+            'dup': ['lib/dup', 'lib/dup', 'lib/dup', 'lib/dup'],
             'dup.a': ['src/dup/a.py', 'src/dup/a.py', 'src/dup/a.py', 'src/dup/a.py'],
             'dup.b': ['lib/dup/b.py', 'lib/dup/b.py', 'lib/dup/b.py', 'lib/dup/b.py'],
             'json': ['<sys.path>/json', '<sys.path>/json', '<sys.path>/json', '<sys.path>/json'],
+            'json.decoder': ['<sys.path>/json/decoder.py', '<sys.path>/json/decoder.py', '<sys.path>/json/decoder.py', '<sys.path>/json/decoder.py'],
             'lib': [None, None, None, 'lib'],
             'missing': [None, None, None, None],
             'os': ['<sys.path>/os.py', '<sys.path>/os.py', '<sys.path>/os.py', '<sys.path>/os.py'],
             'os.path': [None, None, None, None],
             'pkg.missing': [None, None, None, None],
             'pkg.sub.missing.deeper': [None, None, None, None],
-            'same': ['src/same.py', 'src/same.py', 'src/same.py', 'src/same.py'],
+            'same': ['lib/same.py', 'lib/same.py', 'lib/same.py', 'lib/same.py'],
             'src': [None, None, None, 'src'],
             'yaml': ['<sys.path>/yaml', '<sys.path>/yaml', '<sys.path>/yaml', '<sys.path>/yaml'],
         },
@@ -119,9 +120,9 @@ EXPECTED: dict[str, Expected] = {
             'b': [None, None, None],
             'build': ['build', 'build', 'build'],
             'c': [None, None, None],
-            'collections.abc': [None, None, None],
             'hooks': [None, None, None],
             'json': ['<sys.path>/json', '<sys.path>/json', '<sys.path>/json'],
+            'json.decoder': ['<sys.path>/json/decoder.py', '<sys.path>/json/decoder.py', '<sys.path>/json/decoder.py'],
             'lib': [None, None, None],
             'm': [None, None, None],
             'missing': [None, None, None],
@@ -152,9 +153,9 @@ EXPECTED: dict[str, Expected] = {
             'top.py': 'top',
         },
         lookups={
-            'collections.abc': [None, None, None, None, None],
             'inner': ['ns/inner', 'ns/inner', 'ns/inner', 'ns/inner', 'ns/inner'],
             'json': ['<sys.path>/json', '<sys.path>/json', '<sys.path>/json', '<sys.path>/json', '<sys.path>/json'],
+            'json.decoder': ['<sys.path>/json/decoder.py', '<sys.path>/json/decoder.py', '<sys.path>/json/decoder.py', '<sys.path>/json/decoder.py', '<sys.path>/json/decoder.py'],
             'm': ['ns/m.py', 'ns/m.py', 'ns/m.py', 'ns/m.py', 'ns/m.py'],
             'missing': [None, None, None, None, None],
             'ns': ['ns', 'ns', 'ns', 'ns', 'ns'],
@@ -180,8 +181,8 @@ EXPECTED: dict[str, Expected] = {
             'tool.py': 'tool',
         },
         lookups={
-            'collections.abc': [None, None, None],
             'json': ['<sys.path>/json', '<sys.path>/json', '<sys.path>/json'],
+            'json.decoder': ['<sys.path>/json/decoder.py', '<sys.path>/json/decoder.py', '<sys.path>/json/decoder.py'],
             'missing': [None, None, None],
             'os': ['<sys.path>/os.py', '<sys.path>/os.py', '<sys.path>/os.py'],
             'os.path': [None, None, None],
@@ -206,8 +207,8 @@ EXPECTED: dict[str, Expected] = {
             'pkg/a.py': 'pkg.a',
         },
         lookups={
-            'collections.abc': [None, None, None],
             'json': ['<sys.path>/json', '<sys.path>/json', '<sys.path>/json'],
+            'json.decoder': ['<sys.path>/json/decoder.py', '<sys.path>/json/decoder.py', '<sys.path>/json/decoder.py'],
             'lib': ['lib', 'lib', 'lib'],
             'missing': [None, None, None],
             'os': ['<sys.path>/os.py', '<sys.path>/os.py', '<sys.path>/os.py'],
@@ -231,8 +232,8 @@ EXPECTED: dict[str, Expected] = {
         lookups={
             '': ['.', '.', '.'],
             'a': ['a.py', 'a.py', 'a.py'],
-            'collections.abc': [None, None, None],
             'json': ['<sys.path>/json', '<sys.path>/json', '<sys.path>/json'],
+            'json.decoder': ['<sys.path>/json/decoder.py', '<sys.path>/json/decoder.py', '<sys.path>/json/decoder.py'],
             'missing': [None, None, None],
             'os': ['<sys.path>/os.py', '<sys.path>/os.py', '<sys.path>/os.py'],
             'os.path': [None, None, None],
@@ -254,8 +255,8 @@ EXPECTED: dict[str, Expected] = {
         },
         lookups={
             'app': ['app', 'app', 'app'],
-            'collections.abc': [None, None, None],
             'json': ['json.py', 'json.py', 'json.py'],
+            'json.decoder': ['<sys.path>/json/decoder.py', '<sys.path>/json/decoder.py', '<sys.path>/json/decoder.py'],
             'main': [None, None, None],
             'missing': [None, None, None],
             'os': ['<sys.path>/os.py', '<sys.path>/os.py', '<sys.path>/os.py'],
@@ -266,7 +267,7 @@ EXPECTED: dict[str, Expected] = {
         },
     ),
     'src-and-scripts': Expected(
-        source_folders=['src', 'scripts', 'scripts/helpers'],
+        source_folders=['scripts', 'scripts/helpers', 'src'],
         modnames={
             'scripts': 'scripts',
             'scripts/helpers': 'helpers',
@@ -280,9 +281,9 @@ EXPECTED: dict[str, Expected] = {
         lookups={
             'app': ['src/app', 'src/app', 'src/app', 'src/app', 'src/app'],
             'app.core': ['src/app/core.py', 'src/app/core.py', 'src/app/core.py', 'src/app/core.py', 'src/app/core.py'],
-            'collections.abc': [None, None, None, None, None],
             'helpers': ['scripts/helpers', 'scripts/helpers', 'scripts/helpers', 'scripts/helpers', 'scripts/helpers'],
             'json': ['<sys.path>/json', '<sys.path>/json', '<sys.path>/json', '<sys.path>/json', '<sys.path>/json'],
+            'json.decoder': ['<sys.path>/json/decoder.py', '<sys.path>/json/decoder.py', '<sys.path>/json/decoder.py', '<sys.path>/json/decoder.py', '<sys.path>/json/decoder.py'],
             'missing': [None, None, None, None, None],
             'os': ['<sys.path>/os.py', '<sys.path>/os.py', '<sys.path>/os.py', '<sys.path>/os.py', '<sys.path>/os.py'],
             'os.path': [None, None, None, None, None],
@@ -309,8 +310,8 @@ EXPECTED: dict[str, Expected] = {
             'typings/lib.pyi': 'lib.',
         },
         lookups={
-            'collections.abc': [None, None, None],
             'json': ['<sys.path>/json', '<sys.path>/json', '<sys.path>/json'],
+            'json.decoder': ['<sys.path>/json/decoder.py', '<sys.path>/json/decoder.py', '<sys.path>/json/decoder.py'],
             'lib.': [None, None, None],
             'missing': [None, None, None],
             'only_stubs': ['only_stubs', 'only_stubs', 'only_stubs'],
@@ -340,8 +341,8 @@ EXPECTED: dict[str, Expected] = {
             'real/pkg/m.py': 'pkg.m',
         },
         lookups={
-            'collections.abc': [None, None, None],
             'json': ['<sys.path>/json', '<sys.path>/json', '<sys.path>/json'],
+            'json.decoder': ['<sys.path>/json/decoder.py', '<sys.path>/json/decoder.py', '<sys.path>/json/decoder.py'],
             'linked': [None, None, 'linked'],
             'missing': [None, None, None],
             'os': ['<sys.path>/os.py', '<sys.path>/os.py', '<sys.path>/os.py'],
@@ -393,6 +394,15 @@ def layout(request: pytest.FixtureRequest, tmp_path: Path) -> tuple[Path, Projec
 def test_source_folders(layout: tuple[Path, ProjectLayout, Expected]) -> None:
     root, ours, expected = layout
     assert [_where(root, f) for f in ours.source_folders()] == expected["source_folders"]
+
+
+def test_listing_order_does_not_matter(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    listdir = os.listdir
+    monkeypatch.setattr(python_project.os, "listdir", lambda path: sorted(listdir(path), reverse=True))
+    root = _layout(tmp_path / "proj", "duplicate-dotted-modules")
+    ours = ProjectLayout(root)
+    assert [_where(root, f) for f in ours.source_folders()] == ["lib", "src"]
+    assert [_where(root, p) for p in (ours.find_module("dup"), ours.find_module("same")) if p] == ["lib/dup", "lib/same.py"]
 
 
 def test_module_names(layout: tuple[Path, ProjectLayout, Expected]) -> None:

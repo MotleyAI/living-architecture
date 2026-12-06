@@ -13,7 +13,7 @@ import yaml
 
 from project_files import write_project
 from refactor_cli import read, run
-from trmv.lang import LanguageServer
+from trmv.lang import ExportRequest, LanguageServer, OccurrenceIndex
 
 EXPORT = "la.exportOccurrences"
 PER_OCCURRENCE = ("textDocument/references", "textDocument/hover", "textDocument/definition",
@@ -26,15 +26,17 @@ MEMBERS = "class Box:\n    def fn0(self) -> int:\n        return 0\n\n\ndef peek
 
 
 class Requests:
-    """Every request a language server is sent, by method (an executed command by its name), and the servers
-    started."""
+    """Every request a language server is sent, by method (an executed command by its name), the servers started,
+    and the exports returned."""
 
     def __init__(self) -> None:
         self.sent: Counter[str] = Counter()
         self.starts = 0
+        self.exports: list[OccurrenceIndex] = []
 
     def install(self, monkeypatch: pytest.MonkeyPatch) -> None:
         request, enter = LanguageServer._request, LanguageServer.__enter__  # pyright: ignore[reportPrivateUsage]
+        export = LanguageServer.export
 
         def counting(server: LanguageServer, method: str, params: Any) -> Any:
             command = params.get("command") if method == "workspace/executeCommand" else None
@@ -45,11 +47,22 @@ class Requests:
             self.starts += 1
             return enter(server)
 
+        def exporting(server: LanguageServer, export_request: ExportRequest) -> OccurrenceIndex:
+            index = export(server, export_request)
+            self.exports.append(index)
+            return index
+
         monkeypatch.setattr(LanguageServer, "_request", counting)
         monkeypatch.setattr(LanguageServer, "__enter__", starting)
+        monkeypatch.setattr(LanguageServer, "export", exporting)
 
     def per_occurrence(self) -> dict[str, int]:
         return {m: n for m, n in self.sent.items() if m in PER_OCCURRENCE}
+
+    def declared(self, rel: str, name: str) -> list[bool]:
+        """Whether the checker found a declaration for each exported occurrence of `name` in the file `rel`."""
+        return [bool(o.declarations) for index in self.exports for o in index.occurrences
+                if o.name == name and o.span.path.as_posix().endswith(f"/{rel}")]
 
 
 def _map(entries: Sequence[Mapping[str, object]]) -> str:
@@ -109,6 +122,8 @@ def test_a_map_with_an_entry_only_python_s_import_rules_resolve_sends_the_same_r
         tmp_path, "resolved", {**{k: v for k, v in STATIC_ONLY.items() if k != "pyrightconfig.json"},
                                "map.yaml": _map(entries)}, ["rename-map", "map.yaml"], monkeypatch, capsys)
     assert (code, err) == (0, ""), err
+    assert requests.declared("scripts/use.py", "foo") == [False, False]
+    assert resolved.declared("scripts/use.py", "foo") == [True, True]
     assert requests.per_occurrence() == {}
     assert (requests.starts, requests.sent[EXPORT]) == (1, 2)
     assert requests.sent == resolved.sent

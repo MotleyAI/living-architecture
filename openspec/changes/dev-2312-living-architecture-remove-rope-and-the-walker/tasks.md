@@ -25,6 +25,7 @@ Calibration notes (read first):
 - [x] 1.6 Conformance: replace `compliance-rope-walk-clean` with a self-contained, typed rename case over the same constructs (design decision 12, `golden: manual`); rename `refactor-rename-rope-walk-constructs` without "rope-walk" (golden unchanged); replace `compliance-select-rope-walk-ts-file` with `compliance-select-python-only-ts-file` (`--select unannotated-attr web/a.ts`, exit 0); add `git_status: true` to `refactor-rename-dry-run` and `refactor-rename-apply` (design decision 14); verify each passes through both twins where it applies
 - [x] 1.7 Drop the `.ropeproject/history.json` entry from every case's `expect.files`; reword case notes that mention rope; update `INVENTORY.md` rows; verify the inventory test and that every remaining findings template is produced by a golden
 - [x] 1.8 Reword rope out of test names, fixtures, comments and docstrings that keep their behaviour: `test_move_edits` (two test names), `test_rename_map` (`ROPE_FAILS`), `test_occurrence_index` (`ROPE_ONLY`, its test and subdirectory names), `test_rename_union` (module docstring, `test_module_rename_keeps_ropes_behaviour_alone`), `test_member_conflicts` (comment), `test_entry_location` (docstring), la's `test_vectors` (`test_diff_vectors_are_what_rope_prints`)
+- [x] 1.9 Sort `ProjectLayout`'s directory listings; `test_python_project`'s duplicate-dotted-modules and src-and-scripts literals pin the sorted order
 
 ## 2. Shared contract
 

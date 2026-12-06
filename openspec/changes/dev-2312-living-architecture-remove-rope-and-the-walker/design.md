@@ -100,6 +100,9 @@ Tags: `(user)` the user's choice, `(default)` an obvious default, `(codex)` a Co
     '\brope|rope[_-]|_rope|WalkerGap|walker[- ]gap'` over `python node shared plugin docs conformance openspec/specs
     scripts .github`; every surviving hit must be one of decision 3's kept hits, `[tool.rope]` (decision 1) or the
     design doc's subject. (codex)
+16. **Directory listings are sorted**: the project model lists each folder's entries in sorted order, so the source
+    folders, and which of two same-named modules a lookup finds, no longer depend on the filesystem's listing order.
+    The literals in `test_python_project` pin that order. (user)
 
 ## Risks / Trade-offs
 

@@ -92,7 +92,7 @@ class ProjectLayout:
 
     def _children(self, rel: str) -> list[str]:
         try:
-            names = os.listdir(self.path(rel))
+            names = sorted(os.listdir(self.path(rel)))
         except OSError:
             return []
         out: list[str] = []
