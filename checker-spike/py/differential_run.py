@@ -90,6 +90,14 @@ def _case_output(case_dir: Path, variant: runner.Variant, root: Path, checker: s
     return output, transcript
 
 
+def _clear(root: Path) -> None:
+    """Empties `root` for a fresh materialization, read-only files included."""
+    for path in root.rglob("*"):
+        if not path.is_symlink():
+            path.chmod(0o755 if path.is_dir() else 0o644)
+    shutil.rmtree(root)
+
+
 def _pattern(field: str) -> str:
     return _INDEX.sub("[*]", field)
 
@@ -106,14 +114,13 @@ def corpus_case(case_dir: Path, variant: runner.Variant, run_id: str, scratch: P
         root = base / "basedpyright"
         reference, transcript = _case_output(case_dir, variant, root, "basedpyright")
         recorded = read_transcript(transcript)
+        shutil.copy(transcript, base / transcript.name)
         out["basedpyright"] = {"exit": reference.exit, "sessions": len(recorded.sessions),
                                "calls": sum(len(s.calls) for s in recorded.sessions)}
         for core in CORES:
             entry: dict[str, Any] = {}
             if recorded.sessions:
-                shutil.rmtree(root / "repo")
-                for name in ("home", "tmp", "fakebin", "cache"):
-                    shutil.rmtree(root / name, ignore_errors=True)
+                _clear(root)
                 runner.materialize(case_dir, runner.load_case(case_dir), root, variant)
                 report = replay(recorded, _server(core))
                 entry["replay"] = {
