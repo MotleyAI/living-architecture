@@ -1,0 +1,14 @@
+{
+ "corpus": {
+  "runs": 689,
+  "same_at_both_pins": 689,
+  "changed": [],
+  "missing_at_old_pin": []
+ },
+ "slayer": {
+  "runs": 10,
+  "same_at_both_pins": 10,
+  "changed": [],
+  "missing_at_old_pin": []
+ }
+}

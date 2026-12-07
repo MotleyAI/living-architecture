@@ -1,0 +1,19 @@
+--- a/rust/ty/core/src/lib.rs (ty 1.2.0, ruff dee82f03)
++++ b/rust/ty/core/src/lib.rs (ty 0.0.85, ruff 19cb9977)
+@@ -23,7 +23,7 @@
+ use crate::system::{Overlay, OverlaySystem};
+ 
+ pub const CHECKER: &str = "ty";
+-pub const VERSION: &str = "1.2.0";
++pub const VERSION: &str = "0.0.85";
+ pub const REVISION: &str = env!("CHECKER_REVISION");
+ 
+ pub struct TyCore {
+@@ -88,7 +88,6 @@
+                 continue;
+             }
+             let severity = match diagnostic.severity() {
+-                Severity::Hint => 4,
+                 Severity::Info => 3,
+                 Severity::Warning => 2,
+                 Severity::Error | Severity::Fatal => 1,

@@ -88,10 +88,10 @@
 
 ## 7. Items 8 to 11 and the decisions (pr-implement)
 
-- [ ] 7.1 Item 8: pin the chosen core to the release about two months earlier, bump to the pin; hours and every API break.
+- [x] 7.1 Item 8: pin the chosen core to the release about two months earlier, bump to the pin; hours and every API break.
   Deliverable: the item 8 comment.
-- [ ] 7.2 Item 9: order against DEV-2327 for both orders. Deliverable: the item 9 comment.
-- [ ] 7.3 Item 10: the chosen candidate's gaps, cadence and stability statement. Deliverable: the item 10 comment.
+- [x] 7.2 Item 9: order against DEV-2327 for both orders. Deliverable: the item 9 comment.
+- [x] 7.3 Item 10: the chosen candidate's gaps, cadence and stability statement. Deliverable: the item 10 comment.
 - [ ] 7.4 Item 11: warm mode on the chosen core (regimes c and d, idle memory, many changed files, file watcher need,
   silent staleness and detection). Deliverable: `results/warm.json` and the item 11 comment.
 - [ ] 7.5 README: setup, layout, how to reproduce every result. Verify each reproduce command runs.

@@ -17,9 +17,15 @@ from protocol import ProtocolServer
 CHECKER_ENV = "CHECKER_SPIKE"
 
 
+SIDECAR_ENV = "CHECKER_SPIKE_SIDECAR_{core}"
+"""Per core (`CHECKER_SPIKE_SIDECAR_TY`), a sidecar binary to run in place of its own build (item 8 runs a core built
+at another pin)."""
+
+
 def sidecar_command(checker: str) -> list[str]:
-    """The release sidecar binary of `checker`'s core."""
-    return [str(RUST / checker / "target" / "release" / f"checker-spike-{checker}")]
+    """The release sidecar binary of `checker`'s core, or the one its `CHECKER_SPIKE_SIDECAR_<CORE>` names."""
+    own = RUST / checker / "target" / "release" / f"checker-spike-{checker}"
+    return [os.environ.get(SIDECAR_ENV.format(core=checker.upper())) or str(own)]
 
 
 class SidecarLanguageServer(ProtocolServer):

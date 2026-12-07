@@ -68,3 +68,6 @@ once per session.
   joins the two. `results/licences.json` (`py/licences.py`): the linked crates by licence.
 - `results/baseline-ty.json`, `results/baseline-pyrefly.json` (`py/baseline_run.py --checker C --only slayer-map
   repo-member`): item 1's runs with the index from each core (decision 22's matrix).
+- `results/bump.json`, `results/differential-ty-0.0.85.json`: item 8, the ty core at ty 0.0.85 against 1.2.0; the
+  steps are in `bump/README.md`. `CHECKER_SPIKE_SIDECAR_TY` (or `_PYREFLY`) runs another build of a core's sidecar
+  everywhere the harness would start its own; `differential_run.py --cores ty` skips the other core.

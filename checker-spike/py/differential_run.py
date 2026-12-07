@@ -5,6 +5,7 @@ end to end on each core (output diffs). Corpus: every Python-side `trmv-refactor
 conformance case; SLayer: the DEV-1607 map and the nine sample renames.
 
 Usage: differential_run.py [--slayer DIR] [--out FILE] [--part corpus|slayer ...] [--jobs N] [--only ID ...]
+       [--cores ty|pyrefly ...]
 """
 
 from __future__ import annotations
@@ -106,7 +107,8 @@ def _server(core: str):
     return lambda root: SidecarLanguageServer(root, checker=core)
 
 
-def corpus_case(case_dir: Path, variant: runner.Variant, run_id: str, scratch: Path) -> dict[str, Any]:
+def corpus_case(case_dir: Path, variant: runner.Variant, run_id: str, scratch: Path,
+                cores: tuple[str, ...] = CORES) -> dict[str, Any]:
     """One case: basedpyright recorded, its sessions replayed to each core in a fresh copy, each core end to end."""
     base = Path(tempfile.mkdtemp(prefix="case-", dir=scratch))
     out: dict[str, Any] = {"id": run_id}
@@ -118,7 +120,7 @@ def corpus_case(case_dir: Path, variant: runner.Variant, run_id: str, scratch: P
             shutil.copy(transcript, base / transcript.name)
         out["basedpyright"] = {"exit": reference.exit, "sessions": len(recorded.sessions),
                                "calls": sum(len(s.calls) for s in recorded.sessions)}
-        for core in CORES:
+        for core in cores:
             entry: dict[str, Any] = {}
             if recorded.sessions:
                 _clear(root)
@@ -141,7 +143,8 @@ def corpus_case(case_dir: Path, variant: runner.Variant, run_id: str, scratch: P
     return out
 
 
-def slayer_run(name: str, argv: list[str], slayer: Path, scratch: Path) -> dict[str, Any]:
+def slayer_run(name: str, argv: list[str], slayer: Path, scratch: Path,
+               cores: tuple[str, ...] = CORES) -> dict[str, Any]:
     """One SLayer command: basedpyright recorded and replayed to each core, each core end to end."""
     out: dict[str, Any] = {"id": name, "argv": argv}
     work = scratch / name
@@ -151,7 +154,7 @@ def slayer_run(name: str, argv: list[str], slayer: Path, scratch: Path) -> dict[
                                      stderr=reference.stderr, diagnostics=_diagnostics(reference.transcript))
     out["basedpyright"] = {"exit": reference.exit, "sessions": len(recorded.sessions),
                            "calls": sum(len(s.calls) for s in recorded.sessions)}
-    for core in CORES:
+    for core in cores:
         report = replay(recorded, _server(core))
         run = run_command(["trmv-refactor", *argv], cwd=slayer, checker=core, scratch=work)
         output = CommandOutput(root=str(slayer), exit=run.exit, stdout=run.stdout, stderr=run.stderr,
@@ -172,9 +175,9 @@ def slayer_runs() -> dict[str, list[str]]:
     return runs
 
 
-def _summary(results: list[dict[str, Any]]) -> dict[str, Any]:
+def _summary(results: list[dict[str, Any]], cores: tuple[str, ...]) -> dict[str, Any]:
     summary: dict[str, Any] = {"runs": len(results), "errors": sum("error" in r for r in results)}
-    for core in CORES:
+    for core in cores:
         fields: Counter[str] = Counter()
         outputs: Counter[str] = Counter()
         same = 0
@@ -193,20 +196,22 @@ def main(argv: list[str] | None = None) -> int:
     extra = argparse.ArgumentParser(add_help=False)
     extra.add_argument("--part", nargs="*", default=["corpus", "slayer"])
     extra.add_argument("--jobs", type=int, default=8)
+    extra.add_argument("--cores", nargs="*", choices=CORES, default=list(CORES))
     known, rest = extra.parse_known_args(argv if argv is not None else sys.argv[1:])
     args = runner_args(rest, __doc__)
-    report: dict[str, Any] = {"trmv": str(TRMV_BIN)}
+    cores = tuple(known.cores)
+    report: dict[str, Any] = {"trmv": str(TRMV_BIN), "cores": list(cores)}
     with tempfile.TemporaryDirectory(prefix="differential-") as where:
         scratch = Path(where)
         if "corpus" in known.part:
             runs = [r for r in corpus_runs() if not args.only or r[2] in args.only or r[0].name in args.only]
             with ProcessPoolExecutor(max_workers=known.jobs) as pool:
-                results = list(pool.map(corpus_case, *zip(*[(c, v, i, scratch) for c, v, i in runs])))
-            report["corpus"] = {"summary": _summary(results), "cases": results}
+                results = list(pool.map(corpus_case, *zip(*[(c, v, i, scratch, cores) for c, v, i in runs])))
+            report["corpus"] = {"summary": _summary(results, cores), "cases": results}
         if "slayer" in known.part:
-            results = [slayer_run(name, run_argv, args.slayer, scratch) for name, run_argv in slayer_runs().items()
-                       if not args.only or name in args.only]
-            report["slayer"] = {"summary": _summary(results), "runs": results}
+            results = [slayer_run(name, run_argv, args.slayer, scratch, cores)
+                       for name, run_argv in slayer_runs().items() if not args.only or name in args.only]
+            report["slayer"] = {"summary": _summary(results, cores), "runs": results}
     if args.out is not None:
         args.out.parent.mkdir(parents=True, exist_ok=True)
         args.out.write_text(json.dumps(report, indent=1) + "\n", encoding="utf-8")
