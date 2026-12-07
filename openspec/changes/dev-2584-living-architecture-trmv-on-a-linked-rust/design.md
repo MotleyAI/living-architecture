@@ -149,6 +149,12 @@ change means for paired cases. Principles 2, 3 and 5 are not touched. `la-arch-c
     `trmv.lang.language_server` has executed. Importing it at startup would run that module before the hook is
     installed. (user)
 
+25. **ty is the chosen candidate** (checkpoint 2): items 8, 10 and 11 run on the ty core. Evidence (items 1 to 7 and
+    decision 22's matrix, with the index from each core): DEV-1607 map cold export 34 s (Pyrefly 46 s, basedpyright
+    186 s), checker peak memory on the map 3.3 GB (Pyrefly 6.7 GB), one checker patch against two, a sound baseline,
+    no interpreter run. Against it: item 3's class U (one silent leftover) and no rule for a name left in `__all__`.
+    Weighed: Pyrefly. (user)
+
 ## Risks / Trade-offs
 
 - [A candidate's internal API lacks a field, or needs a checker patch] → item 2 names it with what it would take; the

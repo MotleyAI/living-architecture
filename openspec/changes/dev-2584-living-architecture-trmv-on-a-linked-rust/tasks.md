@@ -82,7 +82,9 @@
   loads each wheel where the runner can and runs the contract smoke cases; local Linux builds; clean build time, sizes,
   licence notices, Pyrefly plain `cargo`. Verify a green workflow run on this branch. Deliverable: `results/build.json`
   and the item 7 comment.
-- [ ] 6.5 Checkpoint 2: ask the user ty or Pyrefly, with items 1 to 7 in view. Record the answer here and in design.md.
+- [x] 6.5 Checkpoint 2: ask the user ty or Pyrefly, with items 1 to 7 in view. Record the answer here and in design.md.
+  Answer (2026-12-07, design decision 25): ty. Items 8, 10 and 11 run on the ty core. The evidence page:
+  https://claude.ai/artifact/1YxSHcNY547jDcLVn97Esh
 
 ## 7. Items 8 to 11 and the decisions (pr-implement)
 
