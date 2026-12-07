@@ -24,6 +24,8 @@ Error = tuple[str, int, str]
 Messages = dict[tuple[str, int], str]
 _TY = re.compile(r"^(\S+?):(\d+):\d+: error\[([a-z-]+)\]", re.M)
 PATHS = ["slayer", "tests"]
+CALL_SPAN = 40
+"""How many lines above a keyword the call it belongs to may start."""
 
 
 class Args(argparse.Namespace):
@@ -58,6 +60,12 @@ def ty_inferred_returns(root: Path, tools: Path, messages: Messages) -> set[Erro
     return ty(root, tools, messages, "--config", 'analysis.return-type-inference = "always"')
 
 
+def ty_as_gate(root: Path, tools: Path, messages: Messages) -> set[Error]:
+    """ty configured as a gate would be: inferred returns, and a discarded pydantic keyword an error."""
+    return ty(root, tools, messages, "--config", 'analysis.return-type-inference = "always"',
+              "--error", "pydantic-discarded-extra-argument")
+
+
 def pyrefly(root: Path, tools: Path, _messages: Messages) -> set[Error]:
     done = subprocess.run([str(tools / "pyrefly"), "check", "--output-format", "json", *PATHS], cwd=root,
                           capture_output=True, text=True, check=False)
@@ -65,15 +73,26 @@ def pyrefly(root: Path, tools: Path, _messages: Messages) -> set[Error]:
 
 
 CHECKERS = {"basedpyright": basedpyright, "ty": ty, "ty return-type-inference always": ty_inferred_returns,
-            "pyrefly": pyrefly}
+            "ty as a gate": ty_as_gate, "pyrefly": pyrefly}
 
 
-def _classes(lines: list[tuple[str, int]], before: set[Error], messages: Messages) -> dict[str, int]:
-    """basedpyright-only lines by cause: a stale constructor keyword, a line where this checker already had an error
-    (a line-level comparison hides the new one), the rest."""
+def _classes(lines: list[tuple[str, int]], before: set[Error], new: set[Error], messages: Messages) -> dict[str, int]:
+    """basedpyright-only lines by cause: a stale constructor keyword this checker reports at the call's first line
+    instead (`pydantic-discarded-extra-argument`, ty), one it reports as no error, a line where this checker already had
+    an error (a line-level comparison hides the new one), the rest."""
     had = {(f, n) for f, n, _ in before}
-    found = Counter("constructor keyword" if messages[key].startswith("No parameter named")
-                    else "line already had an error" if key in had else "other" for key in lines)
+    at_call = sorted((f, n) for f, n, r in new if r == "pydantic-discarded-extra-argument")
+    found: Counter[str] = Counter()
+    for key in lines:
+        if messages[key].startswith("No parameter named"):
+            call = next((c for c in at_call if c[0] == key[0] and key[1] - CALL_SPAN <= c[1] <= key[1]), None)
+            if call is not None:
+                at_call.remove(call)
+                found["constructor keyword, reported at the call"] += 1
+            else:
+                found["constructor keyword, no error"] += 1
+        else:
+            found["line already had an error" if key in had else "other"] += 1
     return dict(found.most_common())
 
 
@@ -103,7 +122,7 @@ def judge(slayer: Path, tools: Path, file: str, line: int, old: str, new: str) -
             "lines_basedpyright_only": len(missed),
             "lines_only_here": len(lines_found - reference)}
         if name != "basedpyright":
-            entry["basedpyright_only_by_cause"] = _classes(missed, before[name], messages)
+            entry["basedpyright_only_by_cause"] = _classes(missed, before[name], new_errors[name], messages)
             entry["basedpyright_only"] = [f"{f}:{n}: {messages[(f, n)]}" for f, n in missed]
         report[name] = entry
     return report

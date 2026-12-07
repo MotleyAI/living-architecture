@@ -56,23 +56,26 @@ copy, each checker's CLI over `slayer` and `tests`:
 | basedpyright (SLayer's config, `basic`) | 109 | 483 | 374 | `reportAttributeAccessIssue` 273, `reportCallIssue` 101 | 140 | – |
 | ty (unconfigured) | 2,438 | 2,647 | 219 | `missing-attribute` 219 | 84 | 155 |
 | ty, `return-type-inference = "always"` | 2,505 | 2,759 | 264 | `missing-attribute` 259, `missing-union-attribute` 4, `invalid-assignment` 1 | 86 | 110 |
+| ty as a gate: `always`, and `--error pydantic-discarded-extra-argument` | | | 365 | the above, plus `pydantic-discarded-extra-argument` 101 | | 110, of which 101 are reported at the call |
 | Pyrefly (migrated config) | 2,486 | 2,736 | 250 | `missing-attribute` 250 | 85 | 124 |
 
 Every new line a core reports, basedpyright reports too. Each basedpyright-only line, by cause:
 
-| Cause | ty | ty, always | Pyrefly |
-|---|---|---|---|
-| Stale constructor keyword `SlayerModel(measures=...)` | 101 | 101 | 101 |
-| The receiver comes from an unannotated function's return | 45 | 0 | 0 |
-| The receiver needs call-site return inference (`_by_name(result)`, an unannotated parameter) | 7 | 7 | 7 |
-| The receiver comes from an unannotated `async def` (ty infers `CoroutineType[Any, Any, Unknown]` even with `always`) | 2 | 2 | 0 |
-| A repeat access after a narrowing on the same attribute (`if m.measures:`, `len(m.measures) == 1`) | 0 | 0 | 6 |
-| The line already had a `missing-attribute` error (`None` member access) | 0 | 0 | 10 |
+| Cause | ty | ty, always | ty as a gate | Pyrefly |
+|---|---|---|---|---|
+| Stale constructor keyword `SlayerModel(measures=...)`, no error | 101 (a warning) | 101 (a warning) | 0 | 101 |
+| The same, reported as an error at the call's first line, not the keyword's | 0 | 0 | 101 | 0 |
+| The receiver comes from an unannotated function's return | 45 | 0 | 0 | 0 |
+| The receiver needs call-site return inference (`_by_name(result)`, an unannotated parameter) | 7 | 7 | 7 | 7 |
+| The receiver comes from an unannotated `async def` (ty infers `CoroutineType[Any, Any, Unknown]` even with `always`) | 2 | 2 | 2 | 0 |
+| A repeat access after a narrowing on the same attribute (`if m.measures:`, `len(m.measures) == 1`) | 0 | 0 | 0 | 6 |
+| The line already had a `missing-attribute` error (`None` member access) | 0 | 0 | 0 | 10 |
 
-- **Constructor keywords.** ty and Pyrefly model pydantic's default `extra="ignore"`: the constructor takes
-  `**extra: Any`, so an unknown keyword is accepted, as at runtime, where it is silently dropped. Both turn the error on
-  only for a class declared `extra="forbid"`; neither has a project option. The stale keyword is a dangling reference
-  all the same: the value is lost.
+- **Constructor keywords.** Both cores model pydantic's default `extra="ignore"`, where an unknown keyword is silently
+  dropped at runtime. ty reports it all the same, as the warning `pydantic-discarded-extra-argument`, which
+  `--error pydantic-discarded-extra-argument` makes an error; it anchors the diagnostic at the call's first line.
+  Pyrefly reports nothing unless the class is declared `extra="forbid"`. A stale keyword is a dangling reference: the
+  value is lost.
 - **Narrowing.** Pyrefly reports the first access and not the narrowed repeats. The reference is still caught on the
   earlier line, so the gate goes red.
 - **Same-line errors.** The 10 Pyrefly lines are the `optional_receiver` case at scale: a gate keyed on rule and
