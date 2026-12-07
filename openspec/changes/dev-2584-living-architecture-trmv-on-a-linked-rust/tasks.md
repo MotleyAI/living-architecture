@@ -63,10 +63,10 @@
 
 - [x] 5.1 Build each approved core (library, sidecar, PyO3 module); verify section 2's contract and parity tests pass for
   it.
-- [ ] 5.2 Record basedpyright sessions and command outputs over every Python `trmv-refactor` and `trmv-compliance --attr`
+- [x] 5.2 Record basedpyright sessions and command outputs over every Python `trmv-refactor` and `trmv-compliance --attr`
   conformance case (adapter, neutral, paired Python side), the DEV-1607 map and the nine sample renames on the SLayer
   copy; verify a repeated basedpyright replay is stable or record its nondeterminism.
-- [ ] 5.3 Run both replay modes per core; classify every difference (design decisions 10, 11) with count, example,
+- [x] 5.3 Run both replay modes per core; classify every difference (design decisions 10, 11) with count, example,
   verdict and its adjudicating fixture; lost blind spots counted apart with soundness. Deliverable:
   `results/differential-<candidate>.json` and the item 3 comment. No golden regenerated.
 
