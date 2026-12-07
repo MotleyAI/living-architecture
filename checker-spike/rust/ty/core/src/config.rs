@@ -4,22 +4,27 @@ use std::path::Path;
 
 use serde_json::Value;
 
-/// The `[tool.basedpyright]` / `[tool.pyright]` table of `pyproject.toml`, else `pyrightconfig.json`, as JSON.
+/// The `[tool.basedpyright]` / `[tool.pyright]` table of `pyproject.toml`, else `pyrightconfig.json`, as JSON (empty
+/// when there is none); `None` when `pyproject.toml` configures ty.
 fn pyright_settings(root: &Path) -> Option<Value> {
     if let Ok(text) = std::fs::read_to_string(root.join("pyrightconfig.json")) {
         return serde_json::from_str(&text).ok();
     }
-    let pyproject: toml::Table = std::fs::read_to_string(root.join("pyproject.toml")).ok()?.parse().ok()?;
-    let tool = pyproject.get("tool")?.as_table()?;
+    let empty = Value::Object(serde_json::Map::new());
+    let Ok(text) = std::fs::read_to_string(root.join("pyproject.toml")) else { return Some(empty) };
+    let Ok(pyproject) = text.parse::<toml::Table>() else { return Some(empty) };
+    let Some(tool) = pyproject.get("tool").and_then(|t| t.as_table()) else { return Some(empty) };
     if tool.contains_key("ty") {
         return None;
     }
-    let table = tool.get("basedpyright").or_else(|| tool.get("pyright"))?;
-    serde_json::to_value(table).ok()
+    match tool.get("basedpyright").or_else(|| tool.get("pyright")) {
+        Some(table) => serde_json::to_value(table).ok(),
+        None => Some(empty),
+    }
 }
 
 /// ty's `[environment]` options for basedpyright's `venvPath`/`venv`, `pythonVersion`, `extraPaths` and `stubPath`
-/// (default `typings`), as TOML; `None` when the project configures ty itself or has no basedpyright settings.
+/// (default `typings`), as TOML; `None` when the project configures ty itself or nothing applies.
 pub fn environment_toml(root: &Path) -> Option<String> {
     if root.join("ty.toml").is_file() {
         return None;
@@ -47,5 +52,5 @@ pub fn environment_toml(root: &Path) -> Option<String> {
     if !extra.is_empty() {
         lines.push(format!("extra-paths = [{}]", extra.join(", ")));
     }
-    Some(lines.join("\n") + "\n")
+    (lines.len() > 1).then(|| lines.join("\n") + "\n")
 }
