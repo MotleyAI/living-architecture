@@ -58,3 +58,5 @@ once per session.
   `pyproject.toml` with no checker section.
 - `results/gate.json` (`uv run --project ../python python py/gate_run.py --tools <tools>/bin`, run in `py/`): item 4,
   read in `results/gate.md`.
+- `results/config.json` (`uv run --project ../python python py/config_probe.py --tools <tools>/bin`, run in `py/`):
+  item 5, read in `results/config.md`. It builds both PyO3 wheels.

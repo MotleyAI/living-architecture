@@ -1,0 +1,508 @@
+{
+ "project .venv, no config": {
+  "trmv index fingerprint": {
+   "interpreter_calls": [
+    "<tmp>/project/.venv/bin/python -I -c import json, os, sys; cwd = os.path.normcase(os.path.normpath(os.getcwd())); json.dump(dict(executable=sys.executable, version=list(sys.version_info), prefix=sys.prefix, path=[p for p in sys.path if p and os.path.normcase(os.path.normpath(p)) != cwd]), sys.stdout)"
+   ],
+   "answer": "332bdff526c3"
+  },
+  "basedpyright language server (trmv)": {
+   "interpreter_calls": [
+    "<tmp>/project/.venv/bin/python -I -c import os, os.path, sys; normalize = lambda p: os.path.normcase(os.path.normpath(p)); cwd = normalize(os.getcwd()); orig_sys_path = [p for p in sys.path if p != \"\"]; sys.path[:] = [p for p in sys.path if p != \"\" and normalize(p) != cwd]; import sys, json; json.dump(tuple(sys.version_info), sys.stdout)",
+    "<tmp>/project/.venv/bin/python -c import os, os.path, sys; normalize = lambda p: os.path.normcase(os.path.normpath(p)); cwd = normalize(os.getcwd()); orig_sys_path = [p for p in sys.path if p != \"\"]; sys.path[:] = [p for p in sys.path if p != \"\" and normalize(p) != cwd]; import sys, json; json.dump(dict(path=orig_sys_path, prefix=sys.prefix), sys.stdout)",
+    "<tmp>/project/.venv/bin/python -c import os, os.path, sys; normalize = lambda p: os.path.normcase(os.path.normpath(p)); cwd = normalize(os.getcwd()); orig_sys_path = [p for p in sys.path if p != \"\"]; sys.path[:] = [p for p in sys.path if p != \"\" and normalize(p) != cwd]; import sys, json; json.dump(dict(path=orig_sys_path, prefix=sys.prefix), sys.stdout)"
+   ],
+   "answer": [
+    "Stub file not found for \"attrs_probe\"",
+    "Type \"Literal[1]\" is not assignable to declared type \"str\"\n\u00a0\u00a0\"Literal[1]\" is not assignable to \"str\""
+   ]
+  },
+  "basedpyright CLI": {
+   "interpreter_calls": [
+    "<tmp>/project/.venv/bin/python -I -c import os, os.path, sys; normalize = lambda p: os.path.normcase(os.path.normpath(p)); cwd = normalize(os.getcwd()); orig_sys_path = [p for p in sys.path if p != \"\"]; sys.path[:] = [p for p in sys.path if p != \"\" and normalize(p) != cwd]; import sys, json; json.dump(tuple(sys.version_info), sys.stdout)",
+    "<tmp>/project/.venv/bin/python -c import os, os.path, sys; normalize = lambda p: os.path.normcase(os.path.normpath(p)); cwd = normalize(os.getcwd()); orig_sys_path = [p for p in sys.path if p != \"\"]; sys.path[:] = [p for p in sys.path if p != \"\" and normalize(p) != cwd]; import sys, json; json.dump(dict(path=orig_sys_path, prefix=sys.prefix), sys.stdout)"
+   ],
+   "answer": [
+    "/tmp/config-probe-4aex5kac/project/mod.py",
+    "  /tmp/config-probe-4aex5kac/project/mod.py:1:8 - warning: Stub file not found for \"attrs_probe\" (reportMissingTypeStubs)",
+    "  /tmp/config-probe-4aex5kac/project/mod.py:3:10 - error: Type \"Literal[1]\" is not assignable to declared type \"str\""
+   ]
+  },
+  "ty CLI": {
+   "interpreter_calls": [],
+   "answer": [
+    "mod.py:3:10: error[invalid-assignment] Object of type `Literal[1]` is not assignable to `str`"
+   ]
+  },
+  "pyrefly CLI": {
+   "interpreter_calls": [
+    "<tmp>/project/.venv/bin/python -c import sys",
+    "if sys.path and sys.path[0] == '':",
+    "    del sys.path[0]",
+    "import json, os, sysconfig",
+    "platform = sys.platform",
+    "v = sys.version_info",
+    "version = '{}.{}.{}'.format(v.major, v.minor, v.micro)",
+    "stdlib_paths = [p for p in [sysconfig.get_path('stdlib')] if p is not None]",
+    "site_package_path = [p for p in sys.path if p != '' and '.zip' not in p and not p.endswith('/lib-dynload') and p not in stdlib_paths]",
+    "distribution_urls = []",
+    "pyrefly_version = None",
+    "for path in sys.path:",
+    "    try:",
+    "        names = os.listdir(path)",
+    "    except OSError:",
+    "        continue",
+    "    for name in names:",
+    "        if name.lower().endswith(('.dist-info', '.egg-info')):",
+    "            if pyrefly_version is None and name.lower().startswith('pyrefly-'):",
+    "                metadata = 'METADATA' if name.lower().endswith('.dist-info') else 'PKG-INFO'",
+    "                try:",
+    "                    with open(os.path.join(path, name, metadata), encoding='utf-8') as f:",
+    "                        pyrefly_version = next((line[len('Version:'):].strip() for line in f if line.startswith('Version:')), None)",
+    "                except (OSError, ValueError):",
+    "                    pass",
+    "            try:",
+    "                with open(os.path.join(path, name, 'direct_url.json'), encoding='utf-8') as f:",
+    "                    distribution_url = json.load(f)",
+    "            except (OSError, ValueError):",
+    "                continue",
+    "            if isinstance(distribution_url, dict):",
+    "                distribution_urls.append(distribution_url)",
+    "print(json.dumps({'python_platform': platform, 'python_version': version, 'site_package_path': site_package_path, 'stdlib_paths': stdlib_paths, 'distribution_urls': distribution_urls, 'pyrefly_version': pyrefly_version}))",
+    ""
+   ],
+   "answer": []
+  },
+  "ty core": {
+   "interpreter_calls": [],
+   "answer": [
+    "Object of type `Literal[1]` is not assignable to `str`"
+   ]
+  },
+  "pyrefly core": {
+   "interpreter_calls": [
+    "<tmp>/project/.venv/bin/python -c import sys",
+    "if sys.path and sys.path[0] == '':",
+    "    del sys.path[0]",
+    "import json, os, sysconfig",
+    "platform = sys.platform",
+    "v = sys.version_info",
+    "version = '{}.{}.{}'.format(v.major, v.minor, v.micro)",
+    "stdlib_paths = [p for p in [sysconfig.get_path('stdlib')] if p is not None]",
+    "site_package_path = [p for p in sys.path if p != '' and '.zip' not in p and not p.endswith('/lib-dynload') and p not in stdlib_paths]",
+    "distribution_urls = []",
+    "pyrefly_version = None",
+    "for path in sys.path:",
+    "    try:",
+    "        names = os.listdir(path)",
+    "    except OSError:",
+    "        continue",
+    "    for name in names:",
+    "        if name.lower().endswith(('.dist-info', '.egg-info')):",
+    "            if pyrefly_version is None and name.lower().startswith('pyrefly-'):",
+    "                metadata = 'METADATA' if name.lower().endswith('.dist-info') else 'PKG-INFO'",
+    "                try:",
+    "                    with open(os.path.join(path, name, metadata), encoding='utf-8') as f:",
+    "                        pyrefly_version = next((line[len('Version:'):].strip() for line in f if line.startswith('Version:')), None)",
+    "                except (OSError, ValueError):",
+    "                    pass",
+    "            try:",
+    "                with open(os.path.join(path, name, 'direct_url.json'), encoding='utf-8') as f:",
+    "                    distribution_url = json.load(f)",
+    "            except (OSError, ValueError):",
+    "                continue",
+    "            if isinstance(distribution_url, dict):",
+    "                distribution_urls.append(distribution_url)",
+    "print(json.dumps({'python_platform': platform, 'python_version': version, 'site_package_path': site_package_path, 'stdlib_paths': stdlib_paths, 'distribution_urls': distribution_urls, 'pyrefly_version': pyrefly_version}))",
+    ""
+   ],
+   "answer": [
+    "`Literal[1]` is not assignable to `str`"
+   ]
+  }
+ },
+ "basedpyright venvPath/venv": {
+  "trmv index fingerprint": {
+   "interpreter_calls": [],
+   "answer": "2c4a37f57144"
+  },
+  "basedpyright language server (trmv)": {
+   "interpreter_calls": [],
+   "answer": [
+    "Stub file not found for \"attrs_probe\"",
+    "Type \"Literal[1]\" is not assignable to declared type \"str\"\n\u00a0\u00a0\"Literal[1]\" is not assignable to \"str\""
+   ]
+  },
+  "basedpyright CLI": {
+   "interpreter_calls": [],
+   "answer": [
+    "/tmp/config-probe-t2mdxvc7/project/mod.py",
+    "  /tmp/config-probe-t2mdxvc7/project/mod.py:1:8 - warning: Stub file not found for \"attrs_probe\" (reportMissingTypeStubs)",
+    "  /tmp/config-probe-t2mdxvc7/project/mod.py:3:10 - error: Type \"Literal[1]\" is not assignable to declared type \"str\""
+   ]
+  },
+  "ty CLI": {
+   "interpreter_calls": [],
+   "answer": [
+    "mod.py:1:8: error[import-not-found] Cannot resolve imported module `attrs_probe`"
+   ]
+  },
+  "pyrefly CLI": {
+   "interpreter_calls": [
+    "<tmp>/project/env/bin/python -c import sys",
+    "if sys.path and sys.path[0] == '':",
+    "    del sys.path[0]",
+    "import json, os, sysconfig",
+    "platform = sys.platform",
+    "v = sys.version_info",
+    "version = '{}.{}.{}'.format(v.major, v.minor, v.micro)",
+    "stdlib_paths = [p for p in [sysconfig.get_path('stdlib')] if p is not None]",
+    "site_package_path = [p for p in sys.path if p != '' and '.zip' not in p and not p.endswith('/lib-dynload') and p not in stdlib_paths]",
+    "distribution_urls = []",
+    "pyrefly_version = None",
+    "for path in sys.path:",
+    "    try:",
+    "        names = os.listdir(path)",
+    "    except OSError:",
+    "        continue",
+    "    for name in names:",
+    "        if name.lower().endswith(('.dist-info', '.egg-info')):",
+    "            if pyrefly_version is None and name.lower().startswith('pyrefly-'):",
+    "                metadata = 'METADATA' if name.lower().endswith('.dist-info') else 'PKG-INFO'",
+    "                try:",
+    "                    with open(os.path.join(path, name, metadata), encoding='utf-8') as f:",
+    "                        pyrefly_version = next((line[len('Version:'):].strip() for line in f if line.startswith('Version:')), None)",
+    "                except (OSError, ValueError):",
+    "                    pass",
+    "            try:",
+    "                with open(os.path.join(path, name, 'direct_url.json'), encoding='utf-8') as f:",
+    "                    distribution_url = json.load(f)",
+    "            except (OSError, ValueError):",
+    "                continue",
+    "            if isinstance(distribution_url, dict):",
+    "                distribution_urls.append(distribution_url)",
+    "print(json.dumps({'python_platform': platform, 'python_version': version, 'site_package_path': site_package_path, 'stdlib_paths': stdlib_paths, 'distribution_urls': distribution_urls, 'pyrefly_version': pyrefly_version}))",
+    ""
+   ],
+   "answer": [
+    "ERROR mod.py:3:10-27: `Literal[1]` is not assignable to `str` [bad-assignment]"
+   ]
+  },
+  "ty core": {
+   "interpreter_calls": [],
+   "answer": [
+    "Object of type `Literal[1]` is not assignable to `str`"
+   ]
+  },
+  "pyrefly core": {
+   "interpreter_calls": [
+    "<tmp>/project/./env/bin/python -c import sys",
+    "if sys.path and sys.path[0] == '':",
+    "    del sys.path[0]",
+    "import json, os, sysconfig",
+    "platform = sys.platform",
+    "v = sys.version_info",
+    "version = '{}.{}.{}'.format(v.major, v.minor, v.micro)",
+    "stdlib_paths = [p for p in [sysconfig.get_path('stdlib')] if p is not None]",
+    "site_package_path = [p for p in sys.path if p != '' and '.zip' not in p and not p.endswith('/lib-dynload') and p not in stdlib_paths]",
+    "distribution_urls = []",
+    "pyrefly_version = None",
+    "for path in sys.path:",
+    "    try:",
+    "        names = os.listdir(path)",
+    "    except OSError:",
+    "        continue",
+    "    for name in names:",
+    "        if name.lower().endswith(('.dist-info', '.egg-info')):",
+    "            if pyrefly_version is None and name.lower().startswith('pyrefly-'):",
+    "                metadata = 'METADATA' if name.lower().endswith('.dist-info') else 'PKG-INFO'",
+    "                try:",
+    "                    with open(os.path.join(path, name, metadata), encoding='utf-8') as f:",
+    "                        pyrefly_version = next((line[len('Version:'):].strip() for line in f if line.startswith('Version:')), None)",
+    "                except (OSError, ValueError):",
+    "                    pass",
+    "            try:",
+    "                with open(os.path.join(path, name, 'direct_url.json'), encoding='utf-8') as f:",
+    "                    distribution_url = json.load(f)",
+    "            except (OSError, ValueError):",
+    "                continue",
+    "            if isinstance(distribution_url, dict):",
+    "                distribution_urls.append(distribution_url)",
+    "print(json.dumps({'python_platform': platform, 'python_version': version, 'site_package_path': site_package_path, 'stdlib_paths': stdlib_paths, 'distribution_urls': distribution_urls, 'pyrefly_version': pyrefly_version}))",
+    ""
+   ],
+   "answer": [
+    "`Literal[1]` is not assignable to `str`"
+   ]
+  }
+ },
+ "no venv, python on PATH": {
+  "trmv index fingerprint": {
+   "interpreter_calls": [
+    "<tmp>/pathenv/bin/python3 -I -c import json, os, sys; cwd = os.path.normcase(os.path.normpath(os.getcwd())); json.dump(dict(executable=sys.executable, version=list(sys.version_info), prefix=sys.prefix, path=[p for p in sys.path if p and os.path.normcase(os.path.normpath(p)) != cwd]), sys.stdout)"
+   ],
+   "answer": "f9de4534cc56"
+  },
+  "basedpyright language server (trmv)": {
+   "interpreter_calls": [
+    "<tmp>/pathenv/bin/python3 -I -c import os, os.path, sys; normalize = lambda p: os.path.normcase(os.path.normpath(p)); cwd = normalize(os.getcwd()); orig_sys_path = [p for p in sys.path if p != \"\"]; sys.path[:] = [p for p in sys.path if p != \"\" and normalize(p) != cwd]; import sys, json; json.dump(tuple(sys.version_info), sys.stdout)",
+    "<tmp>/pathenv/bin/python3 -c import os, os.path, sys; normalize = lambda p: os.path.normcase(os.path.normpath(p)); cwd = normalize(os.getcwd()); orig_sys_path = [p for p in sys.path if p != \"\"]; sys.path[:] = [p for p in sys.path if p != \"\" and normalize(p) != cwd]; import sys, json; json.dump(dict(path=orig_sys_path, prefix=sys.prefix), sys.stdout)",
+    "<tmp>/pathenv/bin/python3 -c import os, os.path, sys; normalize = lambda p: os.path.normcase(os.path.normpath(p)); cwd = normalize(os.getcwd()); orig_sys_path = [p for p in sys.path if p != \"\"]; sys.path[:] = [p for p in sys.path if p != \"\" and normalize(p) != cwd]; import sys, json; json.dump(dict(path=orig_sys_path, prefix=sys.prefix), sys.stdout)"
+   ],
+   "answer": [
+    "Stub file not found for \"attrs_probe\"",
+    "Type \"Literal[1]\" is not assignable to declared type \"str\"\n\u00a0\u00a0\"Literal[1]\" is not assignable to \"str\""
+   ]
+  },
+  "basedpyright CLI": {
+   "interpreter_calls": [
+    "<tmp>/pathenv/bin/python3 -I -c import os, os.path, sys; normalize = lambda p: os.path.normcase(os.path.normpath(p)); cwd = normalize(os.getcwd()); orig_sys_path = [p for p in sys.path if p != \"\"]; sys.path[:] = [p for p in sys.path if p != \"\" and normalize(p) != cwd]; import sys, json; json.dump(tuple(sys.version_info), sys.stdout)",
+    "<tmp>/pathenv/bin/python3 -c import os, os.path, sys; normalize = lambda p: os.path.normcase(os.path.normpath(p)); cwd = normalize(os.getcwd()); orig_sys_path = [p for p in sys.path if p != \"\"]; sys.path[:] = [p for p in sys.path if p != \"\" and normalize(p) != cwd]; import sys, json; json.dump(dict(path=orig_sys_path, prefix=sys.prefix), sys.stdout)"
+   ],
+   "answer": [
+    "/tmp/config-probe-dc95u_5m/project/mod.py",
+    "  /tmp/config-probe-dc95u_5m/project/mod.py:1:8 - warning: Stub file not found for \"attrs_probe\" (reportMissingTypeStubs)",
+    "  /tmp/config-probe-dc95u_5m/project/mod.py:3:10 - error: Type \"Literal[1]\" is not assignable to declared type \"str\""
+   ]
+  },
+  "ty CLI": {
+   "interpreter_calls": [],
+   "answer": [
+    "mod.py:3:10: error[invalid-assignment] Object of type `Literal[1]` is not assignable to `str`"
+   ]
+  },
+  "pyrefly CLI": {
+   "interpreter_calls": [
+    "<tmp>/pathenv/bin/python3 -c import sys",
+    "if sys.path and sys.path[0] == '':",
+    "    del sys.path[0]",
+    "import json, os, sysconfig",
+    "platform = sys.platform",
+    "v = sys.version_info",
+    "version = '{}.{}.{}'.format(v.major, v.minor, v.micro)",
+    "stdlib_paths = [p for p in [sysconfig.get_path('stdlib')] if p is not None]",
+    "site_package_path = [p for p in sys.path if p != '' and '.zip' not in p and not p.endswith('/lib-dynload') and p not in stdlib_paths]",
+    "distribution_urls = []",
+    "pyrefly_version = None",
+    "for path in sys.path:",
+    "    try:",
+    "        names = os.listdir(path)",
+    "    except OSError:",
+    "        continue",
+    "    for name in names:",
+    "        if name.lower().endswith(('.dist-info', '.egg-info')):",
+    "            if pyrefly_version is None and name.lower().startswith('pyrefly-'):",
+    "                metadata = 'METADATA' if name.lower().endswith('.dist-info') else 'PKG-INFO'",
+    "                try:",
+    "                    with open(os.path.join(path, name, metadata), encoding='utf-8') as f:",
+    "                        pyrefly_version = next((line[len('Version:'):].strip() for line in f if line.startswith('Version:')), None)",
+    "                except (OSError, ValueError):",
+    "                    pass",
+    "            try:",
+    "                with open(os.path.join(path, name, 'direct_url.json'), encoding='utf-8') as f:",
+    "                    distribution_url = json.load(f)",
+    "            except (OSError, ValueError):",
+    "                continue",
+    "            if isinstance(distribution_url, dict):",
+    "                distribution_urls.append(distribution_url)",
+    "print(json.dumps({'python_platform': platform, 'python_version': version, 'site_package_path': site_package_path, 'stdlib_paths': stdlib_paths, 'distribution_urls': distribution_urls, 'pyrefly_version': pyrefly_version}))",
+    ""
+   ],
+   "answer": []
+  },
+  "ty core": {
+   "interpreter_calls": [],
+   "answer": [
+    "Object of type `Literal[1]` is not assignable to `str`"
+   ]
+  },
+  "pyrefly core": {
+   "interpreter_calls": [
+    "<tmp>/pathenv/bin/python3 -c import sys",
+    "if sys.path and sys.path[0] == '':",
+    "    del sys.path[0]",
+    "import json, os, sysconfig",
+    "platform = sys.platform",
+    "v = sys.version_info",
+    "version = '{}.{}.{}'.format(v.major, v.minor, v.micro)",
+    "stdlib_paths = [p for p in [sysconfig.get_path('stdlib')] if p is not None]",
+    "site_package_path = [p for p in sys.path if p != '' and '.zip' not in p and not p.endswith('/lib-dynload') and p not in stdlib_paths]",
+    "distribution_urls = []",
+    "pyrefly_version = None",
+    "for path in sys.path:",
+    "    try:",
+    "        names = os.listdir(path)",
+    "    except OSError:",
+    "        continue",
+    "    for name in names:",
+    "        if name.lower().endswith(('.dist-info', '.egg-info')):",
+    "            if pyrefly_version is None and name.lower().startswith('pyrefly-'):",
+    "                metadata = 'METADATA' if name.lower().endswith('.dist-info') else 'PKG-INFO'",
+    "                try:",
+    "                    with open(os.path.join(path, name, metadata), encoding='utf-8') as f:",
+    "                        pyrefly_version = next((line[len('Version:'):].strip() for line in f if line.startswith('Version:')), None)",
+    "                except (OSError, ValueError):",
+    "                    pass",
+    "            try:",
+    "                with open(os.path.join(path, name, 'direct_url.json'), encoding='utf-8') as f:",
+    "                    distribution_url = json.load(f)",
+    "            except (OSError, ValueError):",
+    "                continue",
+    "            if isinstance(distribution_url, dict):",
+    "                distribution_urls.append(distribution_url)",
+    "print(json.dumps({'python_platform': platform, 'python_version': version, 'site_package_path': site_package_path, 'stdlib_paths': stdlib_paths, 'distribution_urls': distribution_urls, 'pyrefly_version': pyrefly_version}))",
+    ""
+   ],
+   "answer": [
+    "`Literal[1]` is not assignable to `str`"
+   ]
+  }
+ },
+ "project .venv, VIRTUAL_ENV names another venv": {
+  "trmv index fingerprint": {
+   "interpreter_calls": [
+    "<tmp>/project/.venv/bin/python -I -c import json, os, sys; cwd = os.path.normcase(os.path.normpath(os.getcwd())); json.dump(dict(executable=sys.executable, version=list(sys.version_info), prefix=sys.prefix, path=[p for p in sys.path if p and os.path.normcase(os.path.normpath(p)) != cwd]), sys.stdout)"
+   ],
+   "answer": "a670893276da"
+  },
+  "basedpyright language server (trmv)": {
+   "interpreter_calls": [
+    "<tmp>/project/.venv/bin/python -I -c import os, os.path, sys; normalize = lambda p: os.path.normcase(os.path.normpath(p)); cwd = normalize(os.getcwd()); orig_sys_path = [p for p in sys.path if p != \"\"]; sys.path[:] = [p for p in sys.path if p != \"\" and normalize(p) != cwd]; import sys, json; json.dump(tuple(sys.version_info), sys.stdout)",
+    "<tmp>/project/.venv/bin/python -c import os, os.path, sys; normalize = lambda p: os.path.normcase(os.path.normpath(p)); cwd = normalize(os.getcwd()); orig_sys_path = [p for p in sys.path if p != \"\"]; sys.path[:] = [p for p in sys.path if p != \"\" and normalize(p) != cwd]; import sys, json; json.dump(dict(path=orig_sys_path, prefix=sys.prefix), sys.stdout)",
+    "<tmp>/project/.venv/bin/python -c import os, os.path, sys; normalize = lambda p: os.path.normcase(os.path.normpath(p)); cwd = normalize(os.getcwd()); orig_sys_path = [p for p in sys.path if p != \"\"]; sys.path[:] = [p for p in sys.path if p != \"\" and normalize(p) != cwd]; import sys, json; json.dump(dict(path=orig_sys_path, prefix=sys.prefix), sys.stdout)"
+   ],
+   "answer": [
+    "Stub file not found for \"attrs_probe\"",
+    "Type \"Literal[1]\" is not assignable to declared type \"str\"\n\u00a0\u00a0\"Literal[1]\" is not assignable to \"str\""
+   ]
+  },
+  "basedpyright CLI": {
+   "interpreter_calls": [
+    "<tmp>/project/.venv/bin/python -I -c import os, os.path, sys; normalize = lambda p: os.path.normcase(os.path.normpath(p)); cwd = normalize(os.getcwd()); orig_sys_path = [p for p in sys.path if p != \"\"]; sys.path[:] = [p for p in sys.path if p != \"\" and normalize(p) != cwd]; import sys, json; json.dump(tuple(sys.version_info), sys.stdout)",
+    "<tmp>/project/.venv/bin/python -c import os, os.path, sys; normalize = lambda p: os.path.normcase(os.path.normpath(p)); cwd = normalize(os.getcwd()); orig_sys_path = [p for p in sys.path if p != \"\"]; sys.path[:] = [p for p in sys.path if p != \"\" and normalize(p) != cwd]; import sys, json; json.dump(dict(path=orig_sys_path, prefix=sys.prefix), sys.stdout)"
+   ],
+   "answer": [
+    "/tmp/config-probe-fd9y_09b/project/mod.py",
+    "  /tmp/config-probe-fd9y_09b/project/mod.py:1:8 - warning: Stub file not found for \"attrs_probe\" (reportMissingTypeStubs)",
+    "  /tmp/config-probe-fd9y_09b/project/mod.py:3:10 - error: Type \"Literal[1]\" is not assignable to declared type \"str\""
+   ]
+  },
+  "ty CLI": {
+   "interpreter_calls": [],
+   "answer": [
+    "mod.py:1:8: error[import-not-found] Cannot resolve imported module `attrs_probe`"
+   ]
+  },
+  "pyrefly CLI": {
+   "interpreter_calls": [
+    "<tmp>/other/bin/python -c import sys",
+    "if sys.path and sys.path[0] == '':",
+    "    del sys.path[0]",
+    "import json, os, sysconfig",
+    "platform = sys.platform",
+    "v = sys.version_info",
+    "version = '{}.{}.{}'.format(v.major, v.minor, v.micro)",
+    "stdlib_paths = [p for p in [sysconfig.get_path('stdlib')] if p is not None]",
+    "site_package_path = [p for p in sys.path if p != '' and '.zip' not in p and not p.endswith('/lib-dynload') and p not in stdlib_paths]",
+    "distribution_urls = []",
+    "pyrefly_version = None",
+    "for path in sys.path:",
+    "    try:",
+    "        names = os.listdir(path)",
+    "    except OSError:",
+    "        continue",
+    "    for name in names:",
+    "        if name.lower().endswith(('.dist-info', '.egg-info')):",
+    "            if pyrefly_version is None and name.lower().startswith('pyrefly-'):",
+    "                metadata = 'METADATA' if name.lower().endswith('.dist-info') else 'PKG-INFO'",
+    "                try:",
+    "                    with open(os.path.join(path, name, metadata), encoding='utf-8') as f:",
+    "                        pyrefly_version = next((line[len('Version:'):].strip() for line in f if line.startswith('Version:')), None)",
+    "                except (OSError, ValueError):",
+    "                    pass",
+    "            try:",
+    "                with open(os.path.join(path, name, 'direct_url.json'), encoding='utf-8') as f:",
+    "                    distribution_url = json.load(f)",
+    "            except (OSError, ValueError):",
+    "                continue",
+    "            if isinstance(distribution_url, dict):",
+    "                distribution_urls.append(distribution_url)",
+    "print(json.dumps({'python_platform': platform, 'python_version': version, 'site_package_path': site_package_path, 'stdlib_paths': stdlib_paths, 'distribution_urls': distribution_urls, 'pyrefly_version': pyrefly_version}))",
+    ""
+   ],
+   "answer": [
+    "ERROR mod.py:1:8-19: Cannot find module `attrs_probe` [missing-import]"
+   ]
+  },
+  "ty core": {
+   "interpreter_calls": [],
+   "answer": [
+    "Cannot resolve imported module `attrs_probe`"
+   ]
+  },
+  "pyrefly core": {
+   "interpreter_calls": [
+    "<tmp>/project/.venv/bin/python -c import sys",
+    "if sys.path and sys.path[0] == '':",
+    "    del sys.path[0]",
+    "import json, os, sysconfig",
+    "platform = sys.platform",
+    "v = sys.version_info",
+    "version = '{}.{}.{}'.format(v.major, v.minor, v.micro)",
+    "stdlib_paths = [p for p in [sysconfig.get_path('stdlib')] if p is not None]",
+    "site_package_path = [p for p in sys.path if p != '' and '.zip' not in p and not p.endswith('/lib-dynload') and p not in stdlib_paths]",
+    "distribution_urls = []",
+    "pyrefly_version = None",
+    "for path in sys.path:",
+    "    try:",
+    "        names = os.listdir(path)",
+    "    except OSError:",
+    "        continue",
+    "    for name in names:",
+    "        if name.lower().endswith(('.dist-info', '.egg-info')):",
+    "            if pyrefly_version is None and name.lower().startswith('pyrefly-'):",
+    "                metadata = 'METADATA' if name.lower().endswith('.dist-info') else 'PKG-INFO'",
+    "                try:",
+    "                    with open(os.path.join(path, name, metadata), encoding='utf-8') as f:",
+    "                        pyrefly_version = next((line[len('Version:'):].strip() for line in f if line.startswith('Version:')), None)",
+    "                except (OSError, ValueError):",
+    "                    pass",
+    "            try:",
+    "                with open(os.path.join(path, name, 'direct_url.json'), encoding='utf-8') as f:",
+    "                    distribution_url = json.load(f)",
+    "            except (OSError, ValueError):",
+    "                continue",
+    "            if isinstance(distribution_url, dict):",
+    "                distribution_urls.append(distribution_url)",
+    "print(json.dumps({'python_platform': platform, 'python_version': version, 'site_package_path': site_package_path, 'stdlib_paths': stdlib_paths, 'distribution_urls': distribution_urls, 'pyrefly_version': pyrefly_version}))",
+    ""
+   ],
+   "answer": [
+    "`Literal[1]` is not assignable to `str`"
+   ]
+  }
+ },
+ "installed in a tool venv": {
+  "ty": {
+   "sidecar in the tool venv's bin": [
+    "Object of type `Literal[1]` is not assignable to `str`"
+   ],
+   "PyO3 module run by the tool venv's python": [
+    "Object of type `Literal[1]` is not assignable to `str`"
+   ]
+  },
+  "pyrefly": {
+   "sidecar in the tool venv's bin": [
+    "`Literal[1]` is not assignable to `str`"
+   ],
+   "PyO3 module run by the tool venv's python": [
+    "`Literal[1]` is not assignable to `str`"
+   ]
+  }
+ },
+ "python version with requires-python >=3.10 and a 3.12 venv": {
+  "basedpyright CLI": "checks as 3.12",
+  "ty CLI": "checks below 3.12",
+  "pyrefly CLI": "checks as 3.12"
+ }
+}
