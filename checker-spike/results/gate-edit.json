@@ -1,0 +1,36 @@
+{
+ "basedpyright": {
+  "before": 109,
+  "after": 483,
+  "new": 374,
+  "new_by_rule": {
+   "reportAttributeAccessIssue": 273,
+   "reportCallIssue": 101
+  },
+  "new_files": 140
+ },
+ "ty": {
+  "before": 1541,
+  "after": 1750,
+  "new": 219,
+  "new_by_rule": {
+   "missing-attribute": 219
+  },
+  "new_files": 84,
+  "lines_bp_only": 155,
+  "lines_core_only": 0,
+  "lines_both": 219
+ },
+ "pyrefly": {
+  "before": 1669,
+  "after": 1919,
+  "new": 250,
+  "new_by_rule": {
+   "missing-attribute": 250
+  },
+  "new_files": 85,
+  "lines_bp_only": 124,
+  "lines_core_only": 0,
+  "lines_both": 250
+ }
+}
