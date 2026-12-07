@@ -60,3 +60,5 @@ once per session.
   read in `results/gate.md`.
 - `results/config.json` (`uv run --project ../python python py/config_probe.py --tools <tools>/bin`, run in `py/`):
   item 5, read in `results/config.md`. It builds both PyO3 wheels.
+- `results/binding.json` (`uv run --project ../python python py/binding_run.py [--transcript FILE]`, run in `py/`):
+  item 6, read in `results/binding.md`. Without `--transcript` it records the DEV-1607 map under the ty core first.

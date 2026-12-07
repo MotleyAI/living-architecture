@@ -34,6 +34,8 @@ class PyO3LanguageServer(ProtocolServer):
                 return self._core.info
             if self._core is None:
                 raise self._fail("not running", "other")
-            return self._core.call(method, params)
+            answer = self._core.call(method, params)
+            self.core_seconds = float(self._core.core_seconds)
+            return answer
         except RuntimeError as exc:
             raise self._fail(str(exc), "error") from None

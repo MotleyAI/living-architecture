@@ -19,6 +19,7 @@ from trmv.lang.language_server import (
     OccurrenceIndex,
     PositionFacts,
     Span,
+    _line_starts,  # pyright: ignore[reportPrivateUsage]
     utf16_index,
     utf16_position,
 )
@@ -38,9 +39,12 @@ class ProtocolServer:
         self.workspace = workspace
         self._read = read or read_text
         self._texts: dict[Path, str] = {}
+        self._starts: dict[Path, list[int]] = {}
         self._versions: dict[Path, int] = {}
         self._info: dict[str, Any] = {}
         self._failure: LanguageServerError | None = None
+        self.core_seconds = 0.0
+        """The time the last call spent inside the core."""
 
     @property
     def info(self) -> dict[str, Any]:
@@ -84,12 +88,18 @@ class ProtocolServer:
             self._texts[path] = self._read(path)
         return self._texts[path]
 
+    def _line_starts(self, path: Path) -> list[int]:
+        if path not in self._starts:
+            self._starts[path] = _line_starts(self._text(path))
+        return self._starts[path]
+
     def _position(self, path: Path, offset: int) -> dict[str, int]:
-        line, character = utf16_position(self._text(path), offset)
+        line, character = utf16_position(self._text(path), offset, self._line_starts(path))
         return {"line": line, "character": character}
 
     def _index(self, path: Path, position: dict[str, Any]) -> int:
-        return utf16_index(self._text(path), int(position["line"]), int(position["character"]))
+        line, character = int(position["line"]), int(position["character"])
+        return utf16_index(self._text(path), line, character, self._line_starts(path))
 
     def _span(self, location: dict[str, Any]) -> Span | None:
         path = Path(location["path"])
@@ -120,11 +130,13 @@ class ProtocolServer:
                 self.change(path, text)
             return
         self._texts[path] = text
+        self._starts.pop(path, None)
         self._versions[path] = 1
         self._call("open", {"path": str(path), "text": text, "version": 1})
 
     def change(self, path: Path, text: str) -> None:
         self._texts[path] = text
+        self._starts.pop(path, None)
         self._versions[path] = self._versions.get(path, 0) + 1
         self._call("change", {"path": str(path), "text": text, "version": self._versions[path]})
 

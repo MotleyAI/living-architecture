@@ -1,5 +1,6 @@
 //! The ty core as a PyO3 module: `Core(workspace)`, `Core.info` and `Core.call(method, params)`, answering
-//! with Python objects of the sidecar protocol's shapes.
+//! with Python objects of the sidecar protocol's shapes; `Core.core_seconds` is the time the last call spent in the
+//! core, before its answer became Python objects.
 
 use checker_spike_contract::{Core as _, Info};
 use pyo3::exceptions::PyRuntimeError;
@@ -9,6 +10,7 @@ use serde_json::Value;
 
 #[pyclass(name = "Core", unsendable)]
 struct PyCore {
+    core_seconds: f64,
     core: ty_core::TyCore,
     info: Info,
 }
@@ -71,7 +73,12 @@ impl PyCore {
     #[new]
     fn new(workspace: &str) -> PyResult<Self> {
         let (core, info) = ty_core::TyCore::initialize(workspace).map_err(PyRuntimeError::new_err)?;
-        Ok(PyCore { core, info })
+        Ok(PyCore { core_seconds: 0.0, core, info })
+    }
+
+    #[getter]
+    fn core_seconds(&self) -> f64 {
+        self.core_seconds
     }
 
     #[getter]
@@ -80,8 +87,11 @@ impl PyCore {
     }
 
     fn call<'py>(&mut self, py: Python<'py>, method: &str, params: &Bound<'py, PyAny>) -> PyResult<Bound<'py, PyAny>> {
-        let answer = self.core.call(method, from_py(params)?).map_err(PyRuntimeError::new_err)?;
-        to_py(py, &answer)
+        let params = from_py(params)?;
+        let started = std::time::Instant::now();
+        let answer = self.core.call(method, params);
+        self.core_seconds = started.elapsed().as_secs_f64();
+        to_py(py, &answer.map_err(PyRuntimeError::new_err)?)
     }
 }
 

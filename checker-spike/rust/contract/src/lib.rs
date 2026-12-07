@@ -1,7 +1,7 @@
 //! The sidecar protocol every core answers, and the loop serving it.
 //!
-//! One JSON request per stdin line, `{"id", "method", "params"}`; one answer per stdout line, `{"id", "result"}` or
-//! `{"id", "error": {"message"}}`. Paths are absolute file paths; positions are LSP positions (0-based line, UTF-16
+//! One JSON request per stdin line, `{"id", "method", "params"}`; one answer per stdout line, `{"id", "result",
+//! "core_seconds"}` (the time the core spent answering) or `{"id", "error": {"message"}}`. Paths are absolute file paths; positions are LSP positions (0-based line, UTF-16
 //! character). Methods and their shapes are the ones `trmv.lang.LanguageServer` exchanges with basedpyright's
 //! `la.exportOccurrences`:
 //!
@@ -16,6 +16,7 @@
 //! - `shutdown` -> `null`, then the sidecar exits 0.
 
 use std::io::{BufRead, Write};
+use std::time::Instant;
 
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
@@ -58,6 +59,7 @@ pub fn serve<C: Core>() -> std::io::Result<()> {
                 continue;
             }
         };
+        let started = Instant::now();
         let answer = match (request.method.as_str(), core.as_mut()) {
             ("shutdown", _) => {
                 writeln!(out, "{}", json!({"id": request.id, "result": null}))?;
@@ -74,8 +76,9 @@ pub fn serve<C: Core>() -> std::io::Result<()> {
             (_, None) => Err("not initialized".to_owned()),
             (method, Some(c)) => c.call(method, request.params),
         };
+        let core_seconds = started.elapsed().as_secs_f64();
         let line = match answer {
-            Ok(result) => json!({"id": request.id, "result": result}),
+            Ok(result) => json!({"id": request.id, "result": result, "core_seconds": core_seconds}),
             Err(message) => json!({"id": request.id, "error": {"message": message}}),
         };
         writeln!(out, "{line}")?;

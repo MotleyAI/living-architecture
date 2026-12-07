@@ -45,7 +45,7 @@ class SidecarLanguageServer(ProtocolServer):
 
     def _start(self) -> None:
         try:
-            self._proc = subprocess.Popen(self._command, bufsize=0, stdin=subprocess.PIPE, stdout=subprocess.PIPE,
+            self._proc = subprocess.Popen(self._command, stdin=subprocess.PIPE, stdout=subprocess.PIPE,
                                           stderr=subprocess.PIPE)
         except OSError as exc:
             raise self._fail(f"{self._command[0]}: {exc.strerror}", "start") from None
@@ -115,4 +115,5 @@ class SidecarLanguageServer(ProtocolServer):
             raise self._fail(f"malformed answer to {method}", "other")
         if "error" in answer:
             raise self._fail(str((answer["error"] or {}).get("message", "")), "error")
+        self.core_seconds = float(answer.get("core_seconds") or 0.0)
         return answer.get("result")

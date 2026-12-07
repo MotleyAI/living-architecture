@@ -27,13 +27,15 @@ class RunnerArgs(argparse.Namespace):
     runs: int
     only: list[str]
     tools: Path | None
+    transcript: Path | None
 
 
 def runner_args(argv: list[str] | None, doc: str | None) -> RunnerArgs:
-    """The runners' `--slayer`, `--out`, `--runs`, `--only` and `--tools` (the directory holding ty and pyrefly), the
-    SLayer copy's manifest checked (`ManifestMismatch`)."""
+    """The runners' `--slayer`, `--out`, `--runs`, `--only`, `--tools` (the directory holding ty and pyrefly) and
+    `--transcript` (a recorded session to reuse), the SLayer copy's manifest checked (`ManifestMismatch`)."""
     parser = argparse.ArgumentParser(description=doc)
     parser.add_argument("--tools", type=Path, default=None)
+    parser.add_argument("--transcript", type=Path, default=None)
     parser.add_argument("--slayer", type=Path, default=SLAYER)
     parser.add_argument("--out", type=Path, default=None)
     parser.add_argument("--runs", type=int, default=3)

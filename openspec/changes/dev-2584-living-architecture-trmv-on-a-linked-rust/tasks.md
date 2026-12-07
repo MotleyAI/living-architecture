@@ -76,7 +76,7 @@
   the `__all__` deletion case, and each option's consequences. Deliverable: the item 4 comment.
 - [x] 6.2 Item 5: configuration reading per candidate, interpreter execution reported against principle 4, the cache
   fingerprint's inputs. Deliverable: the item 5 comment.
-- [ ] 6.3 Item 6: PyO3 vs sidecar handover time and memory on the DEV-1607 export, fit with DEV-2332's wheel.
+- [x] 6.3 Item 6: PyO3 vs sidecar handover time and memory on the DEV-1607 export, fit with DEV-2332's wheel.
   Deliverable: `results/binding.json` and the item 6 comment.
 - [ ] 6.4 Item 7: the branch-only workflow `.github/workflows/checker-spike.yml` builds both cores for the six targets,
   loads each wheel where the runner can and runs the contract smoke cases; local Linux builds; clean build time, sizes,
