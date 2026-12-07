@@ -92,7 +92,7 @@
   Deliverable: the item 8 comment.
 - [x] 7.2 Item 9: order against DEV-2327 for both orders. Deliverable: the item 9 comment.
 - [x] 7.3 Item 10: the chosen candidate's gaps, cadence and stability statement. Deliverable: the item 10 comment.
-- [ ] 7.4 Item 11: warm mode on the chosen core (regimes c and d, idle memory, many changed files, file watcher need,
+- [x] 7.4 Item 11: warm mode on the chosen core (regimes c and d, idle memory, many changed files, file watcher need,
   silent staleness and detection). Deliverable: `results/warm.json` and the item 11 comment.
 - [ ] 7.5 README: setup, layout, how to reproduce every result. Verify each reproduce command runs.
 - [ ] 7.6 Checkpoint 3: ask the user the issue's five decisions with the numbers; post them as a decisions comment on

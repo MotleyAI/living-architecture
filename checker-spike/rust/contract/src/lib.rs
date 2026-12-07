@@ -13,6 +13,8 @@
 //!   occurrence `{path, range, name, kind, declarations, bindings, receiver}`, each fact `{path, position}` plus one key
 //!   per kind asked (`definition`, `typeDefinition`, `verdict`, `access`, `class: {mro, members}`,
 //!   `signature: {alternatives, callee}`)
+//! - `sync {changed, created, deleted, rescan}` -> `{events, project_changed}`: files changed on disk since the core
+//!   read them (item 11's warm mode; the ty core only)
 //! - `shutdown` -> `null`, then the sidecar exits 0.
 
 use std::io::{BufRead, Write};

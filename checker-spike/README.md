@@ -71,3 +71,5 @@ once per session.
 - `results/bump.json`, `results/differential-ty-0.0.85.json`: item 8, the ty core at ty 0.0.85 against 1.2.0; the
   steps are in `bump/README.md`. `CHECKER_SPIKE_SIDECAR_TY` (or `_PYREFLY`) runs another build of a core's sidecar
   everywhere the harness would start its own; `differential_run.py --cores ty` skips the other core.
+- `results/warm.json` (`uv run --project ../python python py/warm_run.py [--transcript FILE]`, run in `py/`): item 11
+  on the ty core, which takes `sync` (files changed on disk) for it.

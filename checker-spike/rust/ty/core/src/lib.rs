@@ -17,6 +17,7 @@ use serde_json::{Value, json};
 use ty_project::metadata::ProjectMetadata;
 use ty_project::metadata::options::Options;
 use ruff_ranged_value::ValueSource;
+use ty_project::watch::{ChangeEvent, CreatedKind, DeletedKind};
 use ty_project::{CheckMode, ProjectDatabase};
 
 use crate::system::{Overlay, OverlaySystem};
@@ -49,6 +50,22 @@ impl TyCore {
         self.overlay.set(path.clone(), param_str(params, "text")?);
         File::sync_path(&mut self.db, &path);
         Ok(Value::Null)
+    }
+
+    /// Tells the database which files changed on disk since it last read them (no watcher runs).
+    fn sync(&mut self, params: &Value) -> Result<Value, String> {
+        let paths = |key: &str| -> Vec<SystemPathBuf> {
+            params.get(key).and_then(Value::as_array).into_iter().flatten()
+                .filter_map(Value::as_str).map(SystemPathBuf::from).collect()
+        };
+        let mut events: Vec<ChangeEvent> = paths("changed").into_iter().map(ChangeEvent::file_content_changed).collect();
+        events.extend(paths("created").into_iter().map(|path| ChangeEvent::Created { path, kind: CreatedKind::File }));
+        events.extend(paths("deleted").into_iter().map(|path| ChangeEvent::Deleted { path, kind: DeletedKind::File }));
+        if params.get("rescan").and_then(Value::as_bool).unwrap_or(false) {
+            events.push(ChangeEvent::Rescan);
+        }
+        let result = self.db.apply_changes(&events);
+        Ok(json!({"events": events.len(), "project_changed": result.project_changed()}))
     }
 
     fn definition(&self, params: &Value) -> Result<Value, String> {
@@ -111,6 +128,7 @@ impl Core for TyCore {
     fn call(&mut self, method: &str, params: Value) -> Result<Value, String> {
         match method {
             "open" | "change" => self.set_text(&params),
+            "sync" => self.sync(&params),
             "definition" => self.definition(&params),
             "diagnostics" => self.diagnostics(&params),
             "export" => self.export(&params),
