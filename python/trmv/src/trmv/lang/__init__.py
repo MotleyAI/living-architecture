@@ -40,8 +40,10 @@ from trmv.lang.typecheck import (
     read_pyright_patch,
 )
 from trmv.lang.units import (
+    ImportTimeEdge,
     SourceModule,
     import_targets,
+    import_time_edges,
     source_modules,
     top_level_units,
     unit_exists,
@@ -58,6 +60,7 @@ __all__ = [
     "Diagnostic",
     "ExportRequest",
     "FactQuery",
+    "ImportTimeEdge",
     "LanguageServer",
     "LanguageServerError",
     "Occurrence",
@@ -76,6 +79,7 @@ __all__ = [
     "dependency_edges",
     "empty_basedpyright_baseline",
     "import_targets",
+    "import_time_edges",
     "merge_base_checkout",
     "pyright_export_env",
     "pyright_patch_env",

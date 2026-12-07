@@ -96,7 +96,8 @@ describe('mergeEdits', () => {
   });
 
   it('refuses two projects inserting differently at one offset', () => {
-    expect(() => mergeEdits([insert('a'), insert('b', 'p2')])).toThrow(new RefactorError('projects disagree on an edit in src/a.ts'));
+    const edits = [insert('a'), insert('b', 'p2')];
+    expect(() => mergeEdits(edits)).toThrow(new RefactorError('projects disagree on an edit in src/a.ts'));
   });
 });
 

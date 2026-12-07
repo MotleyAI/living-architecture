@@ -3,11 +3,11 @@
 from __future__ import annotations
 
 import ast
-from collections.abc import Iterator
+from collections.abc import Callable, Iterator
 from pathlib import Path
 from typing import TypeAlias
 
-from pydantic import BaseModel
+from pydantic import BaseModel, ConfigDict
 
 _INIT_PY = "__init__.py"
 _Aliases: TypeAlias = tuple[set[str], set[str]]
@@ -169,30 +169,104 @@ def _stmt_import_targets(node: ast.AST, module_parts: list[str], is_package: boo
     return set()
 
 
-def import_targets(module: SourceModule) -> set[str]:
-    """Absolute dotted targets of runtime imports; typing.TYPE_CHECKING-guarded bodies excluded.
+def _is_main_test(test: ast.expr) -> bool:
+    """`__name__ == "__main__"`, either way round."""
+    if not (isinstance(test, ast.Compare) and len(test.ops) == 1 and isinstance(test.ops[0], ast.Eq)):
+        return False
+    sides = [test.left, test.comparators[0]]
+    return (any(isinstance(s, ast.Name) and s.id == "__name__" for s in sides)
+            and any(isinstance(s, ast.Constant) and s.value == "__main__" for s in sides))
+
+
+def _imports(tree: ast.Module, *, import_time: bool) -> Iterator[ast.Import | ast.ImportFrom]:
+    """Runtime import statements; typing.TYPE_CHECKING-guarded bodies excluded. `import_time` also leaves out function
+    bodies and `if __name__ == "__main__":` bodies.
 
     Guard names resolve lexically; a name declared `global`/`nonlocal` anywhere is never a guard.
     """
-    tree = ast.parse(module.path.read_text(encoding="utf-8"))
     poisoned = {n for node in ast.walk(tree) if isinstance(node, (ast.Global, ast.Nonlocal)) for n in node.names}
     root = _scope_aliases(tree.body, (set(), set()), set(), poisoned)
-    module_parts = module.module.split(".")
-    targets: set[str] = set()
     # (node, aliases where it runs, aliases a function defined there closes over: class bodies are skipped)
     stack: list[tuple[ast.AST, _Aliases, _Aliases]] = [(n, root, root) for n in tree.body]
     while stack:
         node, here, closure = stack.pop()
-        if isinstance(node, ast.If) and _is_type_checking_test(node.test, *here):
+        if isinstance(node, ast.If) and (_is_type_checking_test(node.test, *here)
+                                         or (import_time and _is_main_test(node.test))):
             stack.extend((n, here, closure) for n in node.orelse)
             continue
-        targets |= _stmt_import_targets(node, module_parts, module.is_package)
+        if isinstance(node, (ast.Import, ast.ImportFrom)):
+            yield node
         if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
-            inner = _scope_aliases(node.body, closure, {a.arg for a in _args(node.args)}, poisoned)
-            stack.extend((n, inner, inner) for n in node.body)
+            if not import_time:
+                inner = _scope_aliases(node.body, closure, {a.arg for a in _args(node.args)}, poisoned)
+                stack.extend((n, inner, inner) for n in node.body)
         elif isinstance(node, ast.ClassDef):
             body_aliases = _scope_aliases(node.body, closure, set(), poisoned)
             stack.extend((n, body_aliases, closure) for n in node.body)
         else:
             stack.extend((n, here, closure) for n in ast.iter_child_nodes(node))
-    return targets
+
+
+def import_targets(module: SourceModule) -> set[str]:
+    """Absolute dotted targets of runtime imports; typing.TYPE_CHECKING-guarded bodies excluded."""
+    tree = ast.parse(module.path.read_text(encoding="utf-8"))
+    module_parts = module.module.split(".")
+    return {t for node in _imports(tree, import_time=False)
+            for t in _stmt_import_targets(node, module_parts, module.is_package)}
+
+
+class ImportTimeEdge(BaseModel):
+    """One file edge of an import that runs at load: `module` is the import's target module and `name` the name it
+    imports (None for a plain `import`)."""
+
+    model_config = ConfigDict(frozen=True)
+
+    importer: Path
+    target: Path
+    module: str
+    name: str | None
+    line: int
+
+
+def _parse(module: SourceModule) -> ast.Module | None:
+    try:
+        return ast.parse(module.path.read_text(encoding="utf-8"))
+    except (OSError, SyntaxError, ValueError, RecursionError):
+        return None
+
+
+def _named_targets(node: ast.Import | ast.ImportFrom, module: SourceModule,
+                   paths: dict[str, Path]) -> Iterator[tuple[str, str | None]]:
+    """(target module, imported name) per name of the statement."""
+    if isinstance(node, ast.Import):
+        yield from ((alias.name, None) for alias in node.names)
+        return
+    base = _import_from_base(node, module.module.split("."), module.is_package)
+    if not base:
+        return
+    for alias in node.names:
+        sub = f"{base}.{alias.name}"
+        yield (sub if alias.name != "*" and sub in paths else base), alias.name
+
+
+def import_time_edges(modules: list[SourceModule],
+                      parse: Callable[[SourceModule], ast.Module | None] = _parse) -> list[ImportTimeEdge]:
+    """The file edges of `modules`' imports that run at load, among `modules` only: to each import's target and to the
+    target's ancestor packages that are not the importer's own; `parse` gives a module's tree, None when it has none."""
+    paths: dict[str, Path] = {}
+    for m in modules:
+        paths.setdefault(m.module, m.path)
+    out: set[ImportTimeEdge] = set()
+    for module in modules:
+        tree = parse(module)
+        if tree is None:
+            continue
+        own = module.module.split(".")
+        own_ancestors = {".".join(own[:k]) for k in range(1, len(own) + module.is_package)}
+        for node in _imports(tree, import_time=True):
+            for target, name in _named_targets(node, module, paths):
+                parts = target.split(".")
+                reached = [target, *(a for k in range(1, len(parts)) if (a := ".".join(parts[:k])) not in own_ancestors)]
+                out.update(ImportTimeEdge(importer=module.path, target=paths[r], module=target, name=name,
+                                          line=node.lineno) for r in reached if r in paths)
+    return sorted(out, key=lambda e: (str(e.importer), e.line, str(e.target), e.name or ""))

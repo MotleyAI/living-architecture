@@ -55,6 +55,16 @@ export function runtimeSpecifiers(file: TS.SourceFile): TS.StringLiteral[] {
   return found;
 }
 
+/** Specifier literals of the imports that run at load: static imports/exports and `import x = require()`, type-only
+ * forms excluded; no `import()` or `require()` call. */
+export function importTimeSpecifiers(file: TS.SourceFile): TS.StringLiteral[] {
+  return file.statements.flatMap((statement) => {
+    const declaration = ts().isImportDeclaration(statement) || ts().isExportDeclaration(statement) || ts().isImportEqualsDeclaration(statement);
+    const spec = declaration ? specifier(statement) : undefined;
+    return spec === undefined ? [] : [spec];
+  });
+}
+
 function anySpecifier(node: TS.Node): TS.StringLiteral | undefined {
   if (ts().isImportDeclaration(node) || ts().isExportDeclaration(node)) {
     const spec = node.moduleSpecifier;

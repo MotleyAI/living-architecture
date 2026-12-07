@@ -14,9 +14,11 @@ from pathlib import Path
 from pydantic import BaseModel, ConfigDict
 
 from trmv.contract import message
+from trmv.refactor.import_cycles import new_cycles
 from trmv.refactor.locators import RefactorError
 from trmv.refactor.move_project import MoveProject
 from trmv.refactor.moved_symbol import MovedSymbol
+from trmv.refactor.progress import Refused, refusal
 from trmv.refactor.static_resolver import Module, Scope, Value, node_key
 from trmv.refactor.writer import FileMove, FileWrite, apply
 
@@ -439,8 +441,9 @@ def _compare(before: _Side, after: _Side, expected: _Expected) -> Difference | N
 
 def verify(project: MoveProject, symbol: tuple[MovedSymbol, str, str] | None, writes: list[FileWrite],
            moves: list[FileMove]) -> None:
-    """`refactor.resolution-changed` when a name would resolve differently once `writes` and `moves` are applied;
-    `symbol` is a `move-symbol`'s declaration with its source and destination files."""
+    """`refactor.resolution-changed` when a name would resolve differently once `writes` and `moves` are applied, else
+    `Refused` with each new import cycle; `symbol` is a `move-symbol`'s declaration with its source and destination
+    files."""
     final = _final(moves)
     sides: tuple[Moved, Moved] | tuple[None, None] = (None, None)
     if symbol is not None:
@@ -455,6 +458,9 @@ def verify(project: MoveProject, symbol: tuple[MovedSymbol, str, str] | None, wr
         after = MoveProject(root)
         _share(project, after, {write.rel for write in writes}, final)
         found = _compare(before, _Side(after, moved=sides[1]), _Expected(before, symbol))
+        cycles = new_cycles(project, after, final) if found is None else []
     if found is not None:
         path, line, name = found
         raise RefactorError(message("refactor.resolution-changed", path=path, line=line, name=name))
+    if cycles:
+        raise Refused(refusal(text) for text in cycles)
