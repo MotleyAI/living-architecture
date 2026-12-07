@@ -83,9 +83,9 @@ impl PyreflyCore {
     fn definition(&mut self, params: &Value) -> Result<Value, String> {
         let handle = self.handle(param_str(params, "path")?);
         self.run(std::slice::from_ref(&handle), vec![]);
-        let transaction = self.state.transaction();
+        let mut transaction = self.state.transaction();
         let offset = offset_of(&transaction, &handle, param(params, "position")?)?;
-        let found = export::Exporter::new(&transaction, &self.workspace).definition(&handle, offset);
+        let found = export::Exporter::new(&mut transaction, &self.workspace).definition(&handle, offset);
         Ok(Value::Array(found))
     }
 
@@ -138,8 +138,8 @@ impl PyreflyCore {
         if !handles.is_empty() {
             self.run(&handles, vec![]);
         }
-        let transaction = self.state.transaction();
-        export::Exporter::new(&transaction, &self.workspace).run(params)
+        let mut transaction = self.state.transaction();
+        export::Exporter::new(&mut transaction, &self.workspace).run(params)
     }
 }
 

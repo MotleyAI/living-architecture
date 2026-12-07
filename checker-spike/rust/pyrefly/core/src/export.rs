@@ -7,6 +7,7 @@ use std::sync::Arc;
 
 use pyrefly::binding::binding::KeyClassMro;
 use pyrefly::state::lsp::FindPreference;
+use pyrefly::state::require::Require;
 use pyrefly::state::state::Transaction;
 use pyrefly_build::handle::Handle;
 use pyrefly_python::module::Module;
@@ -296,7 +297,8 @@ fn forward_names(string: &ast::ExprStringLiteral, names: &HashSet<String>) -> Ve
 }
 
 pub struct Exporter<'t, 'a> {
-    transaction: &'t Transaction<'a>,
+    transaction: &'t mut Transaction<'a>,
+    ready: HashSet<PathBuf>,
     workspace: &'t Path,
     members: Vec<String>,
     definitions: HashMap<(PathBuf, TextSize), Vec<Value>>,
@@ -307,9 +309,10 @@ pub struct Exporter<'t, 'a> {
 }
 
 impl<'t, 'a> Exporter<'t, 'a> {
-    pub fn new(transaction: &'t Transaction<'a>, workspace: &'t Path) -> Self {
+    pub fn new(transaction: &'t mut Transaction<'a>, workspace: &'t Path) -> Self {
         Self {
             transaction,
+            ready: HashSet::new(),
             workspace,
             members: Vec::new(),
             definitions: HashMap::new(),
@@ -320,12 +323,19 @@ impl<'t, 'a> Exporter<'t, 'a> {
         }
     }
 
-    fn handle(&self, path: &Path) -> Handle {
+    /// The handle of the file at `path`, run to `Require::Everything` on this transaction once (queries reach files
+    /// the request did not name: followed definitions, import hops, ancestors).
+    fn handle(&mut self, path: &Path) -> Handle {
         let module_path = ModulePath::filesystem(path.to_owned());
-        self.transaction
+        let handle = self
+            .transaction
             .config_finder()
             .python_file(ModuleNameWithKind::guaranteed(ModuleName::unknown()), &module_path)
-            .handle_from_module_path(module_path)
+            .handle_from_module_path(module_path);
+        if self.ready.insert(path.to_owned()) && self.transaction.get_ast(&handle).is_none() {
+            self.transaction.run(std::slice::from_ref(&handle), Require::Everything, None);
+        }
+        handle
     }
 
     fn module(&self, handle: &Handle) -> Option<Module> {
@@ -440,13 +450,12 @@ impl<'t, 'a> Exporter<'t, 'a> {
     /// The first `def` of `member` along `class`'s MRO; without one, the first field named `field`.
     fn member_defs(&mut self, handle: &Handle, class: &Class, member: &str, field: Option<&str>,
                    out: &mut Vec<Result<(Module, TextRange), (Module, TextRange)>>) {
-        let env = self.transaction.type_env(handle);
         let classes = self.mro(handle, class);
         let member_name = ruff_python_ast::name::Name::new(member);
         for ancestor in &classes {
             let Some(fields) = self.transaction.get_class_fields(handle, ancestor) else { continue };
             let Some(range) = fields.field_decl_range(&member_name) else { continue };
-            let module = ancestor.module(&env).clone();
+            let module = ancestor.module(&self.transaction.type_env(handle)).clone();
             if self.def_at(&module, range).is_some() {
                 out.push(Ok((module, range)));
                 return;
@@ -457,7 +466,7 @@ impl<'t, 'a> Exporter<'t, 'a> {
         for ancestor in &classes {
             let Some(fields) = self.transaction.get_class_fields(handle, ancestor) else { continue };
             if let Some(range) = fields.field_decl_range(&field_name) {
-                out.push(Err((ancestor.module(&env).clone(), range)));
+                out.push(Err((ancestor.module(&self.transaction.type_env(handle)).clone(), range)));
                 return;
             }
         }
@@ -465,9 +474,10 @@ impl<'t, 'a> Exporter<'t, 'a> {
 
     /// The first field named `name` along `class`'s MRO, by its declaration.
     fn field_declaration(&mut self, handle: &Handle, class: &Class, name: &str) -> Option<(Module, TextRange)> {
-        let env = self.transaction.type_env(handle);
         let field_name = ruff_python_ast::name::Name::new(name);
-        for ancestor in self.mro(handle, class) {
+        let classes = self.mro(handle, class);
+        let env = self.transaction.type_env(handle);
+        for ancestor in classes {
             let fields = self.transaction.get_class_fields(handle, &ancestor)?;
             if let Some(range) = fields.field_decl_range(&field_name) {
                 return Some((ancestor.module(&env).clone(), range));
@@ -479,7 +489,8 @@ impl<'t, 'a> Exporter<'t, 'a> {
     /// Whether `range` is the name an import statement binds (`from m import x`, `import a as b`).
     fn is_import_alias(&mut self, module: &Module, range: TextRange) -> bool {
         let Some(path) = path_of(module) else { return false };
-        let Some(ast) = self.ast(&self.handle(Path::new(&path))) else { return false };
+        let handle = self.handle(Path::new(&path));
+        let Some(ast) = self.ast(&handle) else { return false };
         let root = AnyNodeRef::from(&*ast);
         if range.is_empty() || !root.range().contains_range(range) {
             return false;
@@ -492,7 +503,8 @@ impl<'t, 'a> Exporter<'t, 'a> {
     /// The `def` whose name spans `name_range` in `module`.
     fn def_at(&mut self, module: &Module, name_range: TextRange) -> Option<ast::StmtFunctionDef> {
         let path = path_of(module)?;
-        let ast = self.ast(&self.handle(Path::new(&path)))?;
+        let handle = self.handle(Path::new(&path));
+        let ast = self.ast(&handle)?;
         let covering = covering_node(AnyNodeRef::from(&*ast), name_range);
         covering.ancestors().find_map(|n| match n {
             AnyNodeRef::StmtFunctionDef(f) if f.name.range == name_range => Some(f.clone()),
@@ -755,9 +767,9 @@ impl<'t, 'a> Exporter<'t, 'a> {
         let Some(Type::ClassDef(class)) = self.transaction.get_type_at_preserving_declaration(handle, offset) else {
             return empty;
         };
-        let env = self.transaction.type_env(handle);
-        let Some(class_path) = path_of(class.module(&env)) else { return empty };
+        let Some(class_path) = path_of(class.module(&self.transaction.type_env(handle))) else { return empty };
         let class_handle = self.handle(Path::new(&class_path));
+        let env = self.transaction.type_env(handle);
         let Some(solutions) = self.transaction.get_solutions(&class_handle) else { return empty };
         let Some(mro) = solutions.get_hashed_opt(Hashed::new(&KeyClassMro(class.index()))) else { return empty };
         let stdlib = self.transaction.get_stdlib(handle);
