@@ -138,7 +138,10 @@ impl Core for PyreflyCore {
     fn initialize(workspace: &str) -> Result<(Self, Info), String> {
         // Without a Pyrefly config of its own, Pyrefly checks with its lenient `basic` preset (no Literal mismatch,
         // no missing attribute); a migrated basedpyright section and the gate both check fully: preset `default`.
-        let overrides = ConfigOverrideArgs::try_parse_from(["pyrefly", "--preset", "default"]).map_err(|e| e.to_string())?;
+        // Unconfigured, Pyrefly guesses its import roots and misses relative imports across a package; basedpyright
+        // resolves imports from the project root.
+        let overrides = ConfigOverrideArgs::try_parse_from(["pyrefly", "--preset", "default", "--search-path", workspace])
+            .map_err(|e| e.to_string())?;
         let state = State::new(default_config_finder_with_overrides(overrides, false, None), ThreadCount::default());
         let info = Info { checker: CHECKER.to_owned(), version: VERSION.to_owned(), revision: REVISION.to_owned() };
         Ok((PyreflyCore { workspace: PathBuf::from(workspace), state, handles: HashMap::new() }, info))
