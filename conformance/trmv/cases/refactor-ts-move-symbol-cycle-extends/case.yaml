@@ -1,0 +1,24 @@
+kind: adapter
+languages:
+- typescript
+command: trmv-refactor
+args:
+- --apply
+- move-symbol
+- --file
+- src/a.ts
+- --symbol
+- foo
+- --dest
+- src/b.ts
+fixture: refactor-ts
+git:
+- commit: init
+expect:
+  exit: 1
+  files:
+  - src/a.ts
+  - src/b.ts
+  - src/c.ts
+golden: manual
+note: 'the new import closes a cycle through a class extending an imported base: refused naming the class, nothing written'

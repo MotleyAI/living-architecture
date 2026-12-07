@@ -1,0 +1,32 @@
+Moving global <helper>:
+
+
+--- a/src/big.ts
++++ b/src/big.ts
+@@ -1,9 +1,8 @@
++import { helper } from "./helpers";
++
+ export function top(): string {
+   return helper(['a']);
+ }
+ 
+-const SEP = ',';
++export const SEP = ',';
+ 
+-export function helper(items: string[]): string {
+-  return items.join(SEP);
+-}
+
+--- a/src/helpers.ts
++++ b/src/helpers.ts
+@@ -1 +1,6 @@
++import { SEP } from "./big";
++
+ export const NAME = 'helpers';
++export function helper(items: string[]): string {
++    return items.join(SEP);
++}
+
+
+
+DRY-RUN. 2 file(s) would change. Re-run with --apply.

@@ -1,0 +1,4 @@
+[resolve]
+[checks]
+[references]
+src/a.ts:1: this import closes the import cycle src/a.ts -> src/b.ts -> src/a.ts, and src/b.ts:3 runs code at load, so nothing was refactored; move it by hand

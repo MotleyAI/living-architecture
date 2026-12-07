@@ -6,18 +6,18 @@ dry run and with `--apply`, with exit 1 and nothing written. The check SHALL run
 it, after the move's other checks pass, and SHALL be static: no target-repo code is imported or run.
 
 The graph's nodes SHALL be the project's own source files; its edges SHALL be the imports that run when a module is
-loaded, as the language's import-time requirement defines. An import SHALL be identified by its importing file, its
-target module and the name it imports (`default`, `*`, or none for a plain or side-effect import), paths mapped
-through the move. An import SHALL be new when the project as the move leaves it holds it and the project as read does
-not. A new import SHALL close a cycle when its target reaches its importer along import-time edges after the move; an
-import of its own module SHALL be a cycle. A cycle the project already had, with no new import on it, SHALL never be
+loaded, as the language's import-time requirement defines. An import's edge SHALL be identified by its importing file,
+the file it goes to and the name the import imports (`default`, `*`, or none for a plain or side-effect import), paths
+mapped through the move. An import SHALL be new when the project as the move leaves it holds one of its edges and the
+project as read does not. A new import SHALL close a cycle when the file of one of its new edges reaches its importer
+along import-time edges after the move; an import of its own module SHALL be a cycle. A cycle the project already had, with no new import on it, SHALL never be
 refused, and a move whose only change to an import is the path it moves SHALL add no new import.
 
 Python SHALL refuse every new import closing a cycle with `refactor.import-cycle`. TypeScript SHALL refuse a new import
 closing a cycle with `refactor.import-cycle-at-load` unless every module of the strongly connected component holding
 the import is load-safe, as the TypeScript load-safety requirement defines. Every closing import SHALL be reported, one
 finding each, sorted by path then line: `{path}:{line}` SHALL be the import's place in its new text, and `{cycle}` the
-shortest cycle from the import's file through its target back to that file, found by breadth-first search with ties
+shortest cycle from the import's file through one of its new edges back to that file, found by breadth-first search with ties
 broken by path order, written as project-relative paths joined by ` -> ` that start and end with the importing file.
 `{at}` SHALL be `{path}:{line}` of the first statement, by path then line, of that component's modules that is not
 load-safe.

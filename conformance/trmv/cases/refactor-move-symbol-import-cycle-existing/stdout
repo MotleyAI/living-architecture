@@ -1,0 +1,29 @@
+Moving global <helper>:
+
+
+--- a/pkg/c.py
++++ b/pkg/c.py
+@@ -1,8 +1,4 @@
+-import pkg.a
+-
+-
+-def helper():
+-    return pkg.a.fa()
++from pkg.d import helper
+ 
+ 
+ def use():
+
+--- a/pkg/d.py
++++ b/pkg/d.py
+@@ -1 +1,6 @@
+ """D."""
++import pkg.a
++
++
++def helper():
++    return pkg.a.fa()
+
+
+
+DRY-RUN. 2 file(s) would change. Re-run with --apply.

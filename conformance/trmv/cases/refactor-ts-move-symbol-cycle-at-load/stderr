@@ -1,0 +1,5 @@
+[resolve]
+[checks]
+[references]
+src/big.ts:1: this import closes the import cycle src/big.ts -> src/helpers.ts -> src/big.ts, and src/big.ts:9 runs code at load, so nothing was refactored; move it by hand
+src/helpers.ts:1: this import closes the import cycle src/helpers.ts -> src/big.ts -> src/helpers.ts, and src/big.ts:9 runs code at load, so nothing was refactored; move it by hand

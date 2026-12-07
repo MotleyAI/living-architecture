@@ -1,0 +1,5 @@
+[resolve]
+[checks]
+[references]
+pkg/big.py:1: this import closes the import cycle pkg/big.py -> pkg/helpers.py -> pkg/big.py, so nothing was refactored; move it by hand
+pkg/helpers.py:2: this import closes the import cycle pkg/helpers.py -> pkg/big.py -> pkg/helpers.py, so nothing was refactored; move it by hand

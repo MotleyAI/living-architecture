@@ -1,0 +1,19 @@
+kind: adapter
+languages:
+- typescript
+command: trmv-refactor
+args:
+- move-symbol
+- --file
+- src/c.ts
+- --symbol
+- run
+- --dest
+- src/a.ts
+fixture: move-import-cycle
+git:
+- commit: init
+expect:
+  exit: 0
+golden: manual
+note: 'the new import''s target reaches its importer only through import type, though that module runs code at load: not refused'

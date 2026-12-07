@@ -5,6 +5,7 @@ import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { message } from '../src/contract/index.js';
+import { applyEdits } from '../src/refactor/edits.js';
 import { mergeEdits, RefactorError, unifiedDiff } from '../src/refactor/index.js';
 import { Refactor } from '../src/refactor/session.js';
 import { writeAll } from '../src/refactor/writer.js';
@@ -60,22 +61,42 @@ describe('diff.yaml', () => {
 });
 
 describe('mergeEdits', () => {
-  const edit = (start: number, newText: string, length = 3) => ({ path: 'src/a.ts', start, length, newText });
+  const edit = (start: number, newText: string, length = 3, project = 'p1') => ({ path: 'src/a.ts', start, length, newText, project });
+  const insert = (newText: string, project = 'p1') => edit(0, newText, 0, project);
 
   it('keeps one copy of identical edits from two projects', () => {
-    expect(mergeEdits([edit(0, 'bar'), edit(10, 'bar'), edit(0, 'bar')])).toEqual(
+    expect(mergeEdits([edit(0, 'bar'), edit(10, 'bar'), edit(0, 'bar', 3, 'p2')])).toEqual(
       new Map([['src/a.ts', [edit(0, 'bar'), edit(10, 'bar')]]]),
     );
   });
 
   it('refuses differing edits to one span', () => {
-    const edits = [edit(0, 'bar'), edit(0, 'baz')];
+    const edits = [edit(0, 'bar'), edit(0, 'baz', 3, 'p2')];
     expect(() => mergeEdits(edits)).toThrow(new RefactorError('projects disagree on an edit in src/a.ts'));
   });
 
   it('refuses overlapping spans', () => {
-    const edits = [edit(0, 'bar', 5), edit(2, 'baz')];
+    const edits = [edit(0, 'bar', 5), edit(2, 'baz', 3, 'p2')];
     expect(() => mergeEdits(edits)).toThrow(RefactorError);
+  });
+
+  it("keeps one project's inserts at one offset in its order", () => {
+    const merged = mergeEdits([insert('import { f } from "./f";\n'), insert('export ')]);
+    expect(merged).toEqual(new Map([['src/a.ts', [insert('import { f } from "./f";\n'), insert('export ')]]]));
+    expect(applyEdits("const SEP = ',';\n", merged.get('src/a.ts') ?? [])).toBe(`import { f } from "./f";\nexport const SEP = ',';\n`);
+  });
+
+  it("orders one project's edits by offset", () => {
+    expect(mergeEdits([edit(10, 'x'), edit(0, 'y')])).toEqual(new Map([['src/a.ts', [edit(0, 'y'), edit(10, 'x')]]]));
+  });
+
+  it('keeps one copy of the same inserts at one offset from two projects', () => {
+    const edits = [insert('a'), insert('b'), insert('a', 'p2'), insert('b', 'p2')];
+    expect(mergeEdits(edits)).toEqual(new Map([['src/a.ts', [insert('a'), insert('b')]]]));
+  });
+
+  it('refuses two projects inserting differently at one offset', () => {
+    expect(() => mergeEdits([insert('a'), insert('b', 'p2')])).toThrow(new RefactorError('projects disagree on an edit in src/a.ts'));
   });
 });
 

@@ -38,8 +38,8 @@ arc42 edits: `refactor -> lang` arrows exist in both twins. The new requirements
    project they came from; each project's edits merge stably in its own order first, identical edits from different
    projects are deduplicated, and only differing edits from different projects on one span are
    `refactor.conflicting-edits` (codex).
-2. A cycle is new when the move adds an import, identified by importing file, target module and imported name with
-   paths mapped through the move, whose target reaches its importer after the move (default). Rejected as strawmen:
+2. A cycle is new when the move adds an import edge, identified by importing file, the file the edge goes to and the
+   imported name with paths mapped through the move, whose file reaches its importer after the move (default). Rejected as strawmen:
    "two modules become mutually reachable" and "a new module-to-module edge closes a cycle"; both let the issue's
    `ImportError` through (an added `from pkg.big import _SEP` between modules already on a cycle, or an existing import
    gaining a name), so neither meets the issue's goal.

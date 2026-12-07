@@ -1,0 +1,19 @@
+kind: adapter
+languages:
+- typescript
+command: trmv-refactor
+args:
+- move-symbol
+- --file
+- src/big.ts
+- --symbol
+- helper
+- --dest
+- src/helpers.ts
+fixture: move-import-cycle
+git:
+- commit: init
+expect:
+  exit: 0
+golden: manual
+note: 'the issue''s case (const SEP, function declarations): the new cycle''s modules run no code at load, so the move proceeds'

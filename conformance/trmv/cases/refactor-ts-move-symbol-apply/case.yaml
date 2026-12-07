@@ -10,7 +10,7 @@ args:
 - --symbol
 - foo
 - --dest
-- src/b.ts
+- src/solo.ts
 fixture: refactor-ts
 git:
 - commit: init
@@ -20,5 +20,6 @@ expect:
   - src/a.ts
   - src/b.ts
   - src/c.ts
+  - src/solo.ts
 golden: manual
 note: 'TS move-to-file: importers rewritten, applied footer lists the files'

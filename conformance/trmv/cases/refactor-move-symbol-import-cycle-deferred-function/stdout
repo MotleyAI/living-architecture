@@ -1,0 +1,31 @@
+Moving global <helper>:
+
+
+--- a/pkg/a.py
++++ b/pkg/a.py
+@@ -1,8 +1,5 @@
+ """A."""
+-
+-
+-def helper():
+-    return 1
++from pkg.b import helper
+ 
+ 
+ def run():
+
+--- a/pkg/b.py
++++ b/pkg/b.py
+@@ -1,4 +1,8 @@
+ """B."""
++
++
++def helper():
++    return 1
+ 
+ 
+ def late():
+
+
+
+DRY-RUN. 2 file(s) would change. Re-run with --apply.
