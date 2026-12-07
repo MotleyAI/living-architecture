@@ -62,3 +62,7 @@ once per session.
   item 5, read in `results/config.md`. It builds both PyO3 wheels.
 - `results/binding.json` (`uv run --project ../python python py/binding_run.py [--transcript FILE]`, run in `py/`):
   item 6, read in `results/binding.md`. Without `--transcript` it records the DEV-1607 map under the ty core first.
+- `results/build.json`: item 7, read in `results/build.md`. The branch workflow `.github/workflows/checker-spike.yml`
+  builds both cores' wheels for the six targets and runs `py/smoke.py` on each; `py/local_build.py --out FILE`
+  builds the four Linux targets here (`--zig`; needs the rustup targets), and `py/build_report.py RUN_ID --local FILE`
+  joins the two. `results/licences.json` (`py/licences.py`): the linked crates by licence.

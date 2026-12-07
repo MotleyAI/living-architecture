@@ -78,7 +78,7 @@
   fingerprint's inputs. Deliverable: the item 5 comment.
 - [x] 6.3 Item 6: PyO3 vs sidecar handover time and memory on the DEV-1607 export, fit with DEV-2332's wheel.
   Deliverable: `results/binding.json` and the item 6 comment.
-- [ ] 6.4 Item 7: the branch-only workflow `.github/workflows/checker-spike.yml` builds both cores for the six targets,
+- [x] 6.4 Item 7: the branch-only workflow `.github/workflows/checker-spike.yml` builds both cores for the six targets,
   loads each wheel where the runner can and runs the contract smoke cases; local Linux builds; clean build time, sizes,
   licence notices, Pyrefly plain `cargo`. Verify a green workflow run on this branch. Deliverable: `results/build.json`
   and the item 7 comment.

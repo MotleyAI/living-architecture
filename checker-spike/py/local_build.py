@@ -1,6 +1,7 @@
 """Item 7, the local Linux builds: per core and target, a clean release build (a new target directory) of the PyO3
 wheel, then the sidecar wheel on the same target directory; wall time, wheel size and the compiled file's size,
-stripped too. Native x86_64 builds with maturin; the other three Linux targets with `--zig`. Prints one JSON report.
+stripped too. Every target builds with `--zig`, which links against the glibc or musl the tag names. Prints one JSON
+report.
 
 Usage: local_build.py [--targets T ...] [--cores C ...] [--out FILE]
 """
@@ -36,9 +37,8 @@ class Args(argparse.Namespace):
 
 
 def _wheel(core: str, crate: str, triple: str, compat: str, target_dir: Path, out: Path) -> dict[str, Any]:
-    zig = triple != "x86_64-unknown-linux-gnu"
-    command = ["uvx", *(["--with", "ziglang"] if zig else []), MATURIN, "build", "--release", "--locked",
-               "--target", triple, "--compatibility", compat, *(["--zig"] if zig else []),
+    command = ["uvx", "--with", "ziglang", MATURIN, "build", "--release", "--locked",
+               "--target", triple, "--compatibility", compat, "--zig",
                "-m", str(RUST / core / crate / "Cargo.toml"), "-o", str(out)]
     env = {**os.environ, "CARGO_TARGET_DIR": str(target_dir)}
     started = time.monotonic()

@@ -1,0 +1,701 @@
+{
+ "run": {
+  "conclusion": "success",
+  "createdAt": "2026-12-07T18:27:15Z",
+  "headSha": "3af0dd7de8d3f81fbb99eaa354041ff45fd2004e",
+  "url": "https://github.com/MotleyAI/living-architecture/actions/runs/47890794690"
+ },
+ "jobs": [
+  {
+   "name": "build ty musllinux-aarch64",
+   "conclusion": "success",
+   "runner": [
+    "ubuntu-24.04-arm"
+   ],
+   "seconds": 505.0,
+   "steps": {
+    "Set up job": 1.0,
+    "Run actions/checkout@v4": 1.0,
+    "Run astral-sh/setup-uv@c18668ad3cf93ea998bef934396af7bb5c839dc7": 3.0,
+    "vendor": 6.0,
+    "module wheel": 259.0,
+    "sidecar wheel": 229.0,
+    "Run ls -l dist": 0.0,
+    "Run actions/upload-artifact@v4": 3.0,
+    "Post Run astral-sh/setup-uv@c18668ad3cf93ea998bef934396af7bb5c839dc7": 1.0,
+    "Post Run actions/checkout@v4": 0.0,
+    "Complete job": 0.0
+   }
+  },
+  {
+   "name": "build ty manylinux-aarch64",
+   "conclusion": "success",
+   "runner": [
+    "ubuntu-24.04-arm"
+   ],
+   "seconds": 233.0,
+   "steps": {
+    "Set up job": 1.0,
+    "Run actions/checkout@v4": 2.0,
+    "Run astral-sh/setup-uv@c18668ad3cf93ea998bef934396af7bb5c839dc7": 2.0,
+    "vendor": 7.0,
+    "module wheel": 187.0,
+    "sidecar wheel": 25.0,
+    "Run ls -l dist": 0.0,
+    "Run actions/upload-artifact@v4": 3.0,
+    "Post Run astral-sh/setup-uv@c18668ad3cf93ea998bef934396af7bb5c839dc7": 2.0,
+    "Post Run actions/checkout@v4": 0.0,
+    "Complete job": 0.0
+   }
+  },
+  {
+   "name": "build ty macos-x86_64",
+   "conclusion": "success",
+   "runner": [
+    "macos-15-intel"
+   ],
+   "seconds": 1576.0,
+   "steps": {
+    "Set up job": 3.0,
+    "Run actions/checkout@v4": 9.0,
+    "Run astral-sh/setup-uv@c18668ad3cf93ea998bef934396af7bb5c839dc7": 12.0,
+    "vendor": 16.0,
+    "module wheel": 857.0,
+    "sidecar wheel": 665.0,
+    "Run ls -l dist": 0.0,
+    "Run actions/upload-artifact@v4": 5.0,
+    "Post Run astral-sh/setup-uv@c18668ad3cf93ea998bef934396af7bb5c839dc7": 3.0,
+    "Post Run actions/checkout@v4": 2.0,
+    "Complete job": 0.0
+   }
+  },
+  {
+   "name": "build pyrefly manylinux-x86_64",
+   "conclusion": "success",
+   "runner": [
+    "ubuntu-24.04"
+   ],
+   "seconds": 454.0,
+   "steps": {
+    "Set up job": 2.0,
+    "Run actions/checkout@v4": 2.0,
+    "Run astral-sh/setup-uv@c18668ad3cf93ea998bef934396af7bb5c839dc7": 4.0,
+    "vendor": 6.0,
+    "module wheel": 398.0,
+    "sidecar wheel": 35.0,
+    "Run ls -l dist": 0.0,
+    "Run actions/upload-artifact@v4": 4.0,
+    "Post Run astral-sh/setup-uv@c18668ad3cf93ea998bef934396af7bb5c839dc7": 0.0,
+    "Post Run actions/checkout@v4": 0.0,
+    "Complete job": 0.0
+   }
+  },
+  {
+   "name": "build ty macos-arm64",
+   "conclusion": "success",
+   "runner": [
+    "macos-15"
+   ],
+   "seconds": 914.0,
+   "steps": {
+    "Set up job": 2.0,
+    "Run actions/checkout@v4": 6.0,
+    "Run astral-sh/setup-uv@c18668ad3cf93ea998bef934396af7bb5c839dc7": 4.0,
+    "vendor": 8.0,
+    "module wheel": 476.0,
+    "sidecar wheel": 404.0,
+    "Run ls -l dist": 0.0,
+    "Run actions/upload-artifact@v4": 4.0,
+    "Post Run astral-sh/setup-uv@c18668ad3cf93ea998bef934396af7bb5c839dc7": 3.0,
+    "Post Run actions/checkout@v4": 1.0,
+    "Complete job": 4.0
+   }
+  },
+  {
+   "name": "build pyrefly macos-arm64",
+   "conclusion": "success",
+   "runner": [
+    "macos-15"
+   ],
+   "seconds": 1014.0,
+   "steps": {
+    "Set up job": 3.0,
+    "Run actions/checkout@v4": 7.0,
+    "Run astral-sh/setup-uv@c18668ad3cf93ea998bef934396af7bb5c839dc7": 4.0,
+    "vendor": 8.0,
+    "module wheel": 551.0,
+    "sidecar wheel": 430.0,
+    "Run ls -l dist": 1.0,
+    "Run actions/upload-artifact@v4": 2.0,
+    "Post Run astral-sh/setup-uv@c18668ad3cf93ea998bef934396af7bb5c839dc7": 1.0,
+    "Post Run actions/checkout@v4": 1.0,
+    "Complete job": 3.0
+   }
+  },
+  {
+   "name": "build pyrefly manylinux-aarch64",
+   "conclusion": "success",
+   "runner": [
+    "ubuntu-24.04-arm"
+   ],
+   "seconds": 396.0,
+   "steps": {
+    "Set up job": 1.0,
+    "Run actions/checkout@v4": 2.0,
+    "Run astral-sh/setup-uv@c18668ad3cf93ea998bef934396af7bb5c839dc7": 3.0,
+    "vendor": 5.0,
+    "module wheel": 349.0,
+    "sidecar wheel": 29.0,
+    "Run ls -l dist": 0.0,
+    "Run actions/upload-artifact@v4": 4.0,
+    "Post Run astral-sh/setup-uv@c18668ad3cf93ea998bef934396af7bb5c839dc7": 0.0,
+    "Post Run actions/checkout@v4": 1.0,
+    "Complete job": 0.0
+   }
+  },
+  {
+   "name": "build ty musllinux-x86_64",
+   "conclusion": "success",
+   "runner": [
+    "ubuntu-24.04"
+   ],
+   "seconds": 602.0,
+   "steps": {
+    "Set up job": 1.0,
+    "Run actions/checkout@v4": 3.0,
+    "Run astral-sh/setup-uv@c18668ad3cf93ea998bef934396af7bb5c839dc7": 3.0,
+    "vendor": 6.0,
+    "module wheel": 313.0,
+    "sidecar wheel": 268.0,
+    "Run ls -l dist": 0.0,
+    "Run actions/upload-artifact@v4": 4.0,
+    "Post Run astral-sh/setup-uv@c18668ad3cf93ea998bef934396af7bb5c839dc7": 0.0,
+    "Post Run actions/checkout@v4": 0.0,
+    "Complete job": 0.0
+   }
+  },
+  {
+   "name": "build pyrefly macos-x86_64",
+   "conclusion": "success",
+   "runner": [
+    "macos-15-intel"
+   ],
+   "seconds": 1899.0,
+   "steps": {
+    "Set up job": 3.0,
+    "Run actions/checkout@v4": 10.0,
+    "Run astral-sh/setup-uv@c18668ad3cf93ea998bef934396af7bb5c839dc7": 15.0,
+    "vendor": 12.0,
+    "module wheel": 1188.0,
+    "sidecar wheel": 660.0,
+    "Run ls -l dist": 0.0,
+    "Run actions/upload-artifact@v4": 4.0,
+    "Post Run astral-sh/setup-uv@c18668ad3cf93ea998bef934396af7bb5c839dc7": 2.0,
+    "Post Run actions/checkout@v4": 0.0,
+    "Complete job": 1.0
+   }
+  },
+  {
+   "name": "build pyrefly musllinux-aarch64",
+   "conclusion": "success",
+   "runner": [
+    "ubuntu-24.04-arm"
+   ],
+   "seconds": 686.0,
+   "steps": {
+    "Set up job": 2.0,
+    "Run actions/checkout@v4": 1.0,
+    "Run astral-sh/setup-uv@c18668ad3cf93ea998bef934396af7bb5c839dc7": 4.0,
+    "vendor": 4.0,
+    "module wheel": 360.0,
+    "sidecar wheel": 308.0,
+    "Run ls -l dist": 0.0,
+    "Run actions/upload-artifact@v4": 4.0,
+    "Post Run astral-sh/setup-uv@c18668ad3cf93ea998bef934396af7bb5c839dc7": 0.0,
+    "Post Run actions/checkout@v4": 1.0,
+    "Complete job": 0.0
+   }
+  },
+  {
+   "name": "build ty manylinux-x86_64",
+   "conclusion": "success",
+   "runner": [
+    "ubuntu-24.04"
+   ],
+   "seconds": 342.0,
+   "steps": {
+    "Set up job": 1.0,
+    "Run actions/checkout@v4": 2.0,
+    "Run astral-sh/setup-uv@c18668ad3cf93ea998bef934396af7bb5c839dc7": 3.0,
+    "vendor": 7.0,
+    "module wheel": 288.0,
+    "sidecar wheel": 33.0,
+    "Run ls -l dist": 0.0,
+    "Run actions/upload-artifact@v4": 4.0,
+    "Post Run astral-sh/setup-uv@c18668ad3cf93ea998bef934396af7bb5c839dc7": 1.0,
+    "Post Run actions/checkout@v4": 0.0,
+    "Complete job": 0.0
+   }
+  },
+  {
+   "name": "build pyrefly musllinux-x86_64",
+   "conclusion": "success",
+   "runner": [
+    "ubuntu-24.04"
+   ],
+   "seconds": 687.0,
+   "steps": {
+    "Set up job": 3.0,
+    "Run actions/checkout@v4": 6.0,
+    "Run astral-sh/setup-uv@c18668ad3cf93ea998bef934396af7bb5c839dc7": 3.0,
+    "vendor": 7.0,
+    "module wheel": 352.0,
+    "sidecar wheel": 307.0,
+    "Run ls -l dist": 0.0,
+    "Run actions/upload-artifact@v4": 4.0,
+    "Post Run astral-sh/setup-uv@c18668ad3cf93ea998bef934396af7bb5c839dc7": 1.0,
+    "Post Run actions/checkout@v4": 0.0,
+    "Complete job": 0.0
+   }
+  },
+  {
+   "name": "smoke macos-x86_64",
+   "conclusion": "success",
+   "runner": [
+    "macos-15-intel"
+   ],
+   "seconds": 40.0,
+   "steps": {
+    "Set up job": 3.0,
+    "Run actions/checkout@v4": 8.0,
+    "Run actions/download-artifact@v4": 6.0,
+    "Run astral-sh/setup-uv@c18668ad3cf93ea998bef934396af7bb5c839dc7": 13.0,
+    "smoke on the runner": 4.0,
+    "smoke in ": 0.0,
+    "Post Run astral-sh/setup-uv@c18668ad3cf93ea998bef934396af7bb5c839dc7": 0.0,
+    "Post Run actions/checkout@v4": 1.0,
+    "Complete job": 1.0
+   }
+  },
+  {
+   "name": "smoke musllinux-aarch64",
+   "conclusion": "success",
+   "runner": [
+    "ubuntu-24.04-arm"
+   ],
+   "seconds": 23.0,
+   "steps": {
+    "Set up job": 1.0,
+    "Run actions/checkout@v4": 2.0,
+    "Run actions/download-artifact@v4": 3.0,
+    "Run astral-sh/setup-uv@c18668ad3cf93ea998bef934396af7bb5c839dc7": 0.0,
+    "smoke on the runner": 0.0,
+    "smoke in python:3.12-alpine": 15.0,
+    "Post Run actions/checkout@v4": 0.0,
+    "Complete job": 0.0
+   }
+  },
+  {
+   "name": "smoke manylinux-aarch64",
+   "conclusion": "success",
+   "runner": [
+    "ubuntu-24.04-arm"
+   ],
+   "seconds": 14.0,
+   "steps": {
+    "Set up job": 1.0,
+    "Run actions/checkout@v4": 2.0,
+    "Run actions/download-artifact@v4": 3.0,
+    "Run astral-sh/setup-uv@c18668ad3cf93ea998bef934396af7bb5c839dc7": 3.0,
+    "smoke on the runner": 2.0,
+    "smoke in ": 0.0,
+    "Post Run astral-sh/setup-uv@c18668ad3cf93ea998bef934396af7bb5c839dc7": 0.0,
+    "Post Run actions/checkout@v4": 0.0,
+    "Complete job": 0.0
+   }
+  },
+  {
+   "name": "smoke macos-arm64",
+   "conclusion": "success",
+   "runner": [
+    "macos-15"
+   ],
+   "seconds": 22.0,
+   "steps": {
+    "Set up job": 2.0,
+    "Run actions/checkout@v4": 6.0,
+    "Run actions/download-artifact@v4": 3.0,
+    "Run astral-sh/setup-uv@c18668ad3cf93ea998bef934396af7bb5c839dc7": 5.0,
+    "smoke on the runner": 1.0,
+    "smoke in ": 0.0,
+    "Post Run astral-sh/setup-uv@c18668ad3cf93ea998bef934396af7bb5c839dc7": 1.0,
+    "Post Run actions/checkout@v4": 0.0,
+    "Complete job": 1.0
+   }
+  },
+  {
+   "name": "smoke manylinux-x86_64",
+   "conclusion": "success",
+   "runner": [
+    "ubuntu-24.04"
+   ],
+   "seconds": 17.0,
+   "steps": {
+    "Set up job": 2.0,
+    "Run actions/checkout@v4": 6.0,
+    "Run actions/download-artifact@v4": 2.0,
+    "Run astral-sh/setup-uv@c18668ad3cf93ea998bef934396af7bb5c839dc7": 3.0,
+    "smoke on the runner": 1.0,
+    "smoke in ": 0.0,
+    "Post Run astral-sh/setup-uv@c18668ad3cf93ea998bef934396af7bb5c839dc7": 0.0,
+    "Post Run actions/checkout@v4": 0.0,
+    "Complete job": 0.0
+   }
+  },
+  {
+   "name": "smoke musllinux-x86_64",
+   "conclusion": "success",
+   "runner": [
+    "ubuntu-24.04"
+   ],
+   "seconds": 36.0,
+   "steps": {
+    "Set up job": 3.0,
+    "Run actions/checkout@v4": 6.0,
+    "Run actions/download-artifact@v4": 10.0,
+    "Run astral-sh/setup-uv@c18668ad3cf93ea998bef934396af7bb5c839dc7": 0.0,
+    "smoke on the runner": 0.0,
+    "smoke in python:3.12-alpine": 14.0,
+    "Post Run actions/checkout@v4": 0.0,
+    "Complete job": 0.0
+   }
+  }
+ ],
+ "wheels": [
+  {
+   "wheel": "checker_spike_pyrefly-0.0.0-cp311-abi3-macosx_11_0_arm64.whl",
+   "artifact": "wheels-pyrefly-macos-arm64",
+   "wheel_mb": 14.5,
+   "compiled": "checker_spike_pyrefly/checker_spike_pyrefly.abi3.so",
+   "compiled_mb": 36.1
+  },
+  {
+   "wheel": "checker_spike_pyrefly_sidecar-0.0.0-py3-none-macosx_11_0_arm64.whl",
+   "artifact": "wheels-pyrefly-macos-arm64",
+   "wheel_mb": 14.6,
+   "compiled": "checker_spike_pyrefly_sidecar-0.0.0.data/scripts/checker-spike-pyrefly",
+   "compiled_mb": 36.4
+  },
+  {
+   "wheel": "checker_spike_pyrefly-0.0.0-cp311-abi3-macosx_10_12_x86_64.whl",
+   "artifact": "wheels-pyrefly-macos-x86_64",
+   "wheel_mb": 14.8,
+   "compiled": "checker_spike_pyrefly/checker_spike_pyrefly.abi3.so",
+   "compiled_mb": 37.1
+  },
+  {
+   "wheel": "checker_spike_pyrefly_sidecar-0.0.0-py3-none-macosx_10_12_x86_64.whl",
+   "artifact": "wheels-pyrefly-macos-x86_64",
+   "wheel_mb": 14.9,
+   "compiled": "checker_spike_pyrefly_sidecar-0.0.0.data/scripts/checker-spike-pyrefly",
+   "compiled_mb": 37.3
+  },
+  {
+   "wheel": "checker_spike_pyrefly-0.0.0-cp311-abi3-manylinux_2_28_aarch64.whl",
+   "artifact": "wheels-pyrefly-manylinux-aarch64",
+   "wheel_mb": 48.3,
+   "compiled": "checker_spike_pyrefly/checker_spike_pyrefly.abi3.so",
+   "compiled_mb": 225.6
+  },
+  {
+   "wheel": "checker_spike_pyrefly_sidecar-0.0.0-py3-none-manylinux_2_28_aarch64.whl",
+   "artifact": "wheels-pyrefly-manylinux-aarch64",
+   "wheel_mb": 47.9,
+   "compiled": "checker_spike_pyrefly_sidecar-0.0.0.data/scripts/checker-spike-pyrefly",
+   "compiled_mb": 224.3
+  },
+  {
+   "wheel": "checker_spike_pyrefly-0.0.0-cp311-abi3-manylinux_2_28_x86_64.whl",
+   "artifact": "wheels-pyrefly-manylinux-x86_64",
+   "wheel_mb": 52.0,
+   "compiled": "checker_spike_pyrefly/checker_spike_pyrefly.abi3.so",
+   "compiled_mb": 220.1
+  },
+  {
+   "wheel": "checker_spike_pyrefly_sidecar-0.0.0-py3-none-manylinux_2_28_x86_64.whl",
+   "artifact": "wheels-pyrefly-manylinux-x86_64",
+   "wheel_mb": 51.7,
+   "compiled": "checker_spike_pyrefly_sidecar-0.0.0.data/scripts/checker-spike-pyrefly",
+   "compiled_mb": 218.8
+  },
+  {
+   "wheel": "checker_spike_pyrefly-0.0.0-cp311-abi3-musllinux_1_2_aarch64.whl",
+   "artifact": "wheels-pyrefly-musllinux-aarch64",
+   "wheel_mb": 48.8,
+   "compiled": "checker_spike_pyrefly/checker_spike_pyrefly.abi3.so",
+   "compiled_mb": 228.1
+  },
+  {
+   "wheel": "checker_spike_pyrefly_sidecar-0.0.0-py3-none-musllinux_1_2_aarch64.whl",
+   "artifact": "wheels-pyrefly-musllinux-aarch64",
+   "wheel_mb": 48.4,
+   "compiled": "checker_spike_pyrefly_sidecar-0.0.0.data/scripts/checker-spike-pyrefly",
+   "compiled_mb": 226.2
+  },
+  {
+   "wheel": "checker_spike_pyrefly-0.0.0-cp311-abi3-musllinux_1_2_x86_64.whl",
+   "artifact": "wheels-pyrefly-musllinux-x86_64",
+   "wheel_mb": 49.0,
+   "compiled": "checker_spike_pyrefly/checker_spike_pyrefly.abi3.so",
+   "compiled_mb": 215.7
+  },
+  {
+   "wheel": "checker_spike_pyrefly_sidecar-0.0.0-py3-none-musllinux_1_2_x86_64.whl",
+   "artifact": "wheels-pyrefly-musllinux-x86_64",
+   "wheel_mb": 48.5,
+   "compiled": "checker_spike_pyrefly_sidecar-0.0.0.data/scripts/checker-spike-pyrefly",
+   "compiled_mb": 214.6
+  },
+  {
+   "wheel": "checker_spike_ty-0.0.0-cp311-abi3-macosx_11_0_arm64.whl",
+   "artifact": "wheels-ty-macos-arm64",
+   "wheel_mb": 14.1,
+   "compiled": "checker_spike_ty/checker_spike_ty.abi3.so",
+   "compiled_mb": 43.6
+  },
+  {
+   "wheel": "checker_spike_ty_sidecar-0.0.0-py3-none-macosx_11_0_arm64.whl",
+   "artifact": "wheels-ty-macos-arm64",
+   "wheel_mb": 14.3,
+   "compiled": "checker_spike_ty_sidecar-0.0.0.data/scripts/checker-spike-ty",
+   "compiled_mb": 44.2
+  },
+  {
+   "wheel": "checker_spike_ty-0.0.0-cp311-abi3-macosx_10_12_x86_64.whl",
+   "artifact": "wheels-ty-macos-x86_64",
+   "wheel_mb": 14.4,
+   "compiled": "checker_spike_ty/checker_spike_ty.abi3.so",
+   "compiled_mb": 44.4
+  },
+  {
+   "wheel": "checker_spike_ty_sidecar-0.0.0-py3-none-macosx_10_12_x86_64.whl",
+   "artifact": "wheels-ty-macos-x86_64",
+   "wheel_mb": 14.6,
+   "compiled": "checker_spike_ty_sidecar-0.0.0.data/scripts/checker-spike-ty",
+   "compiled_mb": 45.1
+  },
+  {
+   "wheel": "checker_spike_ty-0.0.0-cp311-abi3-manylinux_2_28_aarch64.whl",
+   "artifact": "wheels-ty-manylinux-aarch64",
+   "wheel_mb": 46.8,
+   "compiled": "checker_spike_ty/checker_spike_ty.abi3.so",
+   "compiled_mb": 226.6
+  },
+  {
+   "wheel": "checker_spike_ty_sidecar-0.0.0-py3-none-manylinux_2_28_aarch64.whl",
+   "artifact": "wheels-ty-manylinux-aarch64",
+   "wheel_mb": 46.3,
+   "compiled": "checker_spike_ty_sidecar-0.0.0.data/scripts/checker-spike-ty",
+   "compiled_mb": 225.3
+  },
+  {
+   "wheel": "checker_spike_ty-0.0.0-cp311-abi3-manylinux_2_28_x86_64.whl",
+   "artifact": "wheels-ty-manylinux-x86_64",
+   "wheel_mb": 48.8,
+   "compiled": "checker_spike_ty/checker_spike_ty.abi3.so",
+   "compiled_mb": 214.6
+  },
+  {
+   "wheel": "checker_spike_ty_sidecar-0.0.0-py3-none-manylinux_2_28_x86_64.whl",
+   "artifact": "wheels-ty-manylinux-x86_64",
+   "wheel_mb": 48.4,
+   "compiled": "checker_spike_ty_sidecar-0.0.0.data/scripts/checker-spike-ty",
+   "compiled_mb": 213.1
+  },
+  {
+   "wheel": "checker_spike_ty-0.0.0-cp311-abi3-musllinux_1_2_aarch64.whl",
+   "artifact": "wheels-ty-musllinux-aarch64",
+   "wheel_mb": 46.9,
+   "compiled": "checker_spike_ty/checker_spike_ty.abi3.so",
+   "compiled_mb": 226.5
+  },
+  {
+   "wheel": "checker_spike_ty_sidecar-0.0.0-py3-none-musllinux_1_2_aarch64.whl",
+   "artifact": "wheels-ty-musllinux-aarch64",
+   "wheel_mb": 46.4,
+   "compiled": "checker_spike_ty_sidecar-0.0.0.data/scripts/checker-spike-ty",
+   "compiled_mb": 224.1
+  },
+  {
+   "wheel": "checker_spike_ty-0.0.0-cp311-abi3-musllinux_1_2_x86_64.whl",
+   "artifact": "wheels-ty-musllinux-x86_64",
+   "wheel_mb": 46.4,
+   "compiled": "checker_spike_ty/checker_spike_ty.abi3.so",
+   "compiled_mb": 212.0
+  },
+  {
+   "wheel": "checker_spike_ty_sidecar-0.0.0-py3-none-musllinux_1_2_x86_64.whl",
+   "artifact": "wheels-ty-musllinux-x86_64",
+   "wheel_mb": 45.9,
+   "compiled": "checker_spike_ty_sidecar-0.0.0.data/scripts/checker-spike-ty",
+   "compiled_mb": 210.9
+  }
+ ],
+ "local": {
+  "machine": {
+   "loadavg": [
+    7.4873046875,
+    5.58642578125,
+    3.42138671875
+   ],
+   "governor": "powersave"
+  },
+  "cpus": 32,
+  "builds": {
+   "ty manylinux-x86_64": {
+    "module (clean)": {
+     "seconds": 71.3,
+     "wheel": "checker_spike_ty-0.0.0-cp311-abi3-manylinux_2_28_x86_64.whl",
+     "wheel_mb": 48.1,
+     "compiled": "checker_spike_ty/checker_spike_ty.abi3.so",
+     "compiled_mb": 208.9,
+     "stripped_mb": 32.3
+    },
+    "sidecar (after the module)": {
+     "seconds": 2.8,
+     "wheel": "checker_spike_ty_sidecar-0.0.0-py3-none-manylinux_2_28_x86_64.whl",
+     "wheel_mb": 47.8,
+     "compiled": "checker_spike_ty_sidecar-0.0.0.data/scripts/checker-spike-ty",
+     "compiled_mb": 207.5,
+     "stripped_mb": 32.2
+    }
+   },
+   "ty manylinux-aarch64": {
+    "module (clean)": {
+     "seconds": 69.8,
+     "wheel": "checker_spike_ty-0.0.0-cp311-abi3-manylinux_2_28_aarch64.whl",
+     "wheel_mb": 48.9,
+     "compiled": "checker_spike_ty/checker_spike_ty.abi3.so",
+     "compiled_mb": 224.1,
+     "stripped_mb": null
+    },
+    "sidecar (after the module)": {
+     "seconds": 2.8,
+     "wheel": "checker_spike_ty_sidecar-0.0.0-py3-none-manylinux_2_28_aarch64.whl",
+     "wheel_mb": 48.6,
+     "compiled": "checker_spike_ty_sidecar-0.0.0.data/scripts/checker-spike-ty",
+     "compiled_mb": 222.6,
+     "stripped_mb": null
+    }
+   },
+   "ty musllinux-x86_64": {
+    "module (clean)": {
+     "seconds": 70.1,
+     "wheel": "checker_spike_ty-0.0.0-cp311-abi3-musllinux_1_2_x86_64.whl",
+     "wheel_mb": 48.1,
+     "compiled": "checker_spike_ty/checker_spike_ty.abi3.so",
+     "compiled_mb": 208.8,
+     "stripped_mb": 32.3
+    },
+    "sidecar (after the module)": {
+     "seconds": 77.2,
+     "wheel": "checker_spike_ty_sidecar-0.0.0-py3-none-musllinux_1_2_x86_64.whl",
+     "wheel_mb": 48.2,
+     "compiled": "checker_spike_ty_sidecar-0.0.0.data/scripts/checker-spike-ty",
+     "compiled_mb": 207.9,
+     "stripped_mb": 30.8
+    }
+   },
+   "ty musllinux-aarch64": {
+    "module (clean)": {
+     "seconds": 74.7,
+     "wheel": "checker_spike_ty-0.0.0-cp311-abi3-musllinux_1_2_aarch64.whl",
+     "wheel_mb": 48.9,
+     "compiled": "checker_spike_ty/checker_spike_ty.abi3.so",
+     "compiled_mb": 224.0,
+     "stripped_mb": null
+    },
+    "sidecar (after the module)": {
+     "seconds": 89.2,
+     "wheel": "checker_spike_ty_sidecar-0.0.0-py3-none-musllinux_1_2_aarch64.whl",
+     "wheel_mb": 49.0,
+     "compiled": "checker_spike_ty_sidecar-0.0.0.data/scripts/checker-spike-ty",
+     "compiled_mb": 223.4,
+     "stripped_mb": null
+    }
+   },
+   "pyrefly manylinux-x86_64": {
+    "module (clean)": {
+     "seconds": 94.7,
+     "wheel": "checker_spike_pyrefly-0.0.0-cp311-abi3-manylinux_2_28_x86_64.whl",
+     "wheel_mb": 51.3,
+     "compiled": "checker_spike_pyrefly/checker_spike_pyrefly.abi3.so",
+     "compiled_mb": 214.5,
+     "stripped_mb": 29.5
+    },
+    "sidecar (after the module)": {
+     "seconds": 3.0,
+     "wheel": "checker_spike_pyrefly_sidecar-0.0.0-py3-none-manylinux_2_28_x86_64.whl",
+     "wheel_mb": 51.0,
+     "compiled": "checker_spike_pyrefly_sidecar-0.0.0.data/scripts/checker-spike-pyrefly",
+     "compiled_mb": 213.2,
+     "stripped_mb": 29.4
+    }
+   },
+   "pyrefly manylinux-aarch64": {
+    "module (clean)": {
+     "seconds": 79.8,
+     "wheel": "checker_spike_pyrefly-0.0.0-cp311-abi3-manylinux_2_28_aarch64.whl",
+     "wheel_mb": 50.4,
+     "compiled": "checker_spike_pyrefly/checker_spike_pyrefly.abi3.so",
+     "compiled_mb": 221.7,
+     "stripped_mb": null
+    },
+    "sidecar (after the module)": {
+     "seconds": 2.9,
+     "wheel": "checker_spike_pyrefly_sidecar-0.0.0-py3-none-manylinux_2_28_aarch64.whl",
+     "wheel_mb": 50.1,
+     "compiled": "checker_spike_pyrefly_sidecar-0.0.0.data/scripts/checker-spike-pyrefly",
+     "compiled_mb": 220.3,
+     "stripped_mb": null
+    }
+   },
+   "pyrefly musllinux-x86_64": {
+    "module (clean)": {
+     "seconds": 93.9,
+     "wheel": "checker_spike_pyrefly-0.0.0-cp311-abi3-musllinux_1_2_x86_64.whl",
+     "wheel_mb": 50.7,
+     "compiled": "checker_spike_pyrefly/checker_spike_pyrefly.abi3.so",
+     "compiled_mb": 211.0,
+     "stripped_mb": 29.5
+    },
+    "sidecar (after the module)": {
+     "seconds": 92.4,
+     "wheel": "checker_spike_pyrefly_sidecar-0.0.0-py3-none-musllinux_1_2_x86_64.whl",
+     "wheel_mb": 50.8,
+     "compiled": "checker_spike_pyrefly_sidecar-0.0.0.data/scripts/checker-spike-pyrefly",
+     "compiled_mb": 210.7,
+     "stripped_mb": 28.5
+    }
+   },
+   "pyrefly musllinux-aarch64": {
+    "module (clean)": {
+     "seconds": 94.8,
+     "wheel": "checker_spike_pyrefly-0.0.0-cp311-abi3-musllinux_1_2_aarch64.whl",
+     "wheel_mb": 50.9,
+     "compiled": "checker_spike_pyrefly/checker_spike_pyrefly.abi3.so",
+     "compiled_mb": 224.6,
+     "stripped_mb": null
+    },
+    "sidecar (after the module)": {
+     "seconds": 83.1,
+     "wheel": "checker_spike_pyrefly_sidecar-0.0.0-py3-none-musllinux_1_2_aarch64.whl",
+     "wheel_mb": 51.1,
+     "compiled": "checker_spike_pyrefly_sidecar-0.0.0.data/scripts/checker-spike-pyrefly",
+     "compiled_mb": 224.6,
+     "stripped_mb": null
+    }
+   }
+  }
+ }
+}
