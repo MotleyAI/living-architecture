@@ -61,7 +61,7 @@
 
 ## 5. Item 3, the cores and the differential (pr-implement)
 
-- [ ] 5.1 Build each approved core (library, sidecar, PyO3 module); verify section 2's contract and parity tests pass for
+- [x] 5.1 Build each approved core (library, sidecar, PyO3 module); verify section 2's contract and parity tests pass for
   it.
 - [ ] 5.2 Record basedpyright sessions and command outputs over every Python `trmv-refactor` and `trmv-compliance --attr`
   conformance case (adapter, neutral, paired Python side), the DEV-1607 map and the nine sample renames on the SLayer
