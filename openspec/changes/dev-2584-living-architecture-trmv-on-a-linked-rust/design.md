@@ -129,6 +129,26 @@ change means for paired cases. Principles 2, 3 and 5 are not touched. `la-arch-c
 21. **Building both candidates despite the issue's "the better candidate".** (rejected (codex): "build item 3 for one
     candidate only"; the user decided otherwise, decision 2)
 
+22. **The go/no-go bar is a matrix of actuals, not thresholds** (checkpoint 1). Per checker (basedpyright, ty,
+    Pyrefly), the final decisions show:
+    - the cold export time on the DEV-1607 map (basedpyright 186 s) and on `Outcome.finding` (23.4 s);
+    - the checker's peak memory on the map (3.9 GB);
+    - the item 3 difference classes where basedpyright is right that the patches of decision 23 do not fix.
+
+    The six wheel targets building (item 7) is the one hard gate. Weighed: hard thresholds (25% of the time, 50% of the
+    memory); resolution first with speed as a tiebreak; end-to-end wall time. (user)
+23. **Each core carries one small patch on a pinned fork** (checkpoint 1). The patch is a committed patch file under
+    `checker-spike/`, applied to a fork at the pin:
+    - ty: expose the exact MRO (`ClassLiteral::iter_mro` is `pub(crate)`).
+    - Pyrefly: importers see in-memory texts (`Load::load_from_path`, `Transaction::set_memory`).
+
+    Pyrefly's keyword declarations are rebuilt in the core from public parts, with no patch. Item 8 measures carrying
+    the patch across a bump. Weighed: no patches (C3 approximation for ty; Pyrefly probes wrong by construction); a patch
+    for Pyrefly only. (user)
+24. **The import hook keeps one deferred import.** `exec_module` calls `importlib.import_module("shim_classes")` after
+    `trmv.lang.language_server` has executed. Importing it at startup would run that module before the hook is
+    installed. (user)
+
 ## Risks / Trade-offs
 
 - [A candidate's internal API lacks a field, or needs a checker patch] → item 2 names it with what it would take; the

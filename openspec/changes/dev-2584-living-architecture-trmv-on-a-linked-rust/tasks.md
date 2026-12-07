@@ -50,8 +50,14 @@
   `definition`, one-file `diagnostics`, in-memory texts and the three probes, DEV-2587's ten new facts), each cell an API
   at the pinned revision or what is missing and what it would take, confirmed by a probe where the source does not
   settle it. Deliverable: the item 2 comment.
-- [ ] 4.3 Checkpoint 1: ask the user for the go/no-go bar, and, for any candidate that cannot answer a contract field at
+- [x] 4.3 Checkpoint 1: ask the user for the go/no-go bar, and, for any candidate that cannot answer a contract field at
   all, whether its core is built. Record the answers in this file and design.md before continuing.
+  Answers (2026-12-07, design decisions 22 to 24):
+  - Bar: no hard thresholds. Report a matrix of actuals per checker against the criteria of decision 22. The six wheel
+    targets building (item 7) is the one hard gate.
+  - Both cores are built, each on a pinned fork carrying one small patch: ty exposes the exact MRO, Pyrefly lets
+    importers see in-memory texts. Pyrefly's keyword declarations are rebuilt in the core from public parts.
+  - The hook's one deferred import (`importlib.import_module("shim_classes")` in `exec_module`) stays.
 
 ## 5. Item 3, the cores and the differential (pr-implement)
 
