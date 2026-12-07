@@ -1,0 +1,101 @@
+name: checker-spike
+
+# Item 7 of the linked-checker spike, on its branch only: each core's PyO3 wheel and sidecar wheel for the six
+# targets, built on clean runners, then loaded where a runner can run them and checked against the smoke goldens.
+on:
+  push:
+    branches: [egor/dev-2584-living-architecture-trmv-on-a-linked-rust]
+    paths: [checker-spike/**, .github/workflows/checker-spike.yml]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: build ${{ matrix.core }} ${{ matrix.target.name }}
+    runs-on: ${{ matrix.target.runner }}
+    strategy:
+      fail-fast: false
+      matrix:
+        core: [ty, pyrefly]
+        target:
+          - {name: manylinux-x86_64, runner: ubuntu-24.04, maturin: x86_64-unknown-linux-gnu, manylinux: "2_28"}
+          - {name: manylinux-aarch64, runner: ubuntu-24.04-arm, maturin: aarch64-unknown-linux-gnu, manylinux: "2_28"}
+          - {name: musllinux-x86_64, runner: ubuntu-24.04, maturin: x86_64-unknown-linux-musl, manylinux: musllinux_1_2}
+          - {name: musllinux-aarch64, runner: ubuntu-24.04-arm, maturin: aarch64-unknown-linux-musl, manylinux: musllinux_1_2}
+          - {name: macos-x86_64, runner: macos-15-intel, maturin: x86_64-apple-darwin, manylinux: ""}
+          - {name: macos-arm64, runner: macos-15, maturin: aarch64-apple-darwin, manylinux: ""}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@c18668ad3cf93ea998bef934396af7bb5c839dc7 # v10.2.0
+        with:
+          python-version: "3.12"
+      - name: vendor
+        run: uv run --no-project --with "pydantic>=2,<3" python checker-spike/py/vendor.py ${{ matrix.core }}
+      - name: module wheel
+        uses: PyO3/maturin-action@e83996d129638aa358a18fbd1dfb82f0b0fb5d3b # v1.51.0
+        with:
+          working-directory: checker-spike/rust/${{ matrix.core }}/module
+          target: ${{ matrix.target.maturin }}
+          manylinux: ${{ matrix.target.manylinux }}
+          rust-toolchain: "1.100.0"
+          maturin-version: "1.16.0"
+          args: --release --locked --out ${{ github.workspace }}/dist
+      - name: sidecar wheel
+        uses: PyO3/maturin-action@e83996d129638aa358a18fbd1dfb82f0b0fb5d3b # v1.51.0
+        with:
+          working-directory: checker-spike/rust/${{ matrix.core }}/sidecar
+          target: ${{ matrix.target.maturin }}
+          manylinux: ${{ matrix.target.manylinux }}
+          rust-toolchain: "1.100.0"
+          maturin-version: "1.16.0"
+          args: --release --locked --out ${{ github.workspace }}/dist
+      - run: ls -l dist
+      - uses: actions/upload-artifact@v4
+        with:
+          name: wheels-${{ matrix.core }}-${{ matrix.target.name }}
+          path: dist/*.whl
+
+  smoke:
+    name: smoke ${{ matrix.target.name }}
+    needs: build
+    if: ${{ !cancelled() }}
+    runs-on: ${{ matrix.target.runner }}
+    strategy:
+      fail-fast: false
+      matrix:
+        target:
+          - {name: manylinux-x86_64, runner: ubuntu-24.04, container: ""}
+          - {name: manylinux-aarch64, runner: ubuntu-24.04-arm, container: ""}
+          - {name: musllinux-x86_64, runner: ubuntu-24.04, container: "python:3.12-alpine"}
+          - {name: musllinux-aarch64, runner: ubuntu-24.04-arm, container: "python:3.12-alpine"}
+          - {name: macos-x86_64, runner: macos-15-intel, container: ""}
+          - {name: macos-arm64, runner: macos-15, container: ""}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: wheels-*-${{ matrix.target.name }}
+          path: dist
+          merge-multiple: true
+      - uses: astral-sh/setup-uv@c18668ad3cf93ea998bef934396af7bb5c839dc7 # v10.2.0
+        if: matrix.target.container == ''
+        with:
+          python-version: "3.12"
+      - name: smoke on the runner
+        if: matrix.target.container == ''
+        run: |
+          uv venv /tmp/smoke
+          uv pip install -p /tmp/smoke/bin/python dist/*.whl
+          for core in ty pyrefly; do PATH=/tmp/smoke/bin:$PATH /tmp/smoke/bin/python checker-spike/py/smoke.py $core; done
+      - name: smoke in ${{ matrix.target.container }}
+        if: matrix.target.container != ''
+        run: >-
+          docker run --rm -v "$PWD:/w" -w /w ${{ matrix.target.container }} sh -c
+          'python -m venv /v && /v/bin/pip install -q dist/*.whl &&
+          for core in ty pyrefly; do PATH=/v/bin:$PATH /v/bin/python checker-spike/py/smoke.py $core || exit 1; done'
