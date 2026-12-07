@@ -97,7 +97,7 @@ missing `index.yaml`, or one that names no tsconfig, SHALL fall back.
 A source file SHALL belong to the first project in depth-first preorder that contains it; a file in no project
 SHALL exit 1. A rename SHALL be computed in every project that contains or references the owning project. One
 project's own edits SHALL be kept in that project's order, two inserts at one offset included; edits from several
-projects SHALL be merged, identical ones once, and edits from two projects that differ on one span SHALL exit 1. The
+projects SHALL be merged, identical ones once, and edits from two projects that differ on one span, inserts at one offset in a different order included, SHALL exit 1. The
 whole change set SHALL be computed and validated before any write: overlapping edits, a move onto an existing path, or
 a missing destination SHALL exit 1 with nothing written. A dry-run SHALL never write. The TypeScript used SHALL be the
 twin's bundled one; target-repo code SHALL never be loaded.
@@ -4848,7 +4848,7 @@ the file it goes to and the name the import imports (`default`, `*`, or none for
 mapped through the move. An import SHALL be new when the project as the move leaves it holds one of its edges and the
 project as read does not. A new import SHALL close a cycle when the file of one of its new edges reaches its importer
 along import-time edges after the move; an import of its own module SHALL be a cycle. A cycle the project already had, with no new import on it, SHALL never be
-refused, and a move whose only change to an import is the path it moves SHALL add no new import.
+refused.
 
 Python SHALL refuse every new import closing a cycle with `refactor.import-cycle`. TypeScript SHALL refuse a new import
 closing a cycle with `refactor.import-cycle-at-load` unless every module of the strongly connected component holding

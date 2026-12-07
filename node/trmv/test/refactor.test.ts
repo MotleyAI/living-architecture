@@ -96,6 +96,11 @@ describe('mergeEdits', () => {
     expect(mergeEdits(edits)).toEqual(new Map([['src/a.ts', [insert('a'), insert('b')]]]));
   });
 
+  it('refuses two projects inserting the same texts at one offset in a different order', () => {
+    const edits = [insert('a'), insert('b'), insert('b', 'p2'), insert('a', 'p2')];
+    expect(() => mergeEdits(edits)).toThrow(new RefactorError('projects disagree on an edit in src/a.ts'));
+  });
+
   it('refuses two projects inserting differently at one offset', () => {
     const edits = [insert('a'), insert('b', 'p2')];
     expect(() => mergeEdits(edits)).toThrow(new RefactorError('projects disagree on an edit in src/a.ts'));
