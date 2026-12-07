@@ -66,3 +66,5 @@ once per session.
   builds both cores' wheels for the six targets and runs `py/smoke.py` on each; `py/local_build.py --out FILE`
   builds the four Linux targets here (`--zig`; needs the rustup targets), and `py/build_report.py RUN_ID --local FILE`
   joins the two. `results/licences.json` (`py/licences.py`): the linked crates by licence.
+- `results/baseline-ty.json`, `results/baseline-pyrefly.json` (`py/baseline_run.py --checker C --only slayer-map
+  repo-member`): item 1's runs with the index from each core (decision 22's matrix).

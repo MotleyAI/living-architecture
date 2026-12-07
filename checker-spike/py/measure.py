@@ -14,7 +14,7 @@ from collections.abc import Callable
 from pathlib import Path
 from typing import Any
 
-from corpus import SLAYER, check_manifest, py_files
+from corpus import CHECKERS, SLAYER, check_manifest, py_files
 from pydantic import BaseModel
 from sampler import MachineState, MemoryReport, ProcessTreeSampler, default_role, machine_state
 
@@ -28,14 +28,17 @@ class RunnerArgs(argparse.Namespace):
     only: list[str]
     tools: Path | None
     transcript: Path | None
+    checker: str
 
 
 def runner_args(argv: list[str] | None, doc: str | None) -> RunnerArgs:
     """The runners' `--slayer`, `--out`, `--runs`, `--only`, `--tools` (the directory holding ty and pyrefly) and
-    `--transcript` (a recorded session to reuse), the SLayer copy's manifest checked (`ManifestMismatch`)."""
+    `--transcript` (a recorded session to reuse) and `--checker` (the index's checker, through the shim), the SLayer
+    copy's manifest checked (`ManifestMismatch`)."""
     parser = argparse.ArgumentParser(description=doc)
     parser.add_argument("--tools", type=Path, default=None)
     parser.add_argument("--transcript", type=Path, default=None)
+    parser.add_argument("--checker", choices=CHECKERS, default="basedpyright")
     parser.add_argument("--slayer", type=Path, default=SLAYER)
     parser.add_argument("--out", type=Path, default=None)
     parser.add_argument("--runs", type=int, default=3)

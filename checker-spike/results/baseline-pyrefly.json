@@ -1,0 +1,1376 @@
+{
+ "head": "c5539856f5d89a60e81091c83de91b5cce0ad037",
+ "trmv": "/home/james/GitHub/living-architecture.worktrees/egor__dev-2584-living-architecture-trmv-on-a-linked-rust/python/.venv/bin",
+ "checker": "pyrefly",
+ "removable": [
+  "load",
+  "references",
+  "literal-probe"
+ ],
+ "gate": [
+  "baseline"
+ ],
+ "runs": {
+  "slayer-map": {
+   "cwd": "/home/james/dr-spike/slayer-452a2f57",
+   "command": [
+    "trmv-refactor",
+    "--timings",
+    "rename-map",
+    "--allow-blindspots",
+    "openspec/changes/dev-1607-rename-columns-to-fields-to-be-consistent-with/rename-map.yaml"
+   ],
+   "cold": {
+    "median": {
+     "runs": 3,
+     "wall_s": 255.92,
+     "phases": {
+      "baseline": 1.15,
+      "blindspot-scan": 3.94,
+      "conflicts": 47.92,
+      "load": 0.0,
+      "references": 46.16,
+      "resolve": 0.46,
+      "rules": 120.64,
+      "total": 250.87
+     },
+     "peak_mb_by_role": {
+      "gate": 415.7,
+      "other": 1.1,
+      "python": 4109.3,
+      "sidecar": 6730.3
+     },
+     "peak_total_mb": 10775.8,
+     "loadavg_before": [
+      1.6865234375,
+      2.83203125,
+      1.609375
+     ]
+    },
+    "split": {
+     "total": 250.87,
+     "removable": 46.16,
+     "gate": 1.15,
+     "not_removable": 203.56
+    },
+    "each": [
+     {
+      "exit": 1,
+      "wall_s": 255.65,
+      "phases": {
+       "load": 0.0,
+       "resolve": 0.45,
+       "references": 46.03,
+       "rules": 120.41,
+       "conflicts": 47.77,
+       "blindspot-scan": 3.94,
+       "baseline": 1.16,
+       "total": 250.64
+      },
+      "memory": {
+       "processes": [
+        {
+         "pid": 3489350,
+         "role": "python",
+         "cmdline": [
+          "/home/james/GitHub/living-architecture.worktrees/egor__dev-2584-living-architecture-trmv-on-a-linked-rust/python/.venv/bin/python",
+          "/home/james/GitHub/living-architecture.worktrees/egor__dev-2584-living-architecture-trmv-on-a-linked-rust/python/.venv/bin/trmv-refactor",
+          "--timings",
+          "rename-map",
+          "--allow-blindspots",
+          "openspec/changes/dev-1607-rename-columns-to-fields-to-be-consistent-with/rename-map.yaml"
+         ],
+         "peak_rss_mb": 4110.4921875,
+         "vm_hwm_mb": 4110.4921875
+        },
+        {
+         "pid": 3489555,
+         "role": "python",
+         "cmdline": [
+          "/home/james/GitHub/SLayer/slayer/.venv/bin/python",
+          "/home/james/dr-spike/slayer-452a2f57/.venv/bin/basedpyright",
+          "--outputjson",
+          "--baselinefile",
+          "/tmp/la-baseline-208xe3d7/empty.json",
+          "/home/james/dr-spike/slayer-452a2f57/slayer/core/models.py"
+         ],
+         "peak_rss_mb": 14.84765625,
+         "vm_hwm_mb": 14.84765625
+        },
+        {
+         "pid": 3489515,
+         "role": "sidecar",
+         "cmdline": [
+          "/home/james/GitHub/living-architecture.worktrees/egor__dev-2584-living-architecture-trmv-on-a-linked-rust/checker-spike/rust/pyrefly/target/release/checker-spike-pyrefly"
+         ],
+         "peak_rss_mb": 6810.078125,
+         "vm_hwm_mb": 6810.078125
+        },
+        {
+         "pid": 3489556,
+         "role": "gate",
+         "cmdline": [
+          "/home/james/GitHub/SLayer/slayer/.venv/lib/python3.14/site-packages/nodejs_wheel/bin/node",
+          "/home/james/GitHub/SLayer/slayer/.venv/lib/python3.14/site-packages/basedpyright/index.js",
+          "--outputjson",
+          "--baselinefile",
+          "/tmp/la-baseline-208xe3d7/empty.json",
+          "/home/james/dr-spike/slayer-452a2f57/slayer/core/models.py"
+         ],
+         "peak_rss_mb": 413.015625,
+         "vm_hwm_mb": 414.27734375
+        },
+        {
+         "pid": 3489564,
+         "role": "python",
+         "cmdline": [
+          "/home/james/dr-spike/slayer-452a2f57/.venv/bin/python",
+          "-c",
+          "import os, os.path, sys; normalize = lambda p: os.path.normcase(os.path.normpath(p)); cwd = normalize(os.getcwd()); orig_sys_path = [p for p in sys.path if p != \"\"]; sys.path[:] = [p for p in sys.path if p != \"\" and normalize(p) != cwd]; import sys, json; json.dump(dict(path=orig_sys_path, prefix=sys.prefix), sys.stdout)"
+         ],
+         "peak_rss_mb": 13.54296875,
+         "vm_hwm_mb": 13.54296875
+        },
+        {
+         "pid": 3489580,
+         "role": "python",
+         "cmdline": [
+          "/home/james/dr-spike/slayer-452a2f57/.venv/bin/python",
+          "-c",
+          "import sys\nif sys.path and sys.path[0] == '':\n    del sys.path[0]\nimport json, os, sysconfig\nplatform = sys.platform\nv = sys.version_info\nversion = '{}.{}.{}'.format(v.major, v.minor, v.micro)\nstdlib_paths = [p for p in [sysconfig.get_path('stdlib')] if p is not None]\nsite_package_path = [p for p in sys.path if p != '' and '.zip' not in p and not p.endswith('/lib-dynload') and p not in stdlib_paths]\ndistribution_urls = []\npyrefly_version = None\nfor path in sys.path:\n    try:\n        names = os.listdir(path)\n    except OSError:\n        continue\n    for name in names:\n        if name.lower().endswith(('.dist-info', '.egg-info')):\n            if pyrefly_version is None and name.lower().startswith('pyrefly-'):\n                metadata = 'METADATA' if name.lower().endswith('.dist-info') else 'PKG-INFO'\n                try:\n                    with open(os.path.join(path, name, metadata), encoding='utf-8') as f:\n                        pyrefly_version = next((line[len('Version:'):].strip() for line in f if line.startswith('Version:')), None)\n                except (OSError, ValueError):\n                    pass\n            try:\n                with open(os.path.join(path, name, 'direct_url.json'), encoding='utf-8') as f:\n                    distribution_url = json.load(f)\n            except (OSError, ValueError):\n                continue\n            if isinstance(distribution_url, dict):\n                distribution_urls.append(distribution_url)\nprint(json.dumps({'python_platform': platform, 'python_version': version, 'site_package_path': site_package_path, 'stdlib_paths': stdlib_paths, 'distribution_urls': distribution_urls, 'pyrefly_version': pyrefly_version}))\n"
+         ],
+         "peak_rss_mb": 14.37109375,
+         "vm_hwm_mb": 14.37109375
+        },
+        {
+         "pid": 3493750,
+         "role": "python",
+         "cmdline": [
+          "/home/james/dr-spike/slayer-452a2f57/.venv/bin/python",
+          "-I",
+          "-c",
+          "import json, os, sys; cwd = os.path.normcase(os.path.normpath(os.getcwd())); json.dump(dict(executable=sys.executable, version=list(sys.version_info), prefix=sys.prefix, path=[p for p in sys.path if p and os.path.normcase(os.path.normpath(p)) != cwd]), sys.stdout)"
+         ],
+         "peak_rss_mb": 9.703125,
+         "vm_hwm_mb": 9.703125
+        }
+       ],
+       "peak_by_role": {
+        "other": 1.86328125,
+        "python": 4110.4921875,
+        "sidecar": 6810.078125,
+        "gate": 413.015625
+       },
+       "peak_total_mb": 10855.58984375,
+       "samples": 12481
+      },
+      "before": {
+       "loadavg": [
+        1.6865234375,
+        1.9970703125,
+        3.9013671875
+       ],
+       "governor": "powersave"
+      },
+      "after": {
+       "loadavg": [
+        2.82763671875,
+        2.34033203125,
+        3.572265625
+       ],
+       "governor": "powersave"
+      },
+      "stdout_lines": 0
+     },
+     {
+      "exit": 1,
+      "wall_s": 257.88,
+      "phases": {
+       "load": 0.0,
+       "resolve": 0.46,
+       "references": 46.34,
+       "rules": 121.58,
+       "conflicts": 48.12,
+       "blindspot-scan": 3.94,
+       "baseline": 1.15,
+       "total": 252.8
+      },
+      "memory": {
+       "processes": [
+        {
+         "pid": 3499914,
+         "role": "python",
+         "cmdline": [
+          "/home/james/GitHub/living-architecture.worktrees/egor__dev-2584-living-architecture-trmv-on-a-linked-rust/python/.venv/bin/python",
+          "/home/james/GitHub/living-architecture.worktrees/egor__dev-2584-living-architecture-trmv-on-a-linked-rust/python/.venv/bin/trmv-refactor",
+          "--timings",
+          "rename-map",
+          "--allow-blindspots",
+          "openspec/changes/dev-1607-rename-columns-to-fields-to-be-consistent-with/rename-map.yaml"
+         ],
+         "peak_rss_mb": 4109.33203125,
+         "vm_hwm_mb": 4109.33203125
+        },
+        {
+         "pid": 3500113,
+         "role": "python",
+         "cmdline": [
+          "/home/james/dr-spike/slayer-452a2f57/.venv/bin/python",
+          "-I",
+          "-c",
+          "import json, os, sys; cwd = os.path.normcase(os.path.normpath(os.getcwd())); json.dump(dict(executable=sys.executable, version=list(sys.version_info), prefix=sys.prefix, path=[p for p in sys.path if p and os.path.normcase(os.path.normpath(p)) != cwd]), sys.stdout)"
+         ],
+         "peak_rss_mb": 11.87109375,
+         "vm_hwm_mb": 11.87109375
+        },
+        {
+         "pid": 3500121,
+         "role": "sidecar",
+         "cmdline": [
+          "/home/james/GitHub/living-architecture.worktrees/egor__dev-2584-living-architecture-trmv-on-a-linked-rust/checker-spike/rust/pyrefly/target/release/checker-spike-pyrefly"
+         ],
+         "peak_rss_mb": 6730.32421875,
+         "vm_hwm_mb": 6730.32421875
+        },
+        {
+         "pid": 3500161,
+         "role": "python",
+         "cmdline": [
+          "/home/james/GitHub/SLayer/slayer/.venv/bin/python",
+          "/home/james/dr-spike/slayer-452a2f57/.venv/bin/basedpyright",
+          "--outputjson",
+          "--baselinefile",
+          "/tmp/la-baseline-dqwwkg6k/empty.json",
+          "/home/james/dr-spike/slayer-452a2f57/slayer/core/models.py"
+         ],
+         "peak_rss_mb": 14.90625,
+         "vm_hwm_mb": 14.90625
+        },
+        {
+         "pid": 3500162,
+         "role": "gate",
+         "cmdline": [
+          "/home/james/GitHub/SLayer/slayer/.venv/lib/python3.14/site-packages/nodejs_wheel/bin/node",
+          "/home/james/GitHub/SLayer/slayer/.venv/lib/python3.14/site-packages/basedpyright/index.js",
+          "--outputjson",
+          "--baselinefile",
+          "/tmp/la-baseline-dqwwkg6k/empty.json",
+          "/home/james/dr-spike/slayer-452a2f57/slayer/core/models.py"
+         ],
+         "peak_rss_mb": 415.703125,
+         "vm_hwm_mb": 415.703125
+        },
+        {
+         "pid": 3500170,
+         "role": "python",
+         "cmdline": [
+          "/home/james/dr-spike/slayer-452a2f57/.venv/bin/python",
+          "-c",
+          "import os, os.path, sys; normalize = lambda p: os.path.normcase(os.path.normpath(p)); cwd = normalize(os.getcwd()); orig_sys_path = [p for p in sys.path if p != \"\"]; sys.path[:] = [p for p in sys.path if p != \"\" and normalize(p) != cwd]; import sys, json; json.dump(dict(path=orig_sys_path, prefix=sys.prefix), sys.stdout)"
+         ],
+         "peak_rss_mb": 12.0390625,
+         "vm_hwm_mb": 12.0390625
+        },
+        {
+         "pid": 3500185,
+         "role": "python",
+         "cmdline": [
+          "/home/james/dr-spike/slayer-452a2f57/.venv/bin/python",
+          "-c",
+          "import sys\nif sys.path and sys.path[0] == '':\n    del sys.path[0]\nimport json, os, sysconfig\nplatform = sys.platform\nv = sys.version_info\nversion = '{}.{}.{}'.format(v.major, v.minor, v.micro)\nstdlib_paths = [p for p in [sysconfig.get_path('stdlib')] if p is not None]\nsite_package_path = [p for p in sys.path if p != '' and '.zip' not in p and not p.endswith('/lib-dynload') and p not in stdlib_paths]\ndistribution_urls = []\npyrefly_version = None\nfor path in sys.path:\n    try:\n        names = os.listdir(path)\n    except OSError:\n        continue\n    for name in names:\n        if name.lower().endswith(('.dist-info', '.egg-info')):\n            if pyrefly_version is None and name.lower().startswith('pyrefly-'):\n                metadata = 'METADATA' if name.lower().endswith('.dist-info') else 'PKG-INFO'\n                try:\n                    with open(os.path.join(path, name, metadata), encoding='utf-8') as f:\n                        pyrefly_version = next((line[len('Version:'):].strip() for line in f if line.startswith('Version:')), None)\n                except (OSError, ValueError):\n                    pass\n            try:\n                with open(os.path.join(path, name, 'direct_url.json'), encoding='utf-8') as f:\n                    distribution_url = json.load(f)\n            except (OSError, ValueError):\n                continue\n            if isinstance(distribution_url, dict):\n                distribution_urls.append(distribution_url)\nprint(json.dumps({'python_platform': platform, 'python_version': version, 'site_package_path': site_package_path, 'stdlib_paths': stdlib_paths, 'distribution_urls': distribution_urls, 'pyrefly_version': pyrefly_version}))\n"
+         ],
+         "peak_rss_mb": 13.80859375,
+         "vm_hwm_mb": 13.80859375
+        },
+        {
+         "pid": 3504402,
+         "role": "python",
+         "cmdline": [
+          "/home/james/dr-spike/slayer-452a2f57/.venv/bin/python",
+          "-I",
+          "-c",
+          "import json, os, sys; cwd = os.path.normcase(os.path.normpath(os.getcwd())); json.dump(dict(executable=sys.executable, version=list(sys.version_info), prefix=sys.prefix, path=[p for p in sys.path if p and os.path.normcase(os.path.normpath(p)) != cwd]), sys.stdout)"
+         ],
+         "peak_rss_mb": 12.53515625,
+         "vm_hwm_mb": 12.53515625
+        }
+       ],
+       "peak_by_role": {
+        "other": 1.09375,
+        "python": 4109.33203125,
+        "sidecar": 6730.32421875,
+        "gate": 415.703125
+       },
+       "peak_total_mb": 10775.80078125,
+       "samples": 12587
+      },
+      "before": {
+       "loadavg": [
+        2.83203125,
+        2.72900390625,
+        3.48193359375
+       ],
+       "governor": "powersave"
+      },
+      "after": {
+       "loadavg": [
+        1.494140625,
+        2.09326171875,
+        3.0361328125
+       ],
+       "governor": "powersave"
+      },
+      "stdout_lines": 0
+     },
+     {
+      "exit": 1,
+      "wall_s": 255.92,
+      "phases": {
+       "load": 0.0,
+       "resolve": 0.46,
+       "references": 46.16,
+       "rules": 120.64,
+       "conflicts": 47.92,
+       "blindspot-scan": 3.87,
+       "baseline": 1.15,
+       "total": 250.87
+      },
+      "memory": {
+       "processes": [
+        {
+         "pid": 3510694,
+         "role": "python",
+         "cmdline": [
+          "/home/james/GitHub/living-architecture.worktrees/egor__dev-2584-living-architecture-trmv-on-a-linked-rust/python/.venv/bin/python",
+          "/home/james/GitHub/living-architecture.worktrees/egor__dev-2584-living-architecture-trmv-on-a-linked-rust/python/.venv/bin/trmv-refactor",
+          "--timings",
+          "rename-map",
+          "--allow-blindspots",
+          "openspec/changes/dev-1607-rename-columns-to-fields-to-be-consistent-with/rename-map.yaml"
+         ],
+         "peak_rss_mb": 4108.9921875,
+         "vm_hwm_mb": 4108.9921875
+        },
+        {
+         "pid": 3510833,
+         "role": "python",
+         "cmdline": [
+          "/home/james/dr-spike/slayer-452a2f57/.venv/bin/python",
+          "-I",
+          "-c",
+          "import json, os, sys; cwd = os.path.normcase(os.path.normpath(os.getcwd())); json.dump(dict(executable=sys.executable, version=list(sys.version_info), prefix=sys.prefix, path=[p for p in sys.path if p and os.path.normcase(os.path.normpath(p)) != cwd]), sys.stdout)"
+         ],
+         "peak_rss_mb": 1.41796875,
+         "vm_hwm_mb": 1.41796875
+        },
+        {
+         "pid": 3510881,
+         "role": "python",
+         "cmdline": [
+          "/home/james/GitHub/SLayer/slayer/.venv/bin/python",
+          "/home/james/dr-spike/slayer-452a2f57/.venv/bin/basedpyright",
+          "--outputjson",
+          "--baselinefile",
+          "/tmp/la-baseline-udg6_z_k/empty.json",
+          "/home/james/dr-spike/slayer-452a2f57/slayer/core/models.py"
+         ],
+         "peak_rss_mb": 14.90625,
+         "vm_hwm_mb": 14.90625
+        },
+        {
+         "pid": 3510841,
+         "role": "sidecar",
+         "cmdline": [
+          "/home/james/GitHub/living-architecture.worktrees/egor__dev-2584-living-architecture-trmv-on-a-linked-rust/checker-spike/rust/pyrefly/target/release/checker-spike-pyrefly"
+         ],
+         "peak_rss_mb": 6623.55859375,
+         "vm_hwm_mb": 6623.55859375
+        },
+        {
+         "pid": 3510882,
+         "role": "gate",
+         "cmdline": [
+          "/home/james/GitHub/SLayer/slayer/.venv/lib/python3.14/site-packages/nodejs_wheel/bin/node",
+          "/home/james/GitHub/SLayer/slayer/.venv/lib/python3.14/site-packages/basedpyright/index.js",
+          "--outputjson",
+          "--baselinefile",
+          "/tmp/la-baseline-udg6_z_k/empty.json",
+          "/home/james/dr-spike/slayer-452a2f57/slayer/core/models.py"
+         ],
+         "peak_rss_mb": 416.015625,
+         "vm_hwm_mb": 416.015625
+        },
+        {
+         "pid": 3510897,
+         "role": "python",
+         "cmdline": [
+          "/home/james/dr-spike/slayer-452a2f57/.venv/bin/python",
+          "-c",
+          "import os, os.path, sys; normalize = lambda p: os.path.normcase(os.path.normpath(p)); cwd = normalize(os.getcwd()); orig_sys_path = [p for p in sys.path if p != \"\"]; sys.path[:] = [p for p in sys.path if p != \"\" and normalize(p) != cwd]; import sys, json; json.dump(dict(path=orig_sys_path, prefix=sys.prefix), sys.stdout)"
+         ],
+         "peak_rss_mb": 13.53515625,
+         "vm_hwm_mb": 13.53515625
+        },
+        {
+         "pid": 3510913,
+         "role": "python",
+         "cmdline": [
+          "/home/james/dr-spike/slayer-452a2f57/.venv/bin/python",
+          "-c",
+          "import sys\nif sys.path and sys.path[0] == '':\n    del sys.path[0]\nimport json, os, sysconfig\nplatform = sys.platform\nv = sys.version_info\nversion = '{}.{}.{}'.format(v.major, v.minor, v.micro)\nstdlib_paths = [p for p in [sysconfig.get_path('stdlib')] if p is not None]\nsite_package_path = [p for p in sys.path if p != '' and '.zip' not in p and not p.endswith('/lib-dynload') and p not in stdlib_paths]\ndistribution_urls = []\npyrefly_version = None\nfor path in sys.path:\n    try:\n        names = os.listdir(path)\n    except OSError:\n        continue\n    for name in names:\n        if name.lower().endswith(('.dist-info', '.egg-info')):\n            if pyrefly_version is None and name.lower().startswith('pyrefly-'):\n                metadata = 'METADATA' if name.lower().endswith('.dist-info') else 'PKG-INFO'\n                try:\n                    with open(os.path.join(path, name, metadata), encoding='utf-8') as f:\n                        pyrefly_version = next((line[len('Version:'):].strip() for line in f if line.startswith('Version:')), None)\n                except (OSError, ValueError):\n                    pass\n            try:\n                with open(os.path.join(path, name, 'direct_url.json'), encoding='utf-8') as f:\n                    distribution_url = json.load(f)\n            except (OSError, ValueError):\n                continue\n            if isinstance(distribution_url, dict):\n                distribution_urls.append(distribution_url)\nprint(json.dumps({'python_platform': platform, 'python_version': version, 'site_package_path': site_package_path, 'stdlib_paths': stdlib_paths, 'distribution_urls': distribution_urls, 'pyrefly_version': pyrefly_version}))\n"
+         ],
+         "peak_rss_mb": 12.12890625,
+         "vm_hwm_mb": 12.12890625
+        },
+        {
+         "pid": 3515076,
+         "role": "python",
+         "cmdline": [
+          "/home/james/dr-spike/slayer-452a2f57/.venv/bin/python",
+          "-I",
+          "-c",
+          "import json, os, sys; cwd = os.path.normcase(os.path.normpath(os.getcwd())); json.dump(dict(executable=sys.executable, version=list(sys.version_info), prefix=sys.prefix, path=[p for p in sys.path if p and os.path.normcase(os.path.normpath(p)) != cwd]), sys.stdout)"
+         ],
+         "peak_rss_mb": 9.1484375,
+         "vm_hwm_mb": 9.1484375
+        }
+       ],
+       "peak_by_role": {
+        "other": 1.078125,
+        "python": 4108.9921875,
+        "sidecar": 6623.55859375,
+        "gate": 416.015625
+       },
+       "peak_total_mb": 10668.9453125,
+       "samples": 12493
+      },
+      "before": {
+       "loadavg": [
+        1.609375,
+        1.98291015625,
+        2.80517578125
+       ],
+       "governor": "powersave"
+      },
+      "after": {
+       "loadavg": [
+        1.7099609375,
+        1.89892578125,
+        2.56787109375
+       ],
+       "governor": "powersave"
+      },
+      "stdout_lines": 0
+     }
+    ]
+   },
+   "cache-hit": {
+    "median": {
+     "runs": 3,
+     "wall_s": 209.74,
+     "phases": {
+      "baseline": 1.14,
+      "blindspot-scan": 1.39,
+      "conflicts": 54.0,
+      "references": 14.59,
+      "resolve": 0.46,
+      "rules": 115.24,
+      "total": 204.81
+     },
+     "peak_mb_by_role": {
+      "gate": 416.0,
+      "other": 0.8,
+      "python": 4000.5
+     },
+     "peak_total_mb": 4000.5,
+     "loadavg_before": [
+      2.82763671875,
+      1.494140625,
+      1.7099609375
+     ]
+    },
+    "split": {
+     "total": 204.81,
+     "removable": 14.59,
+     "gate": 1.14,
+     "not_removable": 189.08
+    },
+    "each": [
+     {
+      "exit": 1,
+      "wall_s": 209.21,
+      "phases": {
+       "resolve": 0.46,
+       "references": 14.59,
+       "rules": 115.11,
+       "conflicts": 53.66,
+       "blindspot-scan": 1.37,
+       "baseline": 1.14,
+       "total": 204.25
+      },
+      "memory": {
+       "processes": [
+        {
+         "pid": 3495180,
+         "role": "python",
+         "cmdline": [
+          "/home/james/GitHub/living-architecture.worktrees/egor__dev-2584-living-architecture-trmv-on-a-linked-rust/python/.venv/bin/python",
+          "/home/james/GitHub/living-architecture.worktrees/egor__dev-2584-living-architecture-trmv-on-a-linked-rust/python/.venv/bin/trmv-refactor",
+          "--timings",
+          "rename-map",
+          "--allow-blindspots",
+          "openspec/changes/dev-1607-rename-columns-to-fields-to-be-consistent-with/rename-map.yaml"
+         ],
+         "peak_rss_mb": 4000.3828125,
+         "vm_hwm_mb": 4000.3828125
+        },
+        {
+         "pid": 3495494,
+         "role": "python",
+         "cmdline": [
+          "/home/james/dr-spike/slayer-452a2f57/.venv/bin/python",
+          "-I",
+          "-c",
+          "import json, os, sys; cwd = os.path.normcase(os.path.normpath(os.getcwd())); json.dump(dict(executable=sys.executable, version=list(sys.version_info), prefix=sys.prefix, path=[p for p in sys.path if p and os.path.normcase(os.path.normpath(p)) != cwd]), sys.stdout)"
+         ],
+         "peak_rss_mb": 11.7890625,
+         "vm_hwm_mb": 11.7890625
+        },
+        {
+         "pid": 3495557,
+         "role": "python",
+         "cmdline": [
+          "/home/james/GitHub/SLayer/slayer/.venv/bin/python",
+          "/home/james/dr-spike/slayer-452a2f57/.venv/bin/basedpyright",
+          "--outputjson",
+          "--baselinefile",
+          "/tmp/la-baseline-h7tepeqp/empty.json",
+          "/home/james/dr-spike/slayer-452a2f57/slayer/core/models.py"
+         ],
+         "peak_rss_mb": 14.875,
+         "vm_hwm_mb": 14.875
+        },
+        {
+         "pid": 3495558,
+         "role": "gate",
+         "cmdline": [
+          "/home/james/GitHub/SLayer/slayer/.venv/lib/python3.14/site-packages/nodejs_wheel/bin/node",
+          "/home/james/GitHub/SLayer/slayer/.venv/lib/python3.14/site-packages/basedpyright/index.js",
+          "--outputjson",
+          "--baselinefile",
+          "/tmp/la-baseline-h7tepeqp/empty.json",
+          "/home/james/dr-spike/slayer-452a2f57/slayer/core/models.py"
+         ],
+         "peak_rss_mb": 415.99609375,
+         "vm_hwm_mb": 415.99609375
+        },
+        {
+         "pid": 3495566,
+         "role": "python",
+         "cmdline": [
+          "/home/james/dr-spike/slayer-452a2f57/.venv/bin/python",
+          "-c",
+          "import os, os.path, sys; normalize = lambda p: os.path.normcase(os.path.normpath(p)); cwd = normalize(os.getcwd()); orig_sys_path = [p for p in sys.path if p != \"\"]; sys.path[:] = [p for p in sys.path if p != \"\" and normalize(p) != cwd]; import sys, json; json.dump(dict(path=orig_sys_path, prefix=sys.prefix), sys.stdout)"
+         ],
+         "peak_rss_mb": 7.1640625,
+         "vm_hwm_mb": 7.1640625
+        }
+       ],
+       "peak_by_role": {
+        "other": 0.8046875,
+        "python": 4000.3828125,
+        "gate": 415.99609375
+       },
+       "peak_total_mb": 4000.3828125,
+       "samples": 10339
+      },
+      "before": {
+       "loadavg": [
+        2.82763671875,
+        2.34033203125,
+        3.572265625
+       ],
+       "governor": "powersave"
+      },
+      "after": {
+       "loadavg": [
+        2.83203125,
+        2.72900390625,
+        3.48193359375
+       ],
+       "governor": "powersave"
+      },
+      "stdout_lines": 0
+     },
+     {
+      "exit": 1,
+      "wall_s": 210.12,
+      "phases": {
+       "resolve": 0.45,
+       "references": 14.62,
+       "rules": 115.29,
+       "conflicts": 54.36,
+       "blindspot-scan": 1.39,
+       "baseline": 1.14,
+       "total": 205.19
+      },
+      "memory": {
+       "processes": [
+        {
+         "pid": 3505802,
+         "role": "python",
+         "cmdline": [
+          "/home/james/GitHub/living-architecture.worktrees/egor__dev-2584-living-architecture-trmv-on-a-linked-rust/python/.venv/bin/python",
+          "/home/james/GitHub/living-architecture.worktrees/egor__dev-2584-living-architecture-trmv-on-a-linked-rust/python/.venv/bin/trmv-refactor",
+          "--timings",
+          "rename-map",
+          "--allow-blindspots",
+          "openspec/changes/dev-1607-rename-columns-to-fields-to-be-consistent-with/rename-map.yaml"
+         ],
+         "peak_rss_mb": 4000.46875,
+         "vm_hwm_mb": 4000.46875
+        },
+        {
+         "pid": 3505814,
+         "role": "python",
+         "cmdline": [
+          "/home/james/GitHub/living-architecture.worktrees/egor__dev-2584-living-architecture-trmv-on-a-linked-rust/python/.venv/bin/python",
+          "/home/james/GitHub/living-architecture.worktrees/egor__dev-2584-living-architecture-trmv-on-a-linked-rust/python/.venv/bin/trmv-refactor",
+          "--timings",
+          "rename-map",
+          "--allow-blindspots",
+          "openspec/changes/dev-1607-rename-columns-to-fields-to-be-consistent-with/rename-map.yaml"
+         ],
+         "peak_rss_mb": 110.25390625,
+         "vm_hwm_mb": 110.25390625
+        },
+        {
+         "pid": 3505938,
+         "role": "python",
+         "cmdline": [
+          "/home/james/dr-spike/slayer-452a2f57/.venv/bin/python",
+          "-I",
+          "-c",
+          "import json, os, sys; cwd = os.path.normcase(os.path.normpath(os.getcwd())); json.dump(dict(executable=sys.executable, version=list(sys.version_info), prefix=sys.prefix, path=[p for p in sys.path if p and os.path.normcase(os.path.normpath(p)) != cwd]), sys.stdout)"
+         ],
+         "peak_rss_mb": 12.328125,
+         "vm_hwm_mb": 12.328125
+        },
+        {
+         "pid": 3506076,
+         "role": "other",
+         "cmdline": [
+          "git",
+          "rev-parse",
+          "--path-format=absolute",
+          "--git-common-dir"
+         ],
+         "peak_rss_mb": 0.20703125,
+         "vm_hwm_mb": 0.20703125
+        },
+        {
+         "pid": 3506082,
+         "role": "python",
+         "cmdline": [
+          "/home/james/GitHub/SLayer/slayer/.venv/bin/python",
+          "/home/james/dr-spike/slayer-452a2f57/.venv/bin/basedpyright",
+          "--outputjson",
+          "--baselinefile",
+          "/tmp/la-baseline-cocm3pgq/empty.json",
+          "/home/james/dr-spike/slayer-452a2f57/slayer/core/models.py"
+         ],
+         "peak_rss_mb": 14.89453125,
+         "vm_hwm_mb": 14.89453125
+        },
+        {
+         "pid": 3506086,
+         "role": "gate",
+         "cmdline": [
+          "/home/james/GitHub/SLayer/slayer/.venv/lib/python3.14/site-packages/nodejs_wheel/bin/node",
+          "/home/james/GitHub/SLayer/slayer/.venv/lib/python3.14/site-packages/basedpyright/index.js",
+          "--outputjson",
+          "--baselinefile",
+          "/tmp/la-baseline-cocm3pgq/empty.json",
+          "/home/james/dr-spike/slayer-452a2f57/slayer/core/models.py"
+         ],
+         "peak_rss_mb": 413.25,
+         "vm_hwm_mb": 413.25
+        },
+        {
+         "pid": 3506102,
+         "role": "python",
+         "cmdline": [
+          "/home/james/dr-spike/slayer-452a2f57/.venv/bin/python",
+          "-c",
+          "import os, os.path, sys; normalize = lambda p: os.path.normcase(os.path.normpath(p)); cwd = normalize(os.getcwd()); orig_sys_path = [p for p in sys.path if p != \"\"]; sys.path[:] = [p for p in sys.path if p != \"\" and normalize(p) != cwd]; import sys, json; json.dump(dict(path=orig_sys_path, prefix=sys.prefix), sys.stdout)"
+         ],
+         "peak_rss_mb": 11.5078125,
+         "vm_hwm_mb": 11.5078125
+        }
+       ],
+       "peak_by_role": {
+        "other": 0.54296875,
+        "python": 4000.46875,
+        "gate": 413.25
+       },
+       "peak_total_mb": 4000.46875,
+       "samples": 10385
+      },
+      "before": {
+       "loadavg": [
+        1.494140625,
+        2.09326171875,
+        3.0361328125
+       ],
+       "governor": "powersave"
+      },
+      "after": {
+       "loadavg": [
+        1.609375,
+        1.98291015625,
+        2.80517578125
+       ],
+       "governor": "powersave"
+      },
+      "stdout_lines": 0
+     },
+     {
+      "exit": 1,
+      "wall_s": 209.74,
+      "phases": {
+       "resolve": 0.46,
+       "references": 14.59,
+       "rules": 115.24,
+       "conflicts": 54.0,
+       "blindspot-scan": 1.39,
+       "baseline": 1.15,
+       "total": 204.81
+      },
+      "memory": {
+       "processes": [
+        {
+         "pid": 3516462,
+         "role": "python",
+         "cmdline": [
+          "/home/james/GitHub/living-architecture.worktrees/egor__dev-2584-living-architecture-trmv-on-a-linked-rust/python/.venv/bin/python",
+          "/home/james/GitHub/living-architecture.worktrees/egor__dev-2584-living-architecture-trmv-on-a-linked-rust/python/.venv/bin/trmv-refactor",
+          "--timings",
+          "rename-map",
+          "--allow-blindspots",
+          "openspec/changes/dev-1607-rename-columns-to-fields-to-be-consistent-with/rename-map.yaml"
+         ],
+         "peak_rss_mb": 4000.609375,
+         "vm_hwm_mb": 4000.609375
+        },
+        {
+         "pid": 3516619,
+         "role": "python",
+         "cmdline": [
+          "/home/james/dr-spike/slayer-452a2f57/.venv/bin/python",
+          "-I",
+          "-c",
+          "import json, os, sys; cwd = os.path.normcase(os.path.normpath(os.getcwd())); json.dump(dict(executable=sys.executable, version=list(sys.version_info), prefix=sys.prefix, path=[p for p in sys.path if p and os.path.normcase(os.path.normpath(p)) != cwd]), sys.stdout)"
+         ],
+         "peak_rss_mb": 10.3125,
+         "vm_hwm_mb": 10.3125
+        },
+        {
+         "pid": 3516715,
+         "role": "other",
+         "cmdline": [],
+         "peak_rss_mb": 0.0,
+         "vm_hwm_mb": 0.0
+        },
+        {
+         "pid": 3516718,
+         "role": "python",
+         "cmdline": [
+          "/home/james/GitHub/SLayer/slayer/.venv/bin/python",
+          "/home/james/dr-spike/slayer-452a2f57/.venv/bin/basedpyright",
+          "--outputjson",
+          "--baselinefile",
+          "/tmp/la-baseline-w644z62h/empty.json",
+          "/home/james/dr-spike/slayer-452a2f57/slayer/core/models.py"
+         ],
+         "peak_rss_mb": 14.90234375,
+         "vm_hwm_mb": 14.90234375
+        },
+        {
+         "pid": 3516719,
+         "role": "gate",
+         "cmdline": [
+          "/home/james/GitHub/SLayer/slayer/.venv/lib/python3.14/site-packages/nodejs_wheel/bin/node",
+          "/home/james/GitHub/SLayer/slayer/.venv/lib/python3.14/site-packages/basedpyright/index.js",
+          "--outputjson",
+          "--baselinefile",
+          "/tmp/la-baseline-w644z62h/empty.json",
+          "/home/james/dr-spike/slayer-452a2f57/slayer/core/models.py"
+         ],
+         "peak_rss_mb": 417.5625,
+         "vm_hwm_mb": 417.5625
+        },
+        {
+         "pid": 3516734,
+         "role": "python",
+         "cmdline": [
+          "/home/james/dr-spike/slayer-452a2f57/.venv/bin/python",
+          "-c",
+          "import os, os.path, sys; normalize = lambda p: os.path.normcase(os.path.normpath(p)); cwd = normalize(os.getcwd()); orig_sys_path = [p for p in sys.path if p != \"\"]; sys.path[:] = [p for p in sys.path if p != \"\" and normalize(p) != cwd]; import sys, json; json.dump(dict(path=orig_sys_path, prefix=sys.prefix), sys.stdout)"
+         ],
+         "peak_rss_mb": 11.13671875,
+         "vm_hwm_mb": 11.13671875
+        }
+       ],
+       "peak_by_role": {
+        "other": 1.09375,
+        "python": 4000.609375,
+        "gate": 417.5625
+       },
+       "peak_total_mb": 4000.609375,
+       "samples": 10365
+      },
+      "before": {
+       "loadavg": [
+        1.7099609375,
+        1.89892578125,
+        2.56787109375
+       ],
+       "governor": "powersave"
+      },
+      "after": {
+       "loadavg": [
+        1.7568359375,
+        1.826171875,
+        2.39599609375
+       ],
+       "governor": "powersave"
+      },
+      "stdout_lines": 0
+     }
+    ]
+   }
+  },
+  "repo-member": {
+   "cwd": "/home/james/GitHub/living-architecture.worktrees/egor__dev-2584-living-architecture-trmv-on-a-linked-rust/python",
+   "command": [
+    "trmv-refactor",
+    "--timings",
+    "--project",
+    ".",
+    "rename",
+    "--file",
+    "trmv/src/trmv/refactor/outcomes.py",
+    "--symbol",
+    "Outcome.finding",
+    "--new-name",
+    "finding_x"
+   ],
+   "cold": {
+    "median": {
+     "runs": 3,
+     "wall_s": 4.51,
+     "phases": {
+      "blindspot-scan": 0.0,
+      "conflicts": 0.71,
+      "load": 0.0,
+      "references": 0.62,
+      "resolve": 0.0,
+      "rules": 0.82,
+      "total": 3.97
+     },
+     "peak_mb_by_role": {
+      "other": 1.6,
+      "python": 235.2,
+      "sidecar": 415.2
+     },
+     "peak_total_mb": 650.2,
+     "loadavg_before": [
+      1.7568359375,
+      1.7763671875,
+      1.73681640625
+     ]
+    },
+    "split": {
+     "total": 3.97,
+     "removable": 0.62,
+     "gate": 0.0,
+     "not_removable": 3.35
+    },
+    "each": [
+     {
+      "exit": 1,
+      "wall_s": 4.51,
+      "phases": {
+       "load": 0.0,
+       "resolve": 0.0,
+       "references": 0.62,
+       "rules": 0.82,
+       "conflicts": 0.71,
+       "blindspot-scan": 0.0,
+       "total": 3.97
+      },
+      "memory": {
+       "processes": [
+        {
+         "pid": 3521254,
+         "role": "python",
+         "cmdline": [
+          "/home/james/GitHub/living-architecture.worktrees/egor__dev-2584-living-architecture-trmv-on-a-linked-rust/python/.venv/bin/python",
+          "/home/james/GitHub/living-architecture.worktrees/egor__dev-2584-living-architecture-trmv-on-a-linked-rust/python/.venv/bin/trmv-refactor",
+          "--timings",
+          "--project",
+          ".",
+          "rename",
+          "--file",
+          "trmv/src/trmv/refactor/outcomes.py",
+          "--symbol",
+          "Outcome.finding",
+          "--new-name",
+          "finding_x"
+         ],
+         "peak_rss_mb": 235.17578125,
+         "vm_hwm_mb": 235.17578125
+        },
+        {
+         "pid": 3521259,
+         "role": "other",
+         "cmdline": [
+          "git",
+          "rev-parse",
+          "--path-format=absolute",
+          "--git-common-dir"
+         ],
+         "peak_rss_mb": 4.00390625,
+         "vm_hwm_mb": 4.00390625
+        },
+        {
+         "pid": 3521289,
+         "role": "sidecar",
+         "cmdline": [
+          "/home/james/GitHub/living-architecture.worktrees/egor__dev-2584-living-architecture-trmv-on-a-linked-rust/checker-spike/rust/pyrefly/target/release/checker-spike-pyrefly"
+         ],
+         "peak_rss_mb": 419.91796875,
+         "vm_hwm_mb": 419.91796875
+        }
+       ],
+       "peak_by_role": {
+        "other": 4.00390625,
+        "python": 235.17578125,
+        "sidecar": 419.91796875
+       },
+       "peak_total_mb": 654.91015625,
+       "samples": 221
+      },
+      "before": {
+       "loadavg": [
+        1.7568359375,
+        1.826171875,
+        2.39599609375
+       ],
+       "governor": "powersave"
+      },
+      "after": {
+       "loadavg": [
+        1.7763671875,
+        1.8291015625,
+        2.3935546875
+       ],
+       "governor": "powersave"
+      },
+      "stdout_lines": 0
+     },
+     {
+      "exit": 1,
+      "wall_s": 4.66,
+      "phases": {
+       "load": 0.0,
+       "resolve": 0.0,
+       "references": 0.65,
+       "rules": 0.84,
+       "conflicts": 0.7,
+       "blindspot-scan": 0.0,
+       "total": 4.13
+      },
+      "memory": {
+       "processes": [
+        {
+         "pid": 3521489,
+         "role": "python",
+         "cmdline": [
+          "/home/james/GitHub/living-architecture.worktrees/egor__dev-2584-living-architecture-trmv-on-a-linked-rust/python/.venv/bin/python",
+          "/home/james/GitHub/living-architecture.worktrees/egor__dev-2584-living-architecture-trmv-on-a-linked-rust/python/.venv/bin/trmv-refactor",
+          "--timings",
+          "--project",
+          ".",
+          "rename",
+          "--file",
+          "trmv/src/trmv/refactor/outcomes.py",
+          "--symbol",
+          "Outcome.finding",
+          "--new-name",
+          "finding_x"
+         ],
+         "peak_rss_mb": 235.18359375,
+         "vm_hwm_mb": 235.18359375
+        },
+        {
+         "pid": 3521493,
+         "role": "other",
+         "cmdline": [],
+         "peak_rss_mb": 0.0,
+         "vm_hwm_mb": 0.0
+        },
+        {
+         "pid": 3521494,
+         "role": "other",
+         "cmdline": [
+          "git",
+          "rev-parse",
+          "--path-format=absolute",
+          "--git-common-dir"
+         ],
+         "peak_rss_mb": 1.55078125,
+         "vm_hwm_mb": 1.55078125
+        },
+        {
+         "pid": 3521510,
+         "role": "sidecar",
+         "cmdline": [
+          "/home/james/GitHub/living-architecture.worktrees/egor__dev-2584-living-architecture-trmv-on-a-linked-rust/checker-spike/rust/pyrefly/target/release/checker-spike-pyrefly"
+         ],
+         "peak_rss_mb": 415.24609375,
+         "vm_hwm_mb": 415.24609375
+        },
+        {
+         "pid": 3521546,
+         "role": "python",
+         "cmdline": [
+          "/home/james/GitHub/living-architecture.worktrees/egor__dev-2584-living-architecture-trmv-on-a-linked-rust/python/./.venv/bin/python",
+          "-c",
+          "import sys\nif sys.path and sys.path[0] == '':\n    del sys.path[0]\nimport json, os, sysconfig\nplatform = sys.platform\nv = sys.version_info\nversion = '{}.{}.{}'.format(v.major, v.minor, v.micro)\nstdlib_paths = [p for p in [sysconfig.get_path('stdlib')] if p is not None]\nsite_package_path = [p for p in sys.path if p != '' and '.zip' not in p and not p.endswith('/lib-dynload') and p not in stdlib_paths]\ndistribution_urls = []\npyrefly_version = None\nfor path in sys.path:\n    try:\n        names = os.listdir(path)\n    except OSError:\n        continue\n    for name in names:\n        if name.lower().endswith(('.dist-info', '.egg-info')):\n            if pyrefly_version is None and name.lower().startswith('pyrefly-'):\n                metadata = 'METADATA' if name.lower().endswith('.dist-info') else 'PKG-INFO'\n                try:\n                    with open(os.path.join(path, name, metadata), encoding='utf-8') as f:\n                        pyrefly_version = next((line[len('Version:'):].strip() for line in f if line.startswith('Version:')), None)\n                except (OSError, ValueError):\n                    pass\n            try:\n                with open(os.path.join(path, name, 'direct_url.json'), encoding='utf-8') as f:\n                    distribution_url = json.load(f)\n            except (OSError, ValueError):\n                continue\n            if isinstance(distribution_url, dict):\n                distribution_urls.append(distribution_url)\nprint(json.dumps({'python_platform': platform, 'python_version': version, 'site_package_path': site_package_path, 'stdlib_paths': stdlib_paths, 'distribution_urls': distribution_urls, 'pyrefly_version': pyrefly_version}))\n"
+         ],
+         "peak_rss_mb": 14.06640625,
+         "vm_hwm_mb": 14.06640625
+        }
+       ],
+       "peak_by_role": {
+        "other": 1.55078125,
+        "python": 235.18359375,
+        "sidecar": 415.24609375
+       },
+       "peak_total_mb": 650.24609375,
+       "samples": 229
+      },
+      "before": {
+       "loadavg": [
+        1.7763671875,
+        1.8291015625,
+        2.3935546875
+       ],
+       "governor": "powersave"
+      },
+      "after": {
+       "loadavg": [
+        1.7138671875,
+        1.81494140625,
+        2.3857421875
+       ],
+       "governor": "powersave"
+      },
+      "stdout_lines": 0
+     },
+     {
+      "exit": 1,
+      "wall_s": 4.48,
+      "phases": {
+       "load": 0.0,
+       "resolve": 0.0,
+       "references": 0.61,
+       "rules": 0.82,
+       "conflicts": 0.71,
+       "blindspot-scan": 0.0,
+       "total": 3.95
+      },
+      "memory": {
+       "processes": [
+        {
+         "pid": 3521706,
+         "role": "python",
+         "cmdline": [
+          "/home/james/GitHub/living-architecture.worktrees/egor__dev-2584-living-architecture-trmv-on-a-linked-rust/python/.venv/bin/python",
+          "/home/james/GitHub/living-architecture.worktrees/egor__dev-2584-living-architecture-trmv-on-a-linked-rust/python/.venv/bin/trmv-refactor",
+          "--timings",
+          "--project",
+          ".",
+          "rename",
+          "--file",
+          "trmv/src/trmv/refactor/outcomes.py",
+          "--symbol",
+          "Outcome.finding",
+          "--new-name",
+          "finding_x"
+         ],
+         "peak_rss_mb": 235.12890625,
+         "vm_hwm_mb": 235.12890625
+        },
+        {
+         "pid": 3521728,
+         "role": "sidecar",
+         "cmdline": [
+          "/home/james/GitHub/living-architecture.worktrees/egor__dev-2584-living-architecture-trmv-on-a-linked-rust/checker-spike/rust/pyrefly/target/release/checker-spike-pyrefly"
+         ],
+         "peak_rss_mb": 395.734375,
+         "vm_hwm_mb": 395.734375
+        },
+        {
+         "pid": 3521764,
+         "role": "python",
+         "cmdline": [
+          "/home/james/GitHub/living-architecture.worktrees/egor__dev-2584-living-architecture-trmv-on-a-linked-rust/python/./.venv/bin/python",
+          "-c",
+          "import sys\nif sys.path and sys.path[0] == '':\n    del sys.path[0]\nimport json, os, sysconfig\nplatform = sys.platform\nv = sys.version_info\nversion = '{}.{}.{}'.format(v.major, v.minor, v.micro)\nstdlib_paths = [p for p in [sysconfig.get_path('stdlib')] if p is not None]\nsite_package_path = [p for p in sys.path if p != '' and '.zip' not in p and not p.endswith('/lib-dynload') and p not in stdlib_paths]\ndistribution_urls = []\npyrefly_version = None\nfor path in sys.path:\n    try:\n        names = os.listdir(path)\n    except OSError:\n        continue\n    for name in names:\n        if name.lower().endswith(('.dist-info', '.egg-info')):\n            if pyrefly_version is None and name.lower().startswith('pyrefly-'):\n                metadata = 'METADATA' if name.lower().endswith('.dist-info') else 'PKG-INFO'\n                try:\n                    with open(os.path.join(path, name, metadata), encoding='utf-8') as f:\n                        pyrefly_version = next((line[len('Version:'):].strip() for line in f if line.startswith('Version:')), None)\n                except (OSError, ValueError):\n                    pass\n            try:\n                with open(os.path.join(path, name, 'direct_url.json'), encoding='utf-8') as f:\n                    distribution_url = json.load(f)\n            except (OSError, ValueError):\n                continue\n            if isinstance(distribution_url, dict):\n                distribution_urls.append(distribution_url)\nprint(json.dumps({'python_platform': platform, 'python_version': version, 'site_package_path': site_package_path, 'stdlib_paths': stdlib_paths, 'distribution_urls': distribution_urls, 'pyrefly_version': pyrefly_version}))\n"
+         ],
+         "peak_rss_mb": 11.94140625,
+         "vm_hwm_mb": 11.94140625
+        }
+       ],
+       "peak_by_role": {
+        "other": 1.06640625,
+        "python": 235.12890625,
+        "sidecar": 395.734375
+       },
+       "peak_total_mb": 630.6796875,
+       "samples": 219
+      },
+      "before": {
+       "loadavg": [
+        1.73681640625,
+        1.818359375,
+        2.38330078125
+       ],
+       "governor": "powersave"
+      },
+      "after": {
+       "loadavg": [
+        1.75830078125,
+        1.82177734375,
+        2.380859375
+       ],
+       "governor": "powersave"
+      },
+      "stdout_lines": 0
+     }
+    ]
+   },
+   "cache-hit": {
+    "median": {
+     "runs": 3,
+     "wall_s": 2.8,
+     "phases": {
+      "blindspot-scan": 0.0,
+      "conflicts": 0.7,
+      "references": 0.03,
+      "resolve": 0.0,
+      "rules": 0.79,
+      "total": 2.27
+     },
+     "peak_mb_by_role": {
+      "other": 1.1,
+      "python": 206.5
+     },
+     "peak_total_mb": 206.5,
+     "loadavg_before": [
+      1.7763671875,
+      1.7138671875,
+      1.75830078125
+     ]
+    },
+    "split": {
+     "total": 2.27,
+     "removable": 0.03,
+     "gate": 0.0,
+     "not_removable": 2.24
+    },
+    "each": [
+     {
+      "exit": 1,
+      "wall_s": 2.76,
+      "phases": {
+       "resolve": 0.0,
+       "references": 0.03,
+       "rules": 0.79,
+       "conflicts": 0.7,
+       "blindspot-scan": 0.0,
+       "total": 2.24
+      },
+      "memory": {
+       "processes": [
+        {
+         "pid": 3521401,
+         "role": "python",
+         "cmdline": [
+          "/home/james/GitHub/living-architecture.worktrees/egor__dev-2584-living-architecture-trmv-on-a-linked-rust/python/.venv/bin/python",
+          "/home/james/GitHub/living-architecture.worktrees/egor__dev-2584-living-architecture-trmv-on-a-linked-rust/python/.venv/bin/trmv-refactor",
+          "--timings",
+          "--project",
+          ".",
+          "rename",
+          "--file",
+          "trmv/src/trmv/refactor/outcomes.py",
+          "--symbol",
+          "Outcome.finding",
+          "--new-name",
+          "finding_x"
+         ],
+         "peak_rss_mb": 206.2265625,
+         "vm_hwm_mb": 206.2265625
+        }
+       ],
+       "peak_by_role": {
+        "other": 1.09765625,
+        "python": 206.2265625
+       },
+       "peak_total_mb": 206.2265625,
+       "samples": 136
+      },
+      "before": {
+       "loadavg": [
+        1.7763671875,
+        1.8291015625,
+        2.3935546875
+       ],
+       "governor": "powersave"
+      },
+      "after": {
+       "loadavg": [
+        1.7763671875,
+        1.8291015625,
+        2.3935546875
+       ],
+       "governor": "powersave"
+      },
+      "stdout_lines": 0
+     },
+     {
+      "exit": 1,
+      "wall_s": 2.82,
+      "phases": {
+       "resolve": 0.0,
+       "references": 0.03,
+       "rules": 0.81,
+       "conflicts": 0.7,
+       "blindspot-scan": 0.0,
+       "total": 2.28
+      },
+      "memory": {
+       "processes": [
+        {
+         "pid": 3521640,
+         "role": "python",
+         "cmdline": [
+          "/home/james/GitHub/living-architecture.worktrees/egor__dev-2584-living-architecture-trmv-on-a-linked-rust/python/.venv/bin/python",
+          "/home/james/GitHub/living-architecture.worktrees/egor__dev-2584-living-architecture-trmv-on-a-linked-rust/python/.venv/bin/trmv-refactor",
+          "--timings",
+          "--project",
+          ".",
+          "rename",
+          "--file",
+          "trmv/src/trmv/refactor/outcomes.py",
+          "--symbol",
+          "Outcome.finding",
+          "--new-name",
+          "finding_x"
+         ],
+         "peak_rss_mb": 206.46875,
+         "vm_hwm_mb": 206.46875
+        }
+       ],
+       "peak_by_role": {
+        "other": 0.9296875,
+        "python": 206.46875
+       },
+       "peak_total_mb": 206.46875,
+       "samples": 139
+      },
+      "before": {
+       "loadavg": [
+        1.7138671875,
+        1.81494140625,
+        2.3857421875
+       ],
+       "governor": "powersave"
+      },
+      "after": {
+       "loadavg": [
+        1.73681640625,
+        1.818359375,
+        2.38330078125
+       ],
+       "governor": "powersave"
+      },
+      "stdout_lines": 0
+     },
+     {
+      "exit": 1,
+      "wall_s": 2.8,
+      "phases": {
+       "resolve": 0.0,
+       "references": 0.03,
+       "rules": 0.79,
+       "conflicts": 0.7,
+       "blindspot-scan": 0.0,
+       "total": 2.27
+      },
+      "memory": {
+       "processes": [
+        {
+         "pid": 3521829,
+         "role": "python",
+         "cmdline": [
+          "/home/james/GitHub/living-architecture.worktrees/egor__dev-2584-living-architecture-trmv-on-a-linked-rust/python/.venv/bin/python",
+          "/home/james/GitHub/living-architecture.worktrees/egor__dev-2584-living-architecture-trmv-on-a-linked-rust/python/.venv/bin/trmv-refactor",
+          "--timings",
+          "--project",
+          ".",
+          "rename",
+          "--file",
+          "trmv/src/trmv/refactor/outcomes.py",
+          "--symbol",
+          "Outcome.finding",
+          "--new-name",
+          "finding_x"
+         ],
+         "peak_rss_mb": 206.8359375,
+         "vm_hwm_mb": 206.8359375
+        }
+       ],
+       "peak_by_role": {
+        "other": 1.09765625,
+        "python": 206.8359375
+       },
+       "peak_total_mb": 206.8359375,
+       "samples": 138
+      },
+      "before": {
+       "loadavg": [
+        1.75830078125,
+        1.82177734375,
+        2.380859375
+       ],
+       "governor": "powersave"
+      },
+      "after": {
+       "loadavg": [
+        1.75830078125,
+        1.82177734375,
+        2.380859375
+       ],
+       "governor": "powersave"
+      },
+      "stdout_lines": 0
+     }
+    ]
+   }
+  }
+ }
+}
