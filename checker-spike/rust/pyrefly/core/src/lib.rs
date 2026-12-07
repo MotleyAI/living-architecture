@@ -8,7 +8,9 @@ use std::path::{Path, PathBuf};
 use std::sync::Arc;
 
 use checker_spike_contract::{Core, Info};
-use pyrefly::commands::config_finder::default_config_finder;
+use clap::Parser as _;
+use pyrefly::commands::config_finder::default_config_finder_with_overrides;
+use pyrefly_config::args::ConfigOverrideArgs;
 use pyrefly::lsp::module_helpers::to_real_path;
 use pyrefly::state::load::FileContents;
 use pyrefly::state::require::Require;
@@ -134,7 +136,10 @@ impl PyreflyCore {
 
 impl Core for PyreflyCore {
     fn initialize(workspace: &str) -> Result<(Self, Info), String> {
-        let state = State::new(default_config_finder(None), ThreadCount::default());
+        // Without a Pyrefly config of its own, Pyrefly checks with its lenient `basic` preset (no Literal mismatch,
+        // no missing attribute); a migrated basedpyright section and the gate both check fully: preset `default`.
+        let overrides = ConfigOverrideArgs::try_parse_from(["pyrefly", "--preset", "default"]).map_err(|e| e.to_string())?;
+        let state = State::new(default_config_finder_with_overrides(overrides, false, None), ThreadCount::default());
         let info = Info { checker: CHECKER.to_owned(), version: VERSION.to_owned(), revision: REVISION.to_owned() };
         Ok((PyreflyCore { workspace: PathBuf::from(workspace), state, handles: HashMap::new() }, info))
     }

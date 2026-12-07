@@ -375,10 +375,12 @@ impl<'t, 'a> Exporter<'t, 'a> {
             Some((Site::Keyword(Some(call)), _)) => Some((call.func.range(), keyword_at(call, offset)?)),
             _ => None,
         });
-        let items = match keyword {
+        let mut items = match keyword {
             Some((callee, name)) => self.keyword_declarations(handle, callee, &name),
             None => self.definition_items(handle, offset),
         };
+        // An import Pyrefly cannot resolve ends at its own binding; basedpyright's definition is then empty.
+        items.retain(|(module, range)| !self.is_import_alias(module, *range));
         let found: Vec<Value> = items.iter().filter_map(|(m, r)| location(m, *r)).collect();
         self.definitions.insert(key, found.clone());
         found
@@ -461,6 +463,32 @@ impl<'t, 'a> Exporter<'t, 'a> {
         }
     }
 
+    /// The first field named `name` along `class`'s MRO, by its declaration.
+    fn field_declaration(&mut self, handle: &Handle, class: &Class, name: &str) -> Option<(Module, TextRange)> {
+        let env = self.transaction.type_env(handle);
+        let field_name = ruff_python_ast::name::Name::new(name);
+        for ancestor in self.mro(handle, class) {
+            let fields = self.transaction.get_class_fields(handle, &ancestor)?;
+            if let Some(range) = fields.field_decl_range(&field_name) {
+                return Some((ancestor.module(&env).clone(), range));
+            }
+        }
+        None
+    }
+
+    /// Whether `range` is the name an import statement binds (`from m import x`, `import a as b`).
+    fn is_import_alias(&mut self, module: &Module, range: TextRange) -> bool {
+        let Some(path) = path_of(module) else { return false };
+        let Some(ast) = self.ast(&self.handle(Path::new(&path))) else { return false };
+        let root = AnyNodeRef::from(&*ast);
+        if range.is_empty() || !root.range().contains_range(range) {
+            return false;
+        }
+        let ancestors: Vec<AnyNodeRef> = covering_node(root, range).ancestors().collect();
+        matches!((ancestors.first(), ancestors.get(1)),
+            (Some(AnyNodeRef::Identifier(id)), Some(AnyNodeRef::Alias(_))) if id.range == range)
+    }
+
     /// The `def` whose name spans `name_range` in `module`.
     fn def_at(&mut self, module: &Module, name_range: TextRange) -> Option<ast::StmtFunctionDef> {
         let path = path_of(module)?;
@@ -486,9 +514,15 @@ impl<'t, 'a> Exporter<'t, 'a> {
                     let Some(def) = self.def_at(&module, range) else { continue };
                     let parameters = &def.parameters;
                     let named = parameters.iter_non_variadic_params().find(|p| p.parameter.name.as_str() == name);
-                    match (named, &parameters.kwarg) {
-                        (Some(p), _) => out.push((module, p.parameter.name.range)),
-                        (None, Some(_)) => out.push((module, def.name.range)),
+                    // A constructor taking `**data` (pydantic's) fills the class's field of that name.
+                    let field = match (&named, &ty) {
+                        (None, Type::ClassDef(class)) => self.field_declaration(handle, class, name),
+                        _ => None,
+                    };
+                    match (named, field, &parameters.kwarg) {
+                        (Some(p), _, _) => out.push((module, p.parameter.name.range)),
+                        (None, Some(field), _) => out.push(field),
+                        (None, None, Some(_)) => out.push((module, def.name.range)),
                         _ => {}
                     }
                 }
@@ -671,7 +705,11 @@ impl<'t, 'a> Exporter<'t, 'a> {
 
     fn is_user_path(&self, path: &Path) -> bool {
         path.starts_with(self.workspace)
-            && !path.components().any(|c| matches!(c.as_os_str().to_str(), Some(".venv" | "site-packages")))
+            && !path.components().any(|c| {
+                c.as_os_str().to_str().is_some_and(|c| {
+                    matches!(c, ".venv" | "site-packages") || c.starts_with("pyrefly_bundled_typeshed")
+                })
+            })
     }
 
     fn class_facts(&mut self, handle: &Handle, offset: TextSize) -> Value {

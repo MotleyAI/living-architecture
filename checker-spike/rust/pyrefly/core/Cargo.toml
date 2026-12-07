@@ -19,3 +19,4 @@ ruff_text_size.workspace = true
 starlark_map.workspace = true
 lsp_types.workspace = true
 pyrefly_config.workspace = true
+clap = { version = "4", features = ["derive"] }

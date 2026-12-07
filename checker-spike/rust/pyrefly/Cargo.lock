@@ -2136,6 +2136,7 @@ name = "pyrefly-core"
 version = "0.0.0"
 dependencies = [
  "checker-spike-contract",
+ "clap",
  "gen-lsp-types",
  "pyrefly",
  "pyrefly_build",
