@@ -114,7 +114,8 @@ def corpus_case(case_dir: Path, variant: runner.Variant, run_id: str, scratch: P
         root = base / "basedpyright"
         reference, transcript = _case_output(case_dir, variant, root, "basedpyright")
         recorded = read_transcript(transcript)
-        shutil.copy(transcript, base / transcript.name)
+        if transcript.exists():
+            shutil.copy(transcript, base / transcript.name)
         out["basedpyright"] = {"exit": reference.exit, "sessions": len(recorded.sessions),
                                "calls": sum(len(s.calls) for s in recorded.sessions)}
         for core in CORES:

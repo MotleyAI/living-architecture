@@ -95,7 +95,8 @@ impl PyreflyCore {
         let mut out = Vec::new();
         let collected = transaction.get_errors([&handle]).collect_errors();
         for error in collected.ordinary.iter().chain(&collected.hints).chain(&collected.directives) {
-            if error.path() != module.path() {
+            // trmv's Literal probe calls `reveal_type` unimported, which basedpyright accepts.
+            if error.path() != module.path() || error.error_kind().to_name() == "unimported-directive" {
                 continue;
             }
             let severity = match error.severity() {

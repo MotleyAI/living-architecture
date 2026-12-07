@@ -63,6 +63,10 @@ impl TyCore {
                 continue;
             }
             let Some(range) = span.range() else { continue };
+            // trmv's Literal probe calls `reveal_type` unimported, which basedpyright accepts.
+            if diagnostic.id().as_str() == "undefined-reveal" {
+                continue;
+            }
             let severity = match diagnostic.severity() {
                 Severity::Hint => 4,
                 Severity::Info => 3,

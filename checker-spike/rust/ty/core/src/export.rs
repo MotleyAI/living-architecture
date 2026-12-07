@@ -232,7 +232,20 @@ impl<'db> Exporter<'db> {
     }
 
     fn locations(&self, targets: impl IntoIterator<Item = (File, TextRange)>) -> Vec<Value> {
-        targets.into_iter().filter_map(|(file, range)| location(self.db, file, range)).collect()
+        targets.into_iter().filter_map(|(file, range)| location(self.db, file, self.name_range(file, range))).collect()
+    }
+
+    /// A target's name span: an attribute target (`self.x`) narrowed to its last name, as the contract's
+    /// declarations are the name a declaration binds.
+    fn name_range(&self, file: File, range: TextRange) -> TextRange {
+        let text = ruff_db::source::source_text(self.db, file);
+        let Some(slice) = text.as_str().get(range.start().to_usize()..range.end().to_usize()) else { return range };
+        match slice.rfind('.') {
+            Some(dot) if slice[dot + 1..].chars().all(|c| c.is_alphanumeric() || c == '_') && dot + 1 < slice.len() => {
+                TextRange::new(range.start() + TextSize::try_from(dot + 1).unwrap_or_default(), range.end())
+            }
+            _ => range,
+        }
     }
 
     /// The definitions at `offset`, as the definition request finds them.
@@ -240,9 +253,23 @@ impl<'db> Exporter<'db> {
         if let Some(found) = self.definitions.get(&(file, offset)) {
             return found.clone();
         }
-        let targets = ty_ide::goto_definition(self.db, self.pf(file), offset)
+        let mut targets = ty_ide::goto_definition(self.db, self.pf(file), offset)
             .map(|found| found.into_iter().map(|t| (t.file(), t.focus_range())).collect::<Vec<_>>())
             .unwrap_or_default();
+        // ty maps a library stub to its source; basedpyright's definitions stay in the stub, as ty's declarations do.
+        if targets.iter().any(|(f, _)| !self.is_user_file(*f) && !self.is_stub(*f)) {
+            targets = ty_ide::goto_declaration(self.db, self.pf(file), offset)
+                .map(|found| found.into_iter().map(|t| (t.file(), t.focus_range())).collect::<Vec<_>>())
+                .unwrap_or(targets);
+        }
+        // At a callee, ty adds the `__call__` overloads of a called instance; the definition is the name's own.
+        let callee = matches!(site_at(&self.parsed(file), offset), Some((_, Some(_))));
+        if callee {
+            targets.retain(|(f, range)| {
+                let text = ruff_db::source::source_text(self.db, *f);
+                text.as_str().get(range.start().to_usize()..range.end().to_usize()) != Some("__call__")
+            });
+        }
         let found = self.locations(targets);
         self.definitions.insert((file, offset), found.clone());
         found
@@ -458,6 +485,14 @@ impl<'db> Exporter<'db> {
             })
             .collect();
         json!({"alternatives": alternatives, "callee": self.expr_verdict(&model, &call.func)})
+    }
+
+    fn is_stub(&self, file: File) -> bool {
+        match file.path(self.db) {
+            FilePath::System(path) => path.extension() == Some("pyi"),
+            FilePath::Vendored(_) => true,
+            FilePath::SystemVirtual(_) => false,
+        }
     }
 
     fn is_user_file(&self, file: File) -> bool {
