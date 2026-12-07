@@ -36,7 +36,7 @@
 
 ## 3. Harness (pr-implement)
 
-- [ ] 3.1 Contract crate and sidecar protocol; shim with the import hook; recorder and replayer; comparer; sampler;
+- [x] 3.1 Contract crate and sidecar protocol; shim with the import hook; recorder and replayer; comparer; sampler;
   runners for items 1, 3, 4, 6, 11. Verify section 2's shim, error, recorder, cache, comparer and measurement tests pass
   (the core-specific tests pass with section 5).
 
@@ -94,6 +94,6 @@
 - [x] 7.3 Item 10: the chosen candidate's gaps, cadence and stability statement. Deliverable: the item 10 comment.
 - [x] 7.4 Item 11: warm mode on the chosen core (regimes c and d, idle memory, many changed files, file watcher need,
   silent staleness and detection). Deliverable: `results/warm.json` and the item 11 comment.
-- [ ] 7.5 README: setup, layout, how to reproduce every result. Verify each reproduce command runs.
+- [x] 7.5 README: setup, layout, how to reproduce every result. Verify each reproduce command runs.
 - [ ] 7.6 Checkpoint 3: ask the user the issue's five decisions with the numbers; post them as a decisions comment on
   DEV-2584. Verify the comment exists.
