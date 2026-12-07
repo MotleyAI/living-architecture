@@ -13,6 +13,7 @@ use pyrefly_python::module::Module;
 use pyrefly_python::module_name::{ModuleName, ModuleNameWithKind};
 use pyrefly_python::module_path::ModulePath;
 use pyrefly_types::callable::{Param, Params};
+use pyrefly_types::class::Class;
 use pyrefly_types::types::{AnyStyle, BoundMethodType, OverloadType, Type};
 use ruff_python_ast::find_node::covering_node;
 use ruff_python_ast::visitor::source_order::{self, SourceOrderVisitor};
@@ -370,10 +371,131 @@ impl<'t, 'a> Exporter<'t, 'a> {
         if let Some(found) = self.definitions.get(&key) {
             return found.clone();
         }
-        let found: Vec<Value> =
-            self.definition_items(handle, offset).iter().filter_map(|(m, r)| location(m, *r)).collect();
+        let keyword = self.ast(handle).and_then(|ast| match site_at(&ast, offset) {
+            Some((Site::Keyword(Some(call)), _)) => Some((call.func.range(), keyword_at(call, offset)?)),
+            _ => None,
+        });
+        let items = match keyword {
+            Some((callee, name)) => self.keyword_declarations(handle, callee, &name),
+            None => self.definition_items(handle, offset),
+        };
+        let found: Vec<Value> = items.iter().filter_map(|(m, r)| location(m, *r)).collect();
         self.definitions.insert(key, found.clone());
         found
+    }
+
+    /// `class` and its ancestors in MRO order, `object` left out.
+    fn mro(&mut self, handle: &Handle, class: &Class) -> Vec<Class> {
+        let env = self.transaction.type_env(handle);
+        let Some(path) = path_of(class.module(&env)) else { return vec![class.clone()] };
+        let class_handle = self.handle(Path::new(&path));
+        let Some(solutions) = self.transaction.get_solutions(&class_handle) else { return vec![class.clone()] };
+        let mut out = vec![class.clone()];
+        if let Some(mro) = solutions.get_hashed_opt(Hashed::new(&KeyClassMro(class.index()))) {
+            out.extend(mro.ancestors_no_object().iter().map(|c| c.class_object().clone()));
+        }
+        out
+    }
+
+    /// The `def`s (module, name range) a callee type calls: functions, overloads, bound methods, union members, a
+    /// class's `__init__` and an instance's `__call__`; a dataclass field standing for a synthesized parameter is
+    /// returned as `Err` with its declaration.
+    fn callee_defs(&mut self, handle: &Handle, ty: &Type, keyword: &str, out: &mut Vec<Result<(Module, TextRange), (Module, TextRange)>>) {
+        let mut function = |f: &pyrefly_types::function::Function, out: &mut Vec<_>| {
+            if let Some(id) = f.metadata.kind.as_func_def_id() {
+                out.push(Ok((id.qname.module().clone(), id.qname.range())));
+            }
+        };
+        match ty {
+            Type::Function(f) => function(f, out),
+            Type::BoundMethod(method) => match &method.func {
+                BoundMethodType::Function(f) => function(f, out),
+                BoundMethodType::Forall(forall) => function(&forall.body, out),
+                BoundMethodType::Overload(o) => self.callee_defs(handle, &Type::Overload(o.clone()), keyword, out),
+            },
+            Type::Overload(o) => {
+                for signature in o.signatures.iter() {
+                    match signature {
+                        OverloadType::Function(f) => function(f, out),
+                        OverloadType::Forall(forall) => function(&forall.body, out),
+                    }
+                }
+            }
+            Type::Union(union) => {
+                for member in union.members.clone() {
+                    self.callee_defs(handle, &member, keyword, out);
+                }
+            }
+            Type::ClassDef(class) => self.member_defs(handle, class, "__init__", Some(keyword), out),
+            Type::ClassType(instance) => {
+                let class = instance.class_object().clone();
+                self.member_defs(handle, &class, "__call__", None, out);
+            }
+            _ => {}
+        }
+    }
+
+    /// The first `def` of `member` along `class`'s MRO; without one, the first field named `field`.
+    fn member_defs(&mut self, handle: &Handle, class: &Class, member: &str, field: Option<&str>,
+                   out: &mut Vec<Result<(Module, TextRange), (Module, TextRange)>>) {
+        let env = self.transaction.type_env(handle);
+        let classes = self.mro(handle, class);
+        let member_name = ruff_python_ast::name::Name::new(member);
+        for ancestor in &classes {
+            let Some(fields) = self.transaction.get_class_fields(handle, ancestor) else { continue };
+            let Some(range) = fields.field_decl_range(&member_name) else { continue };
+            let module = ancestor.module(&env).clone();
+            if self.def_at(&module, range).is_some() {
+                out.push(Ok((module, range)));
+                return;
+            }
+        }
+        let Some(field) = field else { return };
+        let field_name = ruff_python_ast::name::Name::new(field);
+        for ancestor in &classes {
+            let Some(fields) = self.transaction.get_class_fields(handle, ancestor) else { continue };
+            if let Some(range) = fields.field_decl_range(&field_name) {
+                out.push(Err((ancestor.module(&env).clone(), range)));
+                return;
+            }
+        }
+    }
+
+    /// The `def` whose name spans `name_range` in `module`.
+    fn def_at(&mut self, module: &Module, name_range: TextRange) -> Option<ast::StmtFunctionDef> {
+        let path = path_of(module)?;
+        let ast = self.ast(&self.handle(Path::new(&path)))?;
+        let covering = covering_node(AnyNodeRef::from(&*ast), name_range);
+        covering.ancestors().find_map(|n| match n {
+            AnyNodeRef::StmtFunctionDef(f) if f.name.range == name_range => Some(f.clone()),
+            _ => None,
+        })
+    }
+
+    /// The declarations of a call's keyword `name`, from the callee's types: the parameter it binds in each `def`
+    /// called (the `**kwargs` parameter when no other matches), or the dataclass field it fills.
+    fn keyword_declarations(&mut self, handle: &Handle, callee: TextRange, name: &str) -> Vec<(Module, TextRange)> {
+        let Some(ty) = self.expr_type(handle, callee) else { return vec![] };
+        let mut defs = Vec::new();
+        self.callee_defs(handle, &ty, name, &mut defs);
+        let mut out = Vec::new();
+        for found in defs {
+            match found {
+                Err(field) => out.push(field),
+                Ok((module, range)) => {
+                    let Some(def) = self.def_at(&module, range) else { continue };
+                    let parameters = &def.parameters;
+                    let named = parameters.iter_non_variadic_params().find(|p| p.parameter.name.as_str() == name);
+                    match (named, &parameters.kwarg) {
+                        (Some(p), _) => out.push((module, p.parameter.name.range)),
+                        (None, Some(kwarg)) => out.push((module, kwarg.name.range)),
+                        _ => {}
+                    }
+                }
+            }
+        }
+        out.dedup();
+        out
     }
 
     fn type_definition(&self, handle: &Handle, offset: TextSize) -> Vec<Value> {
@@ -740,4 +862,12 @@ fn follow_names(expr: &Expr, out: &mut Vec<TextSize>) {
         }
     }
     Visit { out }.visit_expr(expr);
+}
+
+/// The keyword name of `call`'s argument starting at `offset`.
+fn keyword_at(call: &ast::ExprCall, offset: TextSize) -> Option<String> {
+    call.arguments
+        .keywords
+        .iter()
+        .find_map(|k| k.arg.as_ref().filter(|a| a.start() == offset).map(|a| a.to_string()))
 }
