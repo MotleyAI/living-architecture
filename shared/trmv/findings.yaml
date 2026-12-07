@@ -116,6 +116,8 @@ findings:
   refactor.ambiguous-module: '{module} names more than one file ({paths}), so nothing was refactored'
   refactor.unencodable: '{path} cannot hold its new text in its encoding {encoding}, so nothing was refactored'
   refactor.resolution-changed: '{path}:{line}: {name} would not resolve as it does now, so nothing was refactored; move it by hand'
+  refactor.import-cycle: '{path}:{line}: this import closes the import cycle {cycle}, so nothing was refactored; move it by hand'
+  refactor.import-cycle-at-load: '{path}:{line}: this import closes the import cycle {cycle}, and {at} runs code at load, so nothing was refactored; move it by hand'
   refactor.source-missing: 'source does not exist: {path}'
   refactor.mixed-languages: '{path} holds sources of more than one language: {languages}'
   refactor.name-conflict: '{name} already names something else at {path}:{line}, so nothing was refactored'

@@ -131,10 +131,12 @@ function probedTexts(probes: Probe[]): { texts: Map<string, string>; at: Map<Pro
 /** The language service's edits for renaming `from` (a file or directory) to `to`. */
 function serviceEdits(services: Iterable<TS.LanguageService>, from: string, to: string): Edit[] {
   const format = ts().getDefaultFormatCodeSettings('\n');
-  return [...services].flatMap((service) =>
+  return [...services].flatMap((service, i) =>
     service
       .getEditsForFileRename(from, to, format, FORMAT)
-      .flatMap((change) => change.textChanges.map((t) => ({ path: change.fileName, start: t.span.start, length: t.span.length, newText: t.newText }))),
+      .flatMap((change) =>
+        change.textChanges.map((t) => ({ path: change.fileName, start: t.span.start, length: t.span.length, newText: t.newText, project: String(i) })),
+      ),
   );
 }
 

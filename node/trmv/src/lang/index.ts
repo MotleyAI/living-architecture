@@ -22,7 +22,9 @@ export {
   tscCounts,
 } from './tsc.js';
 export { canonical, DECLARATION_RE, posix, stripSourceExtension } from './files.js';
+export { firstUnsafeStatement } from './load-safety.js';
 export { loadProjectsFrom, owner, type Project, type Projects } from './projects.js';
+export { importTimeSpecifiers } from './specifiers.js';
 export { ts } from './ts.js';
 export { LangError, type ModuleImports, type TsLayout, type UnitStatus } from './types.js';
 

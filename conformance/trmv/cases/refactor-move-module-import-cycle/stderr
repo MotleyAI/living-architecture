@@ -1,0 +1,4 @@
+[resolve]
+[checks]
+[references]
+pkg/x.py:1: this import closes the import cycle pkg/x.py -> pkg/b/__init__.py -> pkg/x.py, so nothing was refactored; move it by hand

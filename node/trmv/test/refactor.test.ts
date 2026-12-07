@@ -5,6 +5,8 @@ import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { message } from '../src/contract/index.js';
+import { applyEdits } from '../src/refactor/edits.js';
+import { refuseNewCycles } from '../src/refactor/import-cycles.js';
 import { mergeEdits, RefactorError, unifiedDiff } from '../src/refactor/index.js';
 import { Refactor } from '../src/refactor/session.js';
 import { writeAll } from '../src/refactor/writer.js';
@@ -60,22 +62,48 @@ describe('diff.yaml', () => {
 });
 
 describe('mergeEdits', () => {
-  const edit = (start: number, newText: string, length = 3) => ({ path: 'src/a.ts', start, length, newText });
+  const edit = (start: number, newText: string, length = 3, project = 'p1') => ({ path: 'src/a.ts', start, length, newText, project });
+  const insert = (newText: string, project = 'p1') => edit(0, newText, 0, project);
 
   it('keeps one copy of identical edits from two projects', () => {
-    expect(mergeEdits([edit(0, 'bar'), edit(10, 'bar'), edit(0, 'bar')])).toEqual(
+    expect(mergeEdits([edit(0, 'bar'), edit(10, 'bar'), edit(0, 'bar', 3, 'p2')])).toEqual(
       new Map([['src/a.ts', [edit(0, 'bar'), edit(10, 'bar')]]]),
     );
   });
 
   it('refuses differing edits to one span', () => {
-    const edits = [edit(0, 'bar'), edit(0, 'baz')];
+    const edits = [edit(0, 'bar'), edit(0, 'baz', 3, 'p2')];
     expect(() => mergeEdits(edits)).toThrow(new RefactorError('projects disagree on an edit in src/a.ts'));
   });
 
   it('refuses overlapping spans', () => {
-    const edits = [edit(0, 'bar', 5), edit(2, 'baz')];
+    const edits = [edit(0, 'bar', 5), edit(2, 'baz', 3, 'p2')];
     expect(() => mergeEdits(edits)).toThrow(RefactorError);
+  });
+
+  it("keeps one project's inserts at one offset in its order", () => {
+    const merged = mergeEdits([insert('import { f } from "./f";\n'), insert('export ')]);
+    expect(merged).toEqual(new Map([['src/a.ts', [insert('import { f } from "./f";\n'), insert('export ')]]]));
+    expect(applyEdits("const SEP = ',';\n", merged.get('src/a.ts') ?? [])).toBe(`import { f } from "./f";\nexport const SEP = ',';\n`);
+  });
+
+  it("orders one project's edits by offset", () => {
+    expect(mergeEdits([edit(10, 'x'), edit(0, 'y')])).toEqual(new Map([['src/a.ts', [edit(0, 'y'), edit(10, 'x')]]]));
+  });
+
+  it('keeps one copy of the same inserts at one offset from two projects', () => {
+    const edits = [insert('a'), insert('b'), insert('a', 'p2'), insert('b', 'p2')];
+    expect(mergeEdits(edits)).toEqual(new Map([['src/a.ts', [insert('a'), insert('b')]]]));
+  });
+
+  it('refuses two projects inserting the same texts at one offset in a different order', () => {
+    const edits = [insert('a'), insert('b'), insert('b', 'p2'), insert('a', 'p2')];
+    expect(() => mergeEdits(edits)).toThrow(new RefactorError('projects disagree on an edit in src/a.ts'));
+  });
+
+  it('refuses two projects inserting differently at one offset', () => {
+    const edits = [insert('a'), insert('b', 'p2')];
+    expect(() => mergeEdits(edits)).toThrow(new RefactorError('projects disagree on an edit in src/a.ts'));
   });
 });
 
@@ -169,6 +197,54 @@ describe('writeAll', () => {
       chmodSync(locked, 0o755);
     }
     expect([readFileSync(written, 'utf8'), statSync(written).mode & 0o7777, readFileSync(from, 'utf8')]).toEqual(['a\n', 0o755, 'b\n']);
+  });
+});
+
+describe('refuseNewCycles', () => {
+  it('reports each of two same-name imports on one line that close cycles', () => {
+    const root = tsProject({
+      'src/a.ts': 'export const k = 1;\n',
+      'src/b.ts': "import { k } from './a';\nexport const v = k;\n",
+      'src/c.ts': "import { k } from './a';\nexport const v = k;\n",
+    });
+    const file = join(root, 'src/a.ts');
+    const edits = new Map([[file, [{ path: file, start: 0, length: 0, newText: "import { v } from './b'; import { v as w } from './c';\n" }]]]);
+    const r = new Refactor({ project: root, apply: false, subcommand: 'move-symbol' });
+    expect(() => refuseNewCycles(r, edits, [])).toThrow(
+      [
+        message('refactor.import-cycle-at-load', { path: 'src/a.ts', line: 1, cycle: 'src/a.ts -> src/b.ts -> src/a.ts', at: 'src/b.ts:2' }),
+        message('refactor.import-cycle-at-load', { path: 'src/a.ts', line: 1, cycle: 'src/a.ts -> src/c.ts -> src/a.ts', at: 'src/b.ts:2' }),
+      ].join('\n'),
+    );
+  });
+
+  // A tsconfig the check cannot load could hide an edge closing a cycle, so the move is refused.
+  it("refuses when another directory's tsconfig.json is malformed", () => {
+    const root = tsProject({
+      'src/a.ts': 'export const k = 1;\n',
+      'other/tsconfig.json': '{ not json',
+      'other/o.ts': 'export const o = 1;\n',
+    });
+    const file = join(root, 'src/a.ts');
+    const edits = new Map([[file, [{ path: file, start: 0, length: 0, newText: '// edited\n' }]]]);
+    const r = new Refactor({ project: root, apply: false, subcommand: 'move-symbol' });
+    expect(() => refuseNewCycles(r, edits, [])).toThrow(new RefactorError("other/tsconfig.json: ',' expected."));
+  });
+
+  it("checks an unedited file's import that the move resolves to a new file", () => {
+    const root = tsProject({
+      'src/main.ts': "import { v } from './x';\nexport const m = v;\n",
+      'src/x/index.ts': 'export const v = 1;\n',
+      'src/staging/x.ts': "import { m } from '../main';\nexport const v = m;\n",
+    });
+    const moved = join(root, 'src/staging/x.ts');
+    const start = readFileSync(moved, 'utf8').indexOf('../main');
+    const edits = new Map([[moved, [{ path: moved, start, length: '../main'.length, newText: './main' }]]]);
+    const r = new Refactor({ project: root, apply: false, subcommand: 'move-module' });
+    const moves: [string, string][] = [[moved, join(root, 'src/x.ts')]];
+    expect(() => refuseNewCycles(r, edits, moves)).toThrow(
+      message('refactor.import-cycle-at-load', { path: 'src/main.ts', line: 1, cycle: 'src/main.ts -> src/x.ts -> src/main.ts', at: 'src/main.ts:2' }),
+    );
   });
 });
 

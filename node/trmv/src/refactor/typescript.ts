@@ -8,6 +8,7 @@ import { canonical, posix, stripSourceExtension, ts } from '../lang/index.js';
 import { configFailures } from './baseline.js';
 import { type Edit, mergeEdits, RefactorError } from './edits.js';
 import { generateMap } from './generate.js';
+import { refuseNewCycles } from './import-cycles.js';
 import { entrySource, loadMap, MapError } from './map.js';
 import { filesUnder, moveEdits } from './module-rename.js';
 import { type MovedSpan, movedOffsets } from './position.js';
@@ -183,12 +184,13 @@ function moveSymbol(r: Refactor, progress: Progress): number {
     for (const [i, service] of services.entries()) {
       const moved = moveToFileEdits(service, file, range, dest);
       if (moved === null && i === 0) throw notMovable();
-      edits.push(...(moved ?? []));
       const program = service.getProgram();
-      if (program !== undefined) edits.push(...reexportEdits(program, file, dest, exportedNames(statement)));
+      const reexports = program === undefined ? [] : reexportEdits(program, file, dest, exportedNames(statement));
+      edits.push(...[...(moved ?? []), ...reexports].map((e) => ({ ...e, project: String(i) })));
     }
   });
   const merged = mergeEdits(edits);
+  refuseNewCycles(r, merged, []);
   return r.emit([header], merged, [], movedSpans(file, range, source.text, dest, merged.get(dest) ?? []), progress);
 }
 
@@ -224,7 +226,9 @@ function moveModule(r: Refactor, progress: Progress): number {
   const edits = timed('references', () => moveEdits(r, module, target, moves, sources));
   const name = isDir ? basename(module) : basename(stripSourceExtension(module));
   const header = message('refactor.move-module-header', { name });
-  const code = r.emit([header], mergeEdits(edits), moves, [], progress);
+  const merged = mergeEdits(edits);
+  refuseNewCycles(r, merged, moves);
+  const code = r.emit([header], merged, moves, [], progress);
   if (r.args.apply && isDir) removeEmptyDirs(module);
   return code;
 }

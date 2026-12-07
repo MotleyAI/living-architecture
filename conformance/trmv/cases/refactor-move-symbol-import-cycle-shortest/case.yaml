@@ -1,0 +1,22 @@
+kind: adapter
+languages:
+- python
+command: trmv-refactor
+args:
+- move-symbol
+- --file
+- pkg/x.py
+- --symbol
+- helper
+- --dest
+- pkg/t.py
+git:
+- commit: init
+expect:
+  exit: 1
+  files:
+  - pkg/x.py
+  - pkg/t.py
+golden: manual
+note: 'the cycle named is the shortest, ties broken by path order: through pkg/m1.py, not the longer path through pkg/a_long.py
+  nor the equal one through pkg/m2.py'

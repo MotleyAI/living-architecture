@@ -1,0 +1,27 @@
+Moving global <run>:
+
+
+--- a/src/a.ts
++++ b/src/a.ts
+@@ -1,3 +1,8 @@
++import { check } from './b';
++
+ export interface Shape {
+   n: number;
+ }
++export function run(): boolean {
++    return check({ n: 0 });
++}
+
+--- a/src/c.ts
++++ b/src/c.ts
+@@ -1,5 +1 @@
+-import { check } from './b';
+ 
+-export function run(): boolean {
+-  return check({ n: 0 });
+-}
+
+
+
+DRY-RUN. 2 file(s) would change. Re-run with --apply.

@@ -1,0 +1,33 @@
+Moving global <helper>:
+
+
+--- a/pkg/a.py
++++ b/pkg/a.py
+@@ -1,4 +1,5 @@
+ """A."""
++from pkg.b import helper
+ 
+ 
+ class Runner:
+@@ -6,5 +7,3 @@
+         return helper()
+ 
+ 
+-def helper() -> int:
+-    return 1
+
+--- a/pkg/b.py
++++ b/pkg/b.py
+@@ -1,4 +1,8 @@
+ from typing import TYPE_CHECKING
++
++
++def helper() -> int:
++    return 1
+ 
+ if TYPE_CHECKING:
+     from pkg.a import Runner
+
+
+
+DRY-RUN. 2 file(s) would change. Re-run with --apply.

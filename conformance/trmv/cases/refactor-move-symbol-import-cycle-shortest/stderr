@@ -1,0 +1,4 @@
+[resolve]
+[checks]
+[references]
+pkg/x.py:2: this import closes the import cycle pkg/x.py -> pkg/t.py -> pkg/m1.py -> pkg/x.py, so nothing was refactored; move it by hand
