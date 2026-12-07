@@ -21,6 +21,7 @@ from pathlib import Path
 from corpus import SLAYER, TRMV_BIN, check_manifest
 
 Error = tuple[str, int, str]
+Messages = dict[tuple[str, int], str]
 _TY = re.compile(r"^(\S+?):(\d+):\d+: error\[([a-z-]+)\]", re.M)
 PATHS = ["slayer", "tests"]
 
@@ -35,26 +36,77 @@ class Args(argparse.Namespace):
     new: str
 
 
-def basedpyright(root: Path, _tools: Path) -> set[Error]:
+def basedpyright(root: Path, _tools: Path, messages: Messages) -> set[Error]:
     done = subprocess.run([str(TRMV_BIN / "basedpyright"), "--outputjson"], cwd=root, capture_output=True, text=True,
                           check=False)
-    return {(str(Path(d["file"]).relative_to(root)), d["range"]["start"]["line"] + 1, d.get("rule", ""))
-            for d in json.loads(done.stdout)["generalDiagnostics"] if d["severity"] == "error"}
+    found: set[Error] = set()
+    for d in json.loads(done.stdout)["generalDiagnostics"]:
+        if d["severity"] == "error":
+            key = (str(Path(d["file"]).relative_to(root)), d["range"]["start"]["line"] + 1)
+            found.add((*key, d.get("rule", "")))
+            messages[key] = d["message"].splitlines()[0]
+    return found
 
 
-def ty(root: Path, tools: Path) -> set[Error]:
-    done = subprocess.run([str(tools / "ty"), "check", "--output-format", "concise", *PATHS], cwd=root,
+def ty(root: Path, tools: Path, _messages: Messages, *options: str) -> set[Error]:
+    done = subprocess.run([str(tools / "ty"), "check", "--output-format", "concise", *options, *PATHS], cwd=root,
                           capture_output=True, text=True, check=False)
     return {(m.group(1), int(m.group(2)), m.group(3)) for m in _TY.finditer(done.stdout)}
 
 
-def pyrefly(root: Path, tools: Path) -> set[Error]:
+def ty_inferred_returns(root: Path, tools: Path, messages: Messages) -> set[Error]:
+    return ty(root, tools, messages, "--config", 'analysis.return-type-inference = "always"')
+
+
+def pyrefly(root: Path, tools: Path, _messages: Messages) -> set[Error]:
     done = subprocess.run([str(tools / "pyrefly"), "check", "--output-format", "json", *PATHS], cwd=root,
                           capture_output=True, text=True, check=False)
     return {(e["path"], e["line"], e["name"]) for e in json.loads(done.stdout)["errors"] if e["severity"] == "error"}
 
 
-CHECKERS = {"basedpyright": basedpyright, "ty": ty, "pyrefly": pyrefly}
+CHECKERS = {"basedpyright": basedpyright, "ty": ty, "ty return-type-inference always": ty_inferred_returns,
+            "pyrefly": pyrefly}
+
+
+def _classes(lines: list[tuple[str, int]], before: set[Error], messages: Messages) -> dict[str, int]:
+    """basedpyright-only lines by cause: a stale constructor keyword, a line where this checker already had an error
+    (a line-level comparison hides the new one), the rest."""
+    had = {(f, n) for f, n, _ in before}
+    found = Counter("constructor keyword" if messages[key].startswith("No parameter named")
+                    else "line already had an error" if key in had else "other" for key in lines)
+    return dict(found.most_common())
+
+
+def judge(slayer: Path, tools: Path, file: str, line: int, old: str, new: str) -> dict[str, object]:
+    """Every checker's errors on a scratch copy of `slayer` before and after `old` becomes `new` at `file:line`."""
+    check_manifest(slayer)
+    with tempfile.TemporaryDirectory(prefix="gate-edit-") as where:
+        root = Path(where) / "slayer"
+        shutil.copytree(slayer, root, symlinks=True, ignore=shutil.ignore_patterns(".git"))
+        messages: Messages = {}
+        before = {name: run(root, tools, {}) for name, run in CHECKERS.items()}
+        target = root / file
+        lines = target.read_text(encoding="utf-8").splitlines(keepends=True)
+        lines[line - 1] = lines[line - 1].replace(f" {old}:", f" {new}:", 1)
+        target.write_text("".join(lines), encoding="utf-8")
+        after = {name: run(root, tools, messages) for name, run in CHECKERS.items()}
+    new_errors = {name: after[name] - before[name] for name in CHECKERS}
+    reference = {(f, n) for f, n, _ in new_errors["basedpyright"]}
+    report: dict[str, object] = {"edit": f"{file}:{line} {old} -> {new}"}
+    for name in CHECKERS:
+        lines_found = {(f, n) for f, n, _ in new_errors[name]}
+        missed = sorted(reference - lines_found)
+        entry: dict[str, object] = {
+            "before": len(before[name]), "after": len(after[name]), "new": len(new_errors[name]),
+            "new_by_rule": dict(Counter(r for _, _, r in new_errors[name]).most_common()),
+            "new_files": len({f for f, _, _ in new_errors[name]}),
+            "lines_basedpyright_only": len(missed),
+            "lines_only_here": len(lines_found - reference)}
+        if name != "basedpyright":
+            entry["basedpyright_only_by_cause"] = _classes(missed, before[name], messages)
+            entry["basedpyright_only"] = [f"{f}:{n}: {messages[(f, n)]}" for f, n in missed]
+        report[name] = entry
+    return report
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -67,26 +119,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--old", default="measures")
     parser.add_argument("--new", default="measures_x")
     args = parser.parse_args(argv, namespace=Args())
-    check_manifest(args.slayer)
-    with tempfile.TemporaryDirectory(prefix="gate-edit-") as where:
-        root = Path(where) / "slayer"
-        shutil.copytree(args.slayer, root, symlinks=True, ignore=shutil.ignore_patterns(".git"))
-        before = {name: run(root, args.tools.resolve()) for name, run in CHECKERS.items()}
-        target = root / args.file
-        lines = target.read_text(encoding="utf-8").splitlines(keepends=True)
-        lines[args.line - 1] = lines[args.line - 1].replace(f" {args.old}:", f" {args.new}:", 1)
-        target.write_text("".join(lines), encoding="utf-8")
-        after = {name: run(root, args.tools.resolve()) for name, run in CHECKERS.items()}
-    new = {name: after[name] - before[name] for name in CHECKERS}
-    reference = {(f, n) for f, n, _ in new["basedpyright"]}
-    report: dict[str, object] = {"edit": f"{args.file}:{args.line} {args.old} -> {args.new}"}
-    for name in CHECKERS:
-        lines_found = {(f, n) for f, n, _ in new[name]}
-        report[name] = {"before": len(before[name]), "after": len(after[name]), "new": len(new[name]),
-                        "new_by_rule": dict(Counter(r for _, _, r in new[name]).most_common()),
-                        "new_files": len({f for f, _, _ in new[name]}),
-                        "lines_basedpyright_only": len(reference - lines_found),
-                        "lines_only_here": len(lines_found - reference)}
+    report = judge(args.slayer, args.tools.resolve(), args.file, args.line, args.old, args.new)
     text = json.dumps(report, indent=1)
     if args.out is not None:
         args.out.write_text(text + "\n", encoding="utf-8")

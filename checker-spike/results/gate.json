@@ -1,0 +1,722 @@
+{
+ "dangling": {
+  "references": [
+   9,
+   13,
+   17,
+   21,
+   25,
+   30
+  ],
+  "runs": {
+   "basedpyright 1.40.2 standard": {
+    "lines": [
+     9,
+     13,
+     17,
+     21,
+     25
+    ],
+    "count": 5,
+    "expected": 5,
+    "ok": true
+   },
+   "pyrefly 1.5.2 no config": {
+    "lines": [],
+    "count": 0,
+    "expected": 0,
+    "ok": true
+   },
+   "pyrefly 1.5.2 --preset default": {
+    "lines": [
+     9,
+     13,
+     17,
+     21,
+     25
+    ],
+    "count": 5,
+    "expected": 5,
+    "ok": true
+   },
+   "ty 1.2.0 default": {
+    "lines": [
+     9,
+     13,
+     21,
+     25
+    ],
+    "count": 4,
+    "expected": 4,
+    "ok": true
+   },
+   "ty 1.2.0 return-type-inference = \"always\"": {
+    "lines": [
+     9,
+     13,
+     17,
+     21,
+     25
+    ],
+    "count": 5,
+    "expected": 5,
+    "ok": true
+   }
+  },
+  "ok": true
+ },
+ "cases": {
+  "dunder_all": {
+   "basedpyright": {
+    "before": [],
+    "after_shown": []
+   },
+   "ty": {
+    "before": [],
+    "after_shown": []
+   },
+   "pyrefly column": {
+    "before": [],
+    "after_shown": [
+     "1: bad-dunder-all"
+    ]
+   },
+   "pyrefly column-ordered": {
+    "before": [],
+    "after_shown": [
+     "1: bad-dunder-all"
+    ]
+   },
+   "pyrefly concise-description": {
+    "before": [],
+    "after_shown": [
+     "1: bad-dunder-all"
+    ]
+   }
+  },
+  "implicit_override": {
+   "basedpyright": {
+    "before": [],
+    "after_shown": [
+     "17: reportImplicitOverride"
+    ]
+   },
+   "ty": {
+    "before": [],
+    "after_shown": [
+     "17: missing-override-decorator"
+    ]
+   },
+   "pyrefly column": {
+    "before": [],
+    "after_shown": [
+     "17: missing-override-decorator"
+    ]
+   },
+   "pyrefly column-ordered": {
+    "before": [],
+    "after_shown": [
+     "17: missing-override-decorator"
+    ]
+   },
+   "pyrefly concise-description": {
+    "before": [],
+    "after_shown": [
+     "17: missing-override-decorator"
+    ]
+   }
+  },
+  "optional_receiver": {
+   "basedpyright": {
+    "before": [
+     "11: reportOptionalMemberAccess"
+    ],
+    "after_shown": [
+     "11: reportAttributeAccessIssue"
+    ]
+   },
+   "ty": {
+    "before": [],
+    "after_shown": [
+     "11: missing-attribute"
+    ]
+   },
+   "pyrefly column": {
+    "before": [
+     "11: missing-attribute"
+    ],
+    "after_shown": []
+   },
+   "pyrefly column-ordered": {
+    "before": [
+     "11: missing-attribute"
+    ],
+    "after_shown": []
+   },
+   "pyrefly concise-description": {
+    "before": [
+     "11: missing-attribute"
+    ],
+    "after_shown": [
+     "11: missing-attribute"
+    ]
+   }
+  },
+  "repeated_site": {
+   "basedpyright": {
+    "before": [
+     "6: reportAttributeAccessIssue"
+    ],
+    "after_shown": [
+     "7: reportAttributeAccessIssue"
+    ]
+   },
+   "ty": {
+    "before": [],
+    "after_shown": [
+     "7: missing-attribute"
+    ]
+   },
+   "pyrefly column": {
+    "before": [
+     "6: missing-attribute"
+    ],
+    "after_shown": []
+   },
+   "pyrefly column-ordered": {
+    "before": [
+     "6: missing-attribute"
+    ],
+    "after_shown": [
+     "7: missing-attribute"
+    ]
+   },
+   "pyrefly concise-description": {
+    "before": [
+     "6: missing-attribute"
+    ],
+    "after_shown": []
+   }
+  },
+  "shifted": {
+   "basedpyright": {
+    "before": [
+     "6: reportAttributeAccessIssue"
+    ],
+    "after_shown": []
+   },
+   "ty": {
+    "before": [],
+    "after_shown": []
+   },
+   "pyrefly column": {
+    "before": [
+     "6: missing-attribute"
+    ],
+    "after_shown": []
+   },
+   "pyrefly column-ordered": {
+    "before": [
+     "6: missing-attribute"
+    ],
+    "after_shown": []
+   },
+   "pyrefly concise-description": {
+    "before": [
+     "6: missing-attribute"
+    ],
+    "after_shown": []
+   }
+  },
+  "unknown_attribute": {
+   "basedpyright": {
+    "before": [],
+    "after_shown": [
+     "6: reportAttributeAccessIssue"
+    ]
+   },
+   "ty": {
+    "before": [],
+    "after_shown": [
+     "6: missing-attribute"
+    ]
+   },
+   "pyrefly column": {
+    "before": [],
+    "after_shown": [
+     "6: missing-attribute"
+    ]
+   },
+   "pyrefly column-ordered": {
+    "before": [],
+    "after_shown": [
+     "6: missing-attribute"
+    ]
+   },
+   "pyrefly concise-description": {
+    "before": [],
+    "after_shown": [
+     "6: missing-attribute"
+    ]
+   }
+  }
+ },
+ "slayer_edit": {
+  "edit": "slayer/core/models.py:797 measures -> measures_x",
+  "basedpyright": {
+   "before": 109,
+   "after": 483,
+   "new": 374,
+   "new_by_rule": {
+    "reportAttributeAccessIssue": 273,
+    "reportCallIssue": 101
+   },
+   "new_files": 140,
+   "lines_basedpyright_only": 0,
+   "lines_only_here": 0
+  },
+  "ty": {
+   "before": 2438,
+   "after": 2647,
+   "new": 219,
+   "new_by_rule": {
+    "missing-attribute": 219
+   },
+   "new_files": 84,
+   "lines_basedpyright_only": 155,
+   "lines_only_here": 0,
+   "basedpyright_only_by_cause": {
+    "constructor keyword": 101,
+    "other": 54
+   },
+   "basedpyright_only": [
+    "slayer/cube/converter.py:464: No parameter named \"measures\"",
+    "slayer/cube/converter.py:1320: No parameter named \"measures\"",
+    "slayer/dbt/converter.py:588: No parameter named \"measures\"",
+    "tests/_dev1866_fixtures.py:104: No parameter named \"measures\"",
+    "tests/_dev1866_fixtures.py:288: No parameter named \"measures\"",
+    "tests/_dev1879_helpers.py:45: No parameter named \"measures\"",
+    "tests/_dev2062_fixtures.py:59: No parameter named \"measures\"",
+    "tests/_dev2101_fixtures.py:77: No parameter named \"measures\"",
+    "tests/_dev2187_fixtures.py:55: No parameter named \"measures\"",
+    "tests/_dev2187_fixtures.py:67: No parameter named \"measures\"",
+    "tests/_osi_export_fixtures.py:79: No parameter named \"measures\"",
+    "tests/_osi_export_fixtures.py:97: No parameter named \"measures\"",
+    "tests/_query_heal_fixtures.py:107: No parameter named \"measures\"",
+    "tests/facade/test_catalog.py:43: No parameter named \"measures\"",
+    "tests/facade/test_catalog_flatten_filter.py:70: No parameter named \"measures\"",
+    "tests/facade/test_catalog_sql.py:60: No parameter named \"measures\"",
+    "tests/facade/test_catalog_sql.py:1086: No parameter named \"measures\"",
+    "tests/facade/test_info_schema.py:40: No parameter named \"measures\"",
+    "tests/facade/test_translator.py:55: No parameter named \"measures\"",
+    "tests/facade/test_translator.py:1670: No parameter named \"measures\"",
+    "tests/flight/test_dev1894_type_error_status.py:37: No parameter named \"measures\"",
+    "tests/test_additive_merge_physical_spelling.py:18: No parameter named \"measures\"",
+    "tests/test_additive_merge_physical_spelling.py:76: No parameter named \"measures\"",
+    "tests/test_cube_boundaries.py:51: Cannot access attribute \"measures\" for class \"SlayerModel\"",
+    "tests/test_dbt_converter.py:373: No parameter named \"measures\"",
+    "tests/test_dbt_metricflow_strengthen.py:54: Cannot access attribute \"measures\" for class \"SlayerModel\"",
+    "tests/test_dbt_metricflow_strengthen.py:104: Cannot access attribute \"measures\" for class \"SlayerModel\"",
+    "tests/test_dbt_metricflow_strengthen.py:122: Cannot access attribute \"measures\" for class \"SlayerModel\"",
+    "tests/test_dbt_metricflow_strengthen.py:270: Cannot access attribute \"measures\" for class \"SlayerModel\"",
+    "tests/test_dbt_metricflow_strengthen.py:438: Cannot access attribute \"measures\" for class \"SlayerModel\"",
+    "tests/test_dbt_metricflow_strengthen.py:492: Cannot access attribute \"measures\" for class \"SlayerModel\"",
+    "tests/test_dbt_metricflow_strengthen.py:511: Cannot access attribute \"measures\" for class \"SlayerModel\"",
+    "tests/test_dbt_metricflow_strengthen.py:543: Cannot access attribute \"measures\" for class \"SlayerModel\"",
+    "tests/test_dbt_metricflow_strengthen.py:689: Cannot access attribute \"measures\" for class \"SlayerModel\"",
+    "tests/test_dbt_metricflow_strengthen.py:789: Cannot access attribute \"measures\" for class \"SlayerModel\"",
+    "tests/test_dbt_metricflow_strengthen.py:833: Cannot access attribute \"measures\" for class \"SlayerModel\"",
+    "tests/test_dbt_metricflow_strengthen.py:863: Cannot access attribute \"measures\" for class \"SlayerModel\"",
+    "tests/test_dbt_metricflow_strengthen.py:926: Cannot access attribute \"measures\" for class \"SlayerModel\"",
+    "tests/test_dbt_metricflow_strengthen.py:957: Cannot access attribute \"measures\" for class \"SlayerModel\"",
+    "tests/test_dbt_metricflow_strengthen.py:987: Cannot access attribute \"measures\" for class \"SlayerModel\"",
+    "tests/test_dbt_metricflow_strengthen.py:1068: Cannot access attribute \"measures\" for class \"SlayerModel\"",
+    "tests/test_dbt_metricflow_strengthen.py:1099: Cannot access attribute \"measures\" for class \"SlayerModel\"",
+    "tests/test_dbt_metricflow_strengthen.py:1122: Cannot access attribute \"measures\" for class \"SlayerModel\"",
+    "tests/test_dbt_metricflow_strengthen.py:1176: Cannot access attribute \"measures\" for class \"SlayerModel\"",
+    "tests/test_dbt_metricflow_strengthen.py:1235: Cannot access attribute \"measures\" for class \"SlayerModel\"",
+    "tests/test_dbt_metricflow_strengthen.py:1405: Cannot access attribute \"measures\" for class \"SlayerModel\"",
+    "tests/test_demo_cli.py:232: Cannot access attribute \"measures\" for class \"SlayerModel\"",
+    "tests/test_demo_cli.py:269: Cannot assign to attribute \"measures\" for class \"SlayerModel\"",
+    "tests/test_demo_cli.py:271: Cannot access attribute \"measures\" for class \"SlayerModel\"",
+    "tests/test_demo_cli.py:297: Cannot access attribute \"measures\" for class \"SlayerModel\"",
+    "tests/test_demo_cli.py:299: Cannot access attribute \"measures\" for class \"SlayerModel\"",
+    "tests/test_dev1450fix_model_filter_derived.py:158: No parameter named \"measures\"",
+    "tests/test_dev1713_naming.py:520: No parameter named \"measures\"",
+    "tests/test_dev1743_mode_b.py:100: No parameter named \"measures\"",
+    "tests/test_dev1842_binder_measure_resolution.py:50: No parameter named \"measures\"",
+    "tests/test_dev1842_query_backed.py:44: No parameter named \"measures\"",
+    "tests/test_dev1842_query_backed.py:55: No parameter named \"measures\"",
+    "tests/test_dev1842_query_backed.py:70: No parameter named \"measures\"",
+    "tests/test_dev1842_query_backed.py:165: No parameter named \"measures\"",
+    "tests/test_dev1842_recursion.py:96: No parameter named \"measures\"",
+    "tests/test_dev1856_short_form_routing.py:79: No parameter named \"measures\"",
+    "tests/test_dev1856_short_form_routing.py:429: No parameter named \"measures\"",
+    "tests/test_dev1920_no_colon_emission.py:58: No parameter named \"measures\"",
+    "tests/test_dev2074_frame_local_revisit.py:113: No parameter named \"measures\"",
+    "tests/test_dev2074_surface_parity.py:54: No parameter named \"measures\"",
+    "tests/test_dev2101_importer_dependencies.py:43: No parameter named \"measures\"",
+    "tests/test_dev2187_one_reader_law.py:308: No parameter named \"measures\"",
+    "tests/test_dev2215_call_arguments.py:115: No parameter named \"measures\"",
+    "tests/test_dev2215_identifier_case.py:391: No parameter named \"measures\"",
+    "tests/test_dev2280_osi.py:32: No parameter named \"measures\"",
+    "tests/test_distinct_dimension_values.py:93: No parameter named \"measures\"",
+    "tests/test_drift_element_attribution.py:54: No parameter named \"measures\"",
+    "tests/test_embedding_retriever.py:86: No parameter named \"measures\"",
+    "tests/test_embeddings_storage.py:199: No parameter named \"measures\"",
+    "tests/test_entity_description_plumbing.py:70: No parameter named \"measures\"",
+    "tests/test_entity_resolution.py:85: No parameter named \"measures\"",
+    "tests/test_formula_referencing_measure_dev1779.py:84: No parameter named \"measures\"",
+    "tests/test_functional_remedies.py:93: No parameter named \"measures\"",
+    "tests/test_inspect.py:121: No parameter named \"measures\"",
+    "tests/test_inspect.py:364: No parameter named \"measures\"",
+    "tests/test_inspect.py:915: No parameter named \"measures\"",
+    "tests/test_inspect.py:979: No parameter named \"measures\"",
+    "tests/test_inspect.py:1021: No parameter named \"measures\"",
+    "tests/test_inspect_collection.py:79: No parameter named \"measures\"",
+    "tests/test_inspect_collection.py:118: No parameter named \"measures\"",
+    "tests/test_inspect_sample_refresh.py:101: No parameter named \"measures\"",
+    "tests/test_inspect_surfaces.py:55: No parameter named \"measures\"",
+    "tests/test_list_retype_dependents.py:56: No parameter named \"measures\"",
+    "tests/test_list_retype_dependents.py:62: No parameter named \"measures\"",
+    "tests/test_list_retype_dependents.py:69: No parameter named \"measures\"",
+    "tests/test_list_retype_dependents.py:75: No parameter named \"measures\"",
+    "tests/test_mcp_server.py:315: No parameter named \"measures\"",
+    "tests/test_mcp_server.py:375: No parameter named \"measures\"",
+    "tests/test_mcp_server.py:670: No parameter named \"measures\"",
+    "tests/test_mcp_server.py:904: No parameter named \"measures\"",
+    "tests/test_mcp_server.py:1032: No parameter named \"measures\"",
+    "tests/test_mcp_server.py:1671: No parameter named \"measures\"",
+    "tests/test_mcp_server.py:2081: No parameter named \"measures\"",
+    "tests/test_mcp_server.py:2138: No parameter named \"measures\"",
+    "tests/test_mcp_server.py:2158: No parameter named \"measures\"",
+    "tests/test_memories_cli.py:63: No parameter named \"measures\"",
+    "tests/test_memories_client.py:53: No parameter named \"measures\"",
+    "tests/test_memories_inspect.py:96: No parameter named \"measures\"",
+    "tests/test_memories_mcp.py:117: No parameter named \"measures\"",
+    "tests/test_memories_rest.py:105: No parameter named \"measures\"",
+    "tests/test_mode_a_variable_substitution.py:936: No parameter named \"measures\"",
+    "tests/test_model_variables_inspect.py:63: No parameter named \"measures\"",
+    "tests/test_models.py:386: No parameter named \"measures\"",
+    "tests/test_models.py:615: No parameter named \"measures\"",
+    "tests/test_models.py:634: No parameter named \"measures\"",
+    "tests/test_models.py:646: No parameter named \"measures\"",
+    "tests/test_models_summary_compact.py:70: No parameter named \"measures\"",
+    "tests/test_named_measures.py:29: No parameter named \"measures\"",
+    "tests/test_osi_converter.py:187: Cannot access attribute \"measures\" for class \"SlayerModel\"",
+    "tests/test_osi_converter.py:195: Cannot access attribute \"measures\" for class \"SlayerModel\"",
+    "tests/test_osi_converter.py:203: Cannot access attribute \"measures\" for class \"SlayerModel\"",
+    "tests/test_osi_converter.py:209: Cannot access attribute \"measures\" for class \"SlayerModel\"",
+    "tests/test_osi_converter.py:364: Cannot access attribute \"measures\" for class \"SlayerModel\"",
+    "tests/test_osi_converter.py:490: Cannot access attribute \"measures\" for class \"SlayerModel\"",
+    "tests/test_osi_converter.py:515: Cannot access attribute \"measures\" for class \"SlayerModel\"",
+    "tests/test_osi_converter.py:516: Cannot access attribute \"measures\" for class \"SlayerModel\"",
+    "tests/test_osi_converter.py:532: Cannot access attribute \"measures\" for class \"SlayerModel\"",
+    "tests/test_osi_converter.py:567: Cannot access attribute \"measures\" for class \"SlayerModel\"",
+    "tests/test_osi_converter.py:943: Cannot access attribute \"measures\" for class \"SlayerModel\"",
+    "tests/test_osi_converter.py:980: Cannot access attribute \"measures\" for class \"SlayerModel\"",
+    "tests/test_osi_converter.py:981: Cannot access attribute \"measures\" for class \"SlayerModel\"",
+    "tests/test_osi_converter.py:994: Cannot access attribute \"measures\" for class \"SlayerModel\"",
+    "tests/test_osi_converter.py:1011: Cannot access attribute \"measures\" for class \"SlayerModel\"",
+    "tests/test_osi_converter.py:1032: Cannot access attribute \"measures\" for class \"SlayerModel\"",
+    "tests/test_osi_converter.py:1048: Cannot access attribute \"measures\" for class \"SlayerModel\"",
+    "tests/test_osi_converter.py:1060: Cannot access attribute \"measures\" for class \"SlayerModel\"",
+    "tests/test_osi_converter.py:1093: Cannot access attribute \"measures\" for class \"SlayerModel\"",
+    "tests/test_osi_converter.py:1113: Cannot access attribute \"measures\" for class \"SlayerModel\"",
+    "tests/test_osi_converter.py:1129: Cannot access attribute \"measures\" for class \"SlayerModel\"",
+    "tests/test_osi_converter.py:1145: Cannot access attribute \"measures\" for class \"SlayerModel\"",
+    "tests/test_osi_converter.py:1159: Cannot access attribute \"measures\" for class \"SlayerModel\"",
+    "tests/test_osi_converter.py:1173: Cannot access attribute \"measures\" for class \"SlayerModel\"",
+    "tests/test_osi_converter.py:1233: Cannot access attribute \"measures\" for class \"SlayerModel\"",
+    "tests/test_osi_roundtrip.py:98: No parameter named \"measures\"",
+    "tests/test_recommend_root_model.py:86: No parameter named \"measures\"",
+    "tests/test_reference_semantics.py:435: No parameter named \"measures\"",
+    "tests/test_retype_finding.py:64: No parameter named \"measures\"",
+    "tests/test_retype_finding.py:78: No parameter named \"measures\"",
+    "tests/test_retype_finding.py:96: No parameter named \"measures\"",
+    "tests/test_rollback_safe_persistence.py:52: No parameter named \"measures\"",
+    "tests/test_search_graph.py:81: No parameter named \"measures\"",
+    "tests/test_search_graph.py:538: No parameter named \"measures\"",
+    "tests/test_search_named_entity_surfacing.py:76: No parameter named \"measures\"",
+    "tests/test_search_render.py:73: No parameter named \"measures\"",
+    "tests/test_search_render_unified.py:72: No parameter named \"measures\"",
+    "tests/test_slack_normalization.py:527: Cannot access attribute \"measures\" for class \"SlayerModel\"",
+    "tests/test_slack_normalization.py:530: Cannot access attribute \"measures\" for class \"SlayerModel\"",
+    "tests/test_validate_models.py:88: No parameter named \"measures\"",
+    "tests/test_validate_models.py:1178: No parameter named \"measures\"",
+    "tests/test_variables_planner.py:522: No parameter named \"measures\""
+   ]
+  },
+  "ty return-type-inference always": {
+   "before": 2505,
+   "after": 2759,
+   "new": 264,
+   "new_by_rule": {
+    "missing-attribute": 259,
+    "missing-union-attribute": 4,
+    "invalid-assignment": 1
+   },
+   "new_files": 86,
+   "lines_basedpyright_only": 110,
+   "lines_only_here": 0,
+   "basedpyright_only_by_cause": {
+    "constructor keyword": 101,
+    "other": 9
+   },
+   "basedpyright_only": [
+    "slayer/cube/converter.py:464: No parameter named \"measures\"",
+    "slayer/cube/converter.py:1320: No parameter named \"measures\"",
+    "slayer/dbt/converter.py:588: No parameter named \"measures\"",
+    "tests/_dev1866_fixtures.py:104: No parameter named \"measures\"",
+    "tests/_dev1866_fixtures.py:288: No parameter named \"measures\"",
+    "tests/_dev1879_helpers.py:45: No parameter named \"measures\"",
+    "tests/_dev2062_fixtures.py:59: No parameter named \"measures\"",
+    "tests/_dev2101_fixtures.py:77: No parameter named \"measures\"",
+    "tests/_dev2187_fixtures.py:55: No parameter named \"measures\"",
+    "tests/_dev2187_fixtures.py:67: No parameter named \"measures\"",
+    "tests/_osi_export_fixtures.py:79: No parameter named \"measures\"",
+    "tests/_osi_export_fixtures.py:97: No parameter named \"measures\"",
+    "tests/_query_heal_fixtures.py:107: No parameter named \"measures\"",
+    "tests/facade/test_catalog.py:43: No parameter named \"measures\"",
+    "tests/facade/test_catalog_flatten_filter.py:70: No parameter named \"measures\"",
+    "tests/facade/test_catalog_sql.py:60: No parameter named \"measures\"",
+    "tests/facade/test_catalog_sql.py:1086: No parameter named \"measures\"",
+    "tests/facade/test_info_schema.py:40: No parameter named \"measures\"",
+    "tests/facade/test_translator.py:55: No parameter named \"measures\"",
+    "tests/facade/test_translator.py:1670: No parameter named \"measures\"",
+    "tests/flight/test_dev1894_type_error_status.py:37: No parameter named \"measures\"",
+    "tests/test_additive_merge_physical_spelling.py:18: No parameter named \"measures\"",
+    "tests/test_additive_merge_physical_spelling.py:76: No parameter named \"measures\"",
+    "tests/test_dbt_converter.py:373: No parameter named \"measures\"",
+    "tests/test_dev1450fix_model_filter_derived.py:158: No parameter named \"measures\"",
+    "tests/test_dev1713_naming.py:520: No parameter named \"measures\"",
+    "tests/test_dev1743_mode_b.py:100: No parameter named \"measures\"",
+    "tests/test_dev1842_binder_measure_resolution.py:50: No parameter named \"measures\"",
+    "tests/test_dev1842_query_backed.py:44: No parameter named \"measures\"",
+    "tests/test_dev1842_query_backed.py:55: No parameter named \"measures\"",
+    "tests/test_dev1842_query_backed.py:70: No parameter named \"measures\"",
+    "tests/test_dev1842_query_backed.py:165: No parameter named \"measures\"",
+    "tests/test_dev1842_recursion.py:96: No parameter named \"measures\"",
+    "tests/test_dev1856_short_form_routing.py:79: No parameter named \"measures\"",
+    "tests/test_dev1856_short_form_routing.py:429: No parameter named \"measures\"",
+    "tests/test_dev1920_no_colon_emission.py:58: No parameter named \"measures\"",
+    "tests/test_dev2074_frame_local_revisit.py:113: No parameter named \"measures\"",
+    "tests/test_dev2074_surface_parity.py:54: No parameter named \"measures\"",
+    "tests/test_dev2101_importer_dependencies.py:43: No parameter named \"measures\"",
+    "tests/test_dev2187_one_reader_law.py:308: No parameter named \"measures\"",
+    "tests/test_dev2215_call_arguments.py:115: No parameter named \"measures\"",
+    "tests/test_dev2215_identifier_case.py:391: No parameter named \"measures\"",
+    "tests/test_dev2280_osi.py:32: No parameter named \"measures\"",
+    "tests/test_distinct_dimension_values.py:93: No parameter named \"measures\"",
+    "tests/test_drift_element_attribution.py:54: No parameter named \"measures\"",
+    "tests/test_embedding_retriever.py:86: No parameter named \"measures\"",
+    "tests/test_embeddings_storage.py:199: No parameter named \"measures\"",
+    "tests/test_entity_description_plumbing.py:70: No parameter named \"measures\"",
+    "tests/test_entity_resolution.py:85: No parameter named \"measures\"",
+    "tests/test_formula_referencing_measure_dev1779.py:84: No parameter named \"measures\"",
+    "tests/test_functional_remedies.py:93: No parameter named \"measures\"",
+    "tests/test_inspect.py:121: No parameter named \"measures\"",
+    "tests/test_inspect.py:364: No parameter named \"measures\"",
+    "tests/test_inspect.py:915: No parameter named \"measures\"",
+    "tests/test_inspect.py:979: No parameter named \"measures\"",
+    "tests/test_inspect.py:1021: No parameter named \"measures\"",
+    "tests/test_inspect_collection.py:79: No parameter named \"measures\"",
+    "tests/test_inspect_collection.py:118: No parameter named \"measures\"",
+    "tests/test_inspect_sample_refresh.py:101: No parameter named \"measures\"",
+    "tests/test_inspect_surfaces.py:55: No parameter named \"measures\"",
+    "tests/test_list_retype_dependents.py:56: No parameter named \"measures\"",
+    "tests/test_list_retype_dependents.py:62: No parameter named \"measures\"",
+    "tests/test_list_retype_dependents.py:69: No parameter named \"measures\"",
+    "tests/test_list_retype_dependents.py:75: No parameter named \"measures\"",
+    "tests/test_mcp_server.py:315: No parameter named \"measures\"",
+    "tests/test_mcp_server.py:375: No parameter named \"measures\"",
+    "tests/test_mcp_server.py:670: No parameter named \"measures\"",
+    "tests/test_mcp_server.py:904: No parameter named \"measures\"",
+    "tests/test_mcp_server.py:1032: No parameter named \"measures\"",
+    "tests/test_mcp_server.py:1671: No parameter named \"measures\"",
+    "tests/test_mcp_server.py:2081: No parameter named \"measures\"",
+    "tests/test_mcp_server.py:2138: No parameter named \"measures\"",
+    "tests/test_mcp_server.py:2158: No parameter named \"measures\"",
+    "tests/test_memories_cli.py:63: No parameter named \"measures\"",
+    "tests/test_memories_client.py:53: No parameter named \"measures\"",
+    "tests/test_memories_inspect.py:96: No parameter named \"measures\"",
+    "tests/test_memories_mcp.py:117: No parameter named \"measures\"",
+    "tests/test_memories_rest.py:105: No parameter named \"measures\"",
+    "tests/test_mode_a_variable_substitution.py:936: No parameter named \"measures\"",
+    "tests/test_model_variables_inspect.py:63: No parameter named \"measures\"",
+    "tests/test_models.py:386: No parameter named \"measures\"",
+    "tests/test_models.py:615: No parameter named \"measures\"",
+    "tests/test_models.py:634: No parameter named \"measures\"",
+    "tests/test_models.py:646: No parameter named \"measures\"",
+    "tests/test_models_summary_compact.py:70: No parameter named \"measures\"",
+    "tests/test_named_measures.py:29: No parameter named \"measures\"",
+    "tests/test_osi_converter.py:187: Cannot access attribute \"measures\" for class \"SlayerModel\"",
+    "tests/test_osi_converter.py:195: Cannot access attribute \"measures\" for class \"SlayerModel\"",
+    "tests/test_osi_converter.py:203: Cannot access attribute \"measures\" for class \"SlayerModel\"",
+    "tests/test_osi_converter.py:209: Cannot access attribute \"measures\" for class \"SlayerModel\"",
+    "tests/test_osi_converter.py:490: Cannot access attribute \"measures\" for class \"SlayerModel\"",
+    "tests/test_osi_converter.py:567: Cannot access attribute \"measures\" for class \"SlayerModel\"",
+    "tests/test_osi_converter.py:1233: Cannot access attribute \"measures\" for class \"SlayerModel\"",
+    "tests/test_osi_roundtrip.py:98: No parameter named \"measures\"",
+    "tests/test_recommend_root_model.py:86: No parameter named \"measures\"",
+    "tests/test_reference_semantics.py:435: No parameter named \"measures\"",
+    "tests/test_retype_finding.py:64: No parameter named \"measures\"",
+    "tests/test_retype_finding.py:78: No parameter named \"measures\"",
+    "tests/test_retype_finding.py:96: No parameter named \"measures\"",
+    "tests/test_rollback_safe_persistence.py:52: No parameter named \"measures\"",
+    "tests/test_search_graph.py:81: No parameter named \"measures\"",
+    "tests/test_search_graph.py:538: No parameter named \"measures\"",
+    "tests/test_search_named_entity_surfacing.py:76: No parameter named \"measures\"",
+    "tests/test_search_render.py:73: No parameter named \"measures\"",
+    "tests/test_search_render_unified.py:72: No parameter named \"measures\"",
+    "tests/test_slack_normalization.py:527: Cannot access attribute \"measures\" for class \"SlayerModel\"",
+    "tests/test_slack_normalization.py:530: Cannot access attribute \"measures\" for class \"SlayerModel\"",
+    "tests/test_validate_models.py:88: No parameter named \"measures\"",
+    "tests/test_validate_models.py:1178: No parameter named \"measures\"",
+    "tests/test_variables_planner.py:522: No parameter named \"measures\""
+   ]
+  },
+  "pyrefly": {
+   "before": 2486,
+   "after": 2736,
+   "new": 250,
+   "new_by_rule": {
+    "missing-attribute": 250
+   },
+   "new_files": 85,
+   "lines_basedpyright_only": 124,
+   "lines_only_here": 0,
+   "basedpyright_only_by_cause": {
+    "constructor keyword": 101,
+    "other": 13,
+    "line already had an error": 10
+   },
+   "basedpyright_only": [
+    "slayer/cube/converter.py:464: No parameter named \"measures\"",
+    "slayer/cube/converter.py:1320: No parameter named \"measures\"",
+    "slayer/dbt/converter.py:588: No parameter named \"measures\"",
+    "slayer/inspect/model_render.py:675: Cannot access attribute \"measures\" for class \"SlayerModel\"",
+    "slayer/inspect/model_render.py:677: Cannot access attribute \"measures\" for class \"SlayerModel\"",
+    "slayer/inspect/model_render.py:913: Cannot access attribute \"measures\" for class \"SlayerModel\"",
+    "slayer/ir/variables.py:274: Cannot access attribute \"measures\" for class \"SlayerModel\"",
+    "slayer/search/render.py:171: Cannot access attribute \"measures\" for class \"SlayerModel\"",
+    "tests/_dev1866_fixtures.py:104: No parameter named \"measures\"",
+    "tests/_dev1866_fixtures.py:288: No parameter named \"measures\"",
+    "tests/_dev1879_helpers.py:45: No parameter named \"measures\"",
+    "tests/_dev2062_fixtures.py:59: No parameter named \"measures\"",
+    "tests/_dev2101_fixtures.py:77: No parameter named \"measures\"",
+    "tests/_dev2187_fixtures.py:55: No parameter named \"measures\"",
+    "tests/_dev2187_fixtures.py:67: No parameter named \"measures\"",
+    "tests/_osi_export_fixtures.py:79: No parameter named \"measures\"",
+    "tests/_osi_export_fixtures.py:97: No parameter named \"measures\"",
+    "tests/_query_heal_fixtures.py:107: No parameter named \"measures\"",
+    "tests/facade/test_catalog.py:43: No parameter named \"measures\"",
+    "tests/facade/test_catalog_flatten_filter.py:70: No parameter named \"measures\"",
+    "tests/facade/test_catalog_sql.py:60: No parameter named \"measures\"",
+    "tests/facade/test_catalog_sql.py:1086: No parameter named \"measures\"",
+    "tests/facade/test_info_schema.py:40: No parameter named \"measures\"",
+    "tests/facade/test_translator.py:55: No parameter named \"measures\"",
+    "tests/facade/test_translator.py:1670: No parameter named \"measures\"",
+    "tests/flight/test_dev1894_type_error_status.py:37: No parameter named \"measures\"",
+    "tests/test_additive_merge_physical_spelling.py:18: No parameter named \"measures\"",
+    "tests/test_additive_merge_physical_spelling.py:76: No parameter named \"measures\"",
+    "tests/test_dbt_converter.py:373: No parameter named \"measures\"",
+    "tests/test_demo_cli.py:335: Cannot access attribute \"measures\" for class \"SlayerModel\"",
+    "tests/test_dev1450fix_model_filter_derived.py:158: No parameter named \"measures\"",
+    "tests/test_dev1713_naming.py:520: No parameter named \"measures\"",
+    "tests/test_dev1743_mode_b.py:100: No parameter named \"measures\"",
+    "tests/test_dev1842_binder_measure_resolution.py:50: No parameter named \"measures\"",
+    "tests/test_dev1842_query_backed.py:44: No parameter named \"measures\"",
+    "tests/test_dev1842_query_backed.py:55: No parameter named \"measures\"",
+    "tests/test_dev1842_query_backed.py:70: No parameter named \"measures\"",
+    "tests/test_dev1842_query_backed.py:165: No parameter named \"measures\"",
+    "tests/test_dev1842_recursion.py:96: No parameter named \"measures\"",
+    "tests/test_dev1856_short_form_routing.py:79: No parameter named \"measures\"",
+    "tests/test_dev1856_short_form_routing.py:429: No parameter named \"measures\"",
+    "tests/test_dev1920_no_colon_emission.py:58: No parameter named \"measures\"",
+    "tests/test_dev2074_frame_local_revisit.py:113: No parameter named \"measures\"",
+    "tests/test_dev2074_surface_parity.py:54: No parameter named \"measures\"",
+    "tests/test_dev2101_importer_dependencies.py:43: No parameter named \"measures\"",
+    "tests/test_dev2187_one_reader_law.py:308: No parameter named \"measures\"",
+    "tests/test_dev2215_call_arguments.py:115: No parameter named \"measures\"",
+    "tests/test_dev2215_identifier_case.py:391: No parameter named \"measures\"",
+    "tests/test_dev2280_osi.py:32: No parameter named \"measures\"",
+    "tests/test_distinct_dimension_values.py:93: No parameter named \"measures\"",
+    "tests/test_drift_element_attribution.py:54: No parameter named \"measures\"",
+    "tests/test_embedding_retriever.py:86: No parameter named \"measures\"",
+    "tests/test_embeddings_storage.py:199: No parameter named \"measures\"",
+    "tests/test_entity_description_plumbing.py:70: No parameter named \"measures\"",
+    "tests/test_entity_resolution.py:85: No parameter named \"measures\"",
+    "tests/test_formula_referencing_measure_dev1779.py:84: No parameter named \"measures\"",
+    "tests/test_functional_remedies.py:93: No parameter named \"measures\"",
+    "tests/test_inspect.py:121: No parameter named \"measures\"",
+    "tests/test_inspect.py:364: No parameter named \"measures\"",
+    "tests/test_inspect.py:915: No parameter named \"measures\"",
+    "tests/test_inspect.py:979: No parameter named \"measures\"",
+    "tests/test_inspect.py:1021: No parameter named \"measures\"",
+    "tests/test_inspect_collection.py:79: No parameter named \"measures\"",
+    "tests/test_inspect_collection.py:118: No parameter named \"measures\"",
+    "tests/test_inspect_sample_refresh.py:101: No parameter named \"measures\"",
+    "tests/test_inspect_surfaces.py:55: No parameter named \"measures\"",
+    "tests/test_list_retype_dependents.py:56: No parameter named \"measures\"",
+    "tests/test_list_retype_dependents.py:62: No parameter named \"measures\"",
+    "tests/test_list_retype_dependents.py:69: No parameter named \"measures\"",
+    "tests/test_list_retype_dependents.py:75: No parameter named \"measures\"",
+    "tests/test_mcp_server.py:315: No parameter named \"measures\"",
+    "tests/test_mcp_server.py:375: No parameter named \"measures\"",
+    "tests/test_mcp_server.py:670: No parameter named \"measures\"",
+    "tests/test_mcp_server.py:904: No parameter named \"measures\"",
+    "tests/test_mcp_server.py:1032: No parameter named \"measures\"",
+    "tests/test_mcp_server.py:1483: Cannot access attribute \"measures\" for class \"SlayerModel\"",
+    "tests/test_mcp_server.py:1663: Cannot access attribute \"measures\" for class \"SlayerModel\"",
+    "tests/test_mcp_server.py:1664: Cannot access attribute \"measures\" for class \"SlayerModel\"",
+    "tests/test_mcp_server.py:1671: No parameter named \"measures\"",
+    "tests/test_mcp_server.py:1680: Cannot access attribute \"measures\" for class \"SlayerModel\"",
+    "tests/test_mcp_server.py:2072: Cannot access attribute \"measures\" for class \"SlayerModel\"",
+    "tests/test_mcp_server.py:2081: No parameter named \"measures\"",
+    "tests/test_mcp_server.py:2092: Cannot access attribute \"measures\" for class \"SlayerModel\"",
+    "tests/test_mcp_server.py:2138: No parameter named \"measures\"",
+    "tests/test_mcp_server.py:2149: Cannot access attribute \"measures\" for class \"SlayerModel\"",
+    "tests/test_mcp_server.py:2158: No parameter named \"measures\"",
+    "tests/test_mcp_server.py:2169: Cannot access attribute \"measures\" for class \"SlayerModel\"",
+    "tests/test_mcp_server.py:2170: Cannot access attribute \"measures\" for class \"SlayerModel\"",
+    "tests/test_memories_cli.py:63: No parameter named \"measures\"",
+    "tests/test_memories_client.py:53: No parameter named \"measures\"",
+    "tests/test_memories_inspect.py:96: No parameter named \"measures\"",
+    "tests/test_memories_mcp.py:117: No parameter named \"measures\"",
+    "tests/test_memories_rest.py:105: No parameter named \"measures\"",
+    "tests/test_mode_a_variable_substitution.py:936: No parameter named \"measures\"",
+    "tests/test_model_variables_inspect.py:63: No parameter named \"measures\"",
+    "tests/test_models.py:386: No parameter named \"measures\"",
+    "tests/test_models.py:615: No parameter named \"measures\"",
+    "tests/test_models.py:634: No parameter named \"measures\"",
+    "tests/test_models.py:646: No parameter named \"measures\"",
+    "tests/test_models_summary_compact.py:70: No parameter named \"measures\"",
+    "tests/test_named_measures.py:29: No parameter named \"measures\"",
+    "tests/test_osi_converter.py:187: Cannot access attribute \"measures\" for class \"SlayerModel\"",
+    "tests/test_osi_converter.py:195: Cannot access attribute \"measures\" for class \"SlayerModel\"",
+    "tests/test_osi_converter.py:203: Cannot access attribute \"measures\" for class \"SlayerModel\"",
+    "tests/test_osi_converter.py:209: Cannot access attribute \"measures\" for class \"SlayerModel\"",
+    "tests/test_osi_converter.py:490: Cannot access attribute \"measures\" for class \"SlayerModel\"",
+    "tests/test_osi_converter.py:567: Cannot access attribute \"measures\" for class \"SlayerModel\"",
+    "tests/test_osi_converter.py:1233: Cannot access attribute \"measures\" for class \"SlayerModel\"",
+    "tests/test_osi_roundtrip.py:98: No parameter named \"measures\"",
+    "tests/test_recommend_root_model.py:86: No parameter named \"measures\"",
+    "tests/test_reference_semantics.py:435: No parameter named \"measures\"",
+    "tests/test_retype_finding.py:64: No parameter named \"measures\"",
+    "tests/test_retype_finding.py:78: No parameter named \"measures\"",
+    "tests/test_retype_finding.py:96: No parameter named \"measures\"",
+    "tests/test_rollback_safe_persistence.py:52: No parameter named \"measures\"",
+    "tests/test_search_graph.py:81: No parameter named \"measures\"",
+    "tests/test_search_graph.py:538: No parameter named \"measures\"",
+    "tests/test_search_named_entity_surfacing.py:76: No parameter named \"measures\"",
+    "tests/test_search_render.py:73: No parameter named \"measures\"",
+    "tests/test_search_render_unified.py:72: No parameter named \"measures\"",
+    "tests/test_slack_normalization.py:530: Cannot access attribute \"measures\" for class \"SlayerModel\"",
+    "tests/test_validate_models.py:88: No parameter named \"measures\"",
+    "tests/test_validate_models.py:1178: No parameter named \"measures\"",
+    "tests/test_variables_planner.py:522: No parameter named \"measures\""
+   ]
+  }
+ }
+}

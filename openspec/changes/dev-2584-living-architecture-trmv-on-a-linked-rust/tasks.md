@@ -72,7 +72,7 @@
 
 ## 6. Items 4 to 7 (pr-implement)
 
-- [ ] 6.1 Item 4: gate vs index on different checkers, per candidate, with the rebuilt fixture, ty's 43% gap explained,
+- [x] 6.1 Item 4: gate vs index on different checkers, per candidate, with the rebuilt fixture, ty's 43% gap explained,
   the `__all__` deletion case, and each option's consequences. Deliverable: the item 4 comment.
 - [ ] 6.2 Item 5: configuration reading per candidate, interpreter execution reported against principle 4, the cache
   fingerprint's inputs. Deliverable: the item 5 comment.

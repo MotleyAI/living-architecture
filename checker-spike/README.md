@@ -56,3 +56,5 @@ once per session.
   ty 1.2.0 4 by default and 5 with `analysis.return-type-inference = "always"`, as DEV-2327 recorded. Pyrefly reads
   `[tool.basedpyright]` when it has no config of its own and then runs preset `default`, so "no config" means a
   `pyproject.toml` with no checker section.
+- `results/gate.json` (`uv run --project ../python python py/gate_run.py --tools <tools>/bin`, run in `py/`): item 4,
+  read in `results/gate.md`.
