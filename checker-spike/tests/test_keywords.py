@@ -1,6 +1,7 @@
 """Keyword declarations through types (design decision 23): an inherited dataclass field, an inherited `__init__`
 parameter, a `**kwargs` target, a later overload and `__call__`. Expected spans written by hand on
-`fixtures/keywords`: each keyword's declaration is the parameter it binds, or the field it fills."""
+`fixtures/keywords`: each keyword's declaration is the parameter it binds, the field it fills, or the function whose
+`**kwargs` takes it, as basedpyright defines one."""
 
 from __future__ import annotations
 
@@ -14,7 +15,7 @@ from trmv.lang import ExportRequest
 
 DEFS, CALLS = "pkg/defs.py", "pkg/calls.py"
 # keyword start in calls.py -> (its name, the declaration's start in defs.py)
-EXPECTED = {65: ("field", 91), 74: ("name", 138), 95: ("tag", 200), 118: ("delta", 300), 141: ("kind", 419),
+EXPECTED = {65: ("field", 91), 74: ("name", 138), 95: ("tag", 200), 118: ("delta", 279), 141: ("kind", 419),
             164: ("depth", 569), 192: ("depth", 569)}
 
 

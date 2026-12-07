@@ -473,7 +473,7 @@ impl<'t, 'a> Exporter<'t, 'a> {
     }
 
     /// The declarations of a call's keyword `name`, from the callee's types: the parameter it binds in each `def`
-    /// called (the `**kwargs` parameter when no other matches), or the dataclass field it fills.
+    /// called (the `def` itself when only its `**kwargs` takes it), or the dataclass field it fills.
     fn keyword_declarations(&mut self, handle: &Handle, callee: TextRange, name: &str) -> Vec<(Module, TextRange)> {
         let Some(ty) = self.expr_type(handle, callee) else { return vec![] };
         let mut defs = Vec::new();
@@ -488,7 +488,7 @@ impl<'t, 'a> Exporter<'t, 'a> {
                     let named = parameters.iter_non_variadic_params().find(|p| p.parameter.name.as_str() == name);
                     match (named, &parameters.kwarg) {
                         (Some(p), _) => out.push((module, p.parameter.name.range)),
-                        (None, Some(kwarg)) => out.push((module, kwarg.name.range)),
+                        (None, Some(_)) => out.push((module, def.name.range)),
                         _ => {}
                     }
                 }

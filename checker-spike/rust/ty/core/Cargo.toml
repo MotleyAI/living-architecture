@@ -17,3 +17,5 @@ ruff_source_file.workspace = true
 ruff_text_size.workspace = true
 ruff_notebook.workspace = true
 ty_python_core.workspace = true
+toml = "0.9"
+ruff_ranged_value.workspace = true

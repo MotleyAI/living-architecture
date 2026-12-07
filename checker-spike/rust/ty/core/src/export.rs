@@ -240,6 +240,12 @@ impl<'db> Exporter<'db> {
     fn name_range(&self, file: File, range: TextRange) -> TextRange {
         let text = ruff_db::source::source_text(self.db, file);
         let Some(slice) = text.as_str().get(range.start().to_usize()..range.end().to_usize()) else { return range };
+        // A `*args` or `**kwargs` parameter spans its stars, as basedpyright's does.
+        let before = &text.as_str()[..range.start().to_usize()];
+        let stars = before.len() - before.trim_end_matches('*').len();
+        if stars > 0 && stars <= 2 && self.is_variadic_parameter(file, range) {
+            return TextRange::new(range.start() - TextSize::try_from(stars).unwrap_or_default(), range.end());
+        }
         match slice.rfind('.') {
             Some(dot) if slice[dot + 1..].chars().all(|c| c.is_alphanumeric() || c == '_') && dot + 1 < slice.len() => {
                 TextRange::new(range.start() + TextSize::try_from(dot + 1).unwrap_or_default(), range.end())
@@ -262,6 +268,12 @@ impl<'db> Exporter<'db> {
                 .map(|found| found.into_iter().map(|t| (t.file(), t.focus_range())).collect::<Vec<_>>())
                 .unwrap_or(targets);
         }
+        // A keyword ty does not link (one a `**kwargs` parameter takes) is defined by the parameter that binds it.
+        if targets.is_empty() {
+            targets = self.keyword_parameters(file, offset);
+        }
+        // An import ty cannot resolve ends at its own binding; basedpyright's definition is then empty.
+        targets.retain(|(f, range)| !self.is_import_alias(*f, *range));
         // At a callee, ty adds the `__call__` overloads of a called instance; the definition is the name's own.
         let callee = matches!(site_at(&self.parsed(file), offset), Some((_, Some(_))));
         if callee {
@@ -485,6 +497,59 @@ impl<'db> Exporter<'db> {
             })
             .collect();
         json!({"alternatives": alternatives, "callee": self.expr_verdict(&model, &call.func)})
+    }
+
+    /// For a keyword no parameter names, each callable alternative taking it into `**kwargs`, by its name (as
+    /// basedpyright defines such a keyword).
+    fn keyword_parameters(&self, file: File, offset: TextSize) -> Vec<(File, TextRange)> {
+        let parsed = self.parsed(file);
+        let Some((Site::Keyword(Some(call)), _)) = site_at(&parsed, offset) else { return vec![] };
+        let Some(name) = call.arguments.keywords.iter().find_map(|k| k.arg.as_ref().filter(|a| a.start() == offset))
+        else {
+            return vec![];
+        };
+        let model = self.model(file);
+        let mut out = Vec::new();
+        for details in call_signature_details(&model, call) {
+            if details.parameters.iter().any(|p| p.name == name.as_str() && !p.is_positional_only) {
+                continue;
+            }
+            let Some(definition) = details.definition else { continue };
+            let DefinitionKind::Function(function) = definition.kind(self.db) else { continue };
+            let def_parsed = parsed_module(self.db, definition.python_file(self.db)).load(self.db);
+            let node = function.node(&def_parsed);
+            if node.parameters.kwarg.is_some() {
+                out.push((definition.file(self.db), node.name.range));
+            }
+        }
+        out
+    }
+
+    fn is_variadic_parameter(&self, file: File, range: TextRange) -> bool {
+        let parsed = self.parsed(file);
+        let root = AnyNodeRef::from(parsed.syntax());
+        if range.is_empty() || !root.range().contains_range(range) {
+            return false;
+        }
+        covering_node(root, range).ancestors().any(|n| match n {
+            AnyNodeRef::Parameters(p) => {
+                p.vararg.as_ref().is_some_and(|v| v.name.range == range)
+                    || p.kwarg.as_ref().is_some_and(|k| k.name.range == range)
+            }
+            _ => false,
+        })
+    }
+
+    /// Whether `range` is the name an import statement binds (`from m import x`, `import a as b`).
+    fn is_import_alias(&self, file: File, range: TextRange) -> bool {
+        let parsed = self.parsed(file);
+        let root = AnyNodeRef::from(parsed.syntax());
+        if range.is_empty() || !root.range().contains_range(range) {
+            return false;
+        }
+        let covering = covering_node(root, range);
+        let ancestors: Vec<AnyNodeRef> = covering.ancestors().collect();
+        matches!((ancestors.first(), ancestors.get(1)), (Some(AnyNodeRef::Identifier(id)), Some(AnyNodeRef::Alias(_))) if id.range == range)
     }
 
     fn is_stub(&self, file: File) -> bool {

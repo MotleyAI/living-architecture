@@ -1,5 +1,6 @@
 //! The ty core: answers the sidecar protocol from a linked ty, as `pyright_export.cjs` answers it from basedpyright.
 
+mod config;
 mod export;
 mod system;
 
@@ -14,6 +15,8 @@ use ruff_source_file::{OneIndexed, PositionEncoding, SourceLocation};
 use ruff_text_size::{TextRange, TextSize};
 use serde_json::{Value, json};
 use ty_project::metadata::ProjectMetadata;
+use ty_project::metadata::options::Options;
+use ruff_ranged_value::ValueSource;
 use ty_project::{CheckMode, ProjectDatabase};
 
 use crate::system::{Overlay, OverlaySystem};
@@ -95,6 +98,10 @@ impl Core for TyCore {
         let system = OverlaySystem::new(OsSystem::new(&root), overlay.clone());
         let mut metadata = ProjectMetadata::discover(&root, &system).map_err(|e| e.to_string())?;
         metadata.apply_configuration_files(&system).map_err(|e| e.to_string())?;
+        if let Some(options) = config::environment_toml(std::path::Path::new(workspace)) {
+            let options = Options::from_toml_str(&options, ValueSource::Cli).map_err(|e| e.to_string())?;
+            metadata.set_override_options(options);
+        }
         let mut db = ProjectDatabase::fallible(metadata, system).map_err(|e| e.to_string())?;
         db.set_check_mode(CheckMode::AllFiles);
         let info = Info { checker: CHECKER.to_owned(), version: VERSION.to_owned(), revision: REVISION.to_owned() };
