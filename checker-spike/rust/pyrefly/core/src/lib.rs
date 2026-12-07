@@ -107,8 +107,17 @@ impl PyreflyCore {
                 Severity::Info => 3,
                 Severity::Hint | Severity::Ignore => 4,
             };
+            // A revealed type spans its call's parenthesised argument; basedpyright's spans the operand.
+            let mut range = error.range();
+            let contents = module.contents();
+            if error.error_kind().to_name() == "reveal-type"
+                && contents.get(range.start().to_usize()..range.start().to_usize() + 1) == Some("(")
+                && contents.get(range.end().to_usize() - 1..range.end().to_usize()) == Some(")")
+            {
+                range = TextRange::new(range.start() + TextSize::new(1), range.end() - TextSize::new(1));
+            }
             out.push(json!({
-                "range": range_of(&module, error.range()),
+                "range": range_of(&module, range),
                 "code": error.error_kind().to_name(),
                 "severity": severity,
                 "message": error.msg().to_string(),
