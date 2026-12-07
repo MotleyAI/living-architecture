@@ -1,4 +1,5 @@
 {
+ "edit": "slayer/core/models.py:797 measures -> measures_x",
  "basedpyright": {
   "before": 109,
   "after": 483,
@@ -7,30 +8,30 @@
    "reportAttributeAccessIssue": 273,
    "reportCallIssue": 101
   },
-  "new_files": 140
+  "new_files": 140,
+  "lines_basedpyright_only": 0,
+  "lines_only_here": 0
  },
  "ty": {
-  "before": 1541,
-  "after": 1750,
+  "before": 2438,
+  "after": 2647,
   "new": 219,
   "new_by_rule": {
    "missing-attribute": 219
   },
   "new_files": 84,
-  "lines_bp_only": 155,
-  "lines_core_only": 0,
-  "lines_both": 219
+  "lines_basedpyright_only": 155,
+  "lines_only_here": 0
  },
  "pyrefly": {
-  "before": 1669,
-  "after": 1919,
+  "before": 2486,
+  "after": 2736,
   "new": 250,
   "new_by_rule": {
    "missing-attribute": 250
   },
   "new_files": 85,
-  "lines_bp_only": 124,
-  "lines_core_only": 0,
-  "lines_both": 250
+  "lines_basedpyright_only": 124,
+  "lines_only_here": 0
  }
 }

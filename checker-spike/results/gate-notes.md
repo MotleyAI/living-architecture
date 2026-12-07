@@ -34,13 +34,13 @@ Probe fixture: an implicit override, an unknown attribute, and a name listed in 
 ## The in-memory edit (DEV-2587's 43% gap)
 
 `SlayerModel.measures` renamed at its declaration only (`slayer/core/models.py:797`), on a scratch copy of the SLayer
-copy, each checker's CLI run over `slayer` and `tests` (`results/gate-edit.json`):
+copy, each checker's CLI run over `slayer` and `tests` (`py/gate_edit.py`, `results/gate-edit.json`):
 
 | | Errors before | After | New | New by rule | Files |
 |---|---|---|---|---|---|
 | basedpyright (SLayer's config, `basic`) | 109 | 483 | 374 | `reportAttributeAccessIssue` 273, `reportCallIssue` 101 | 140 |
-| ty (unconfigured) | 1,541 | 1,750 | 219 | `missing-attribute` 219 | 84 |
-| Pyrefly (migrated config) | 1,669 | 1,919 | 250 | `missing-attribute` 250 | 85 |
+| ty (unconfigured) | 2,438 | 2,647 | 219 | `missing-attribute` 219 | 84 |
+| Pyrefly (migrated config) | 2,486 | 2,736 | 250 | `missing-attribute` 250 | 85 |
 
 - **Every new error line the cores report, basedpyright reports too.** ty's 219 lines and Pyrefly's 250 are all
   among basedpyright's.
@@ -52,4 +52,5 @@ copy, each checker's CLI run over `slayer` and `tests` (`results/gate-edit.json`
   same: the value is lost.
 - **The remaining 54 attribute lines** that only basedpyright reports are not explained yet.
 - **The "before" counts are not comparable.** ty does not read `[tool.basedpyright]`, so it checks at its own
-  defaults, not SLayer's `basic` mode.
+  defaults, not SLayer's `basic` mode. The cores' counts also vary with where the copy sits (a hand-made copy gave
+  1,541 and 1,669); the new errors do not.
