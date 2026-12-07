@@ -2136,8 +2136,18 @@ name = "pyrefly-core"
 version = "0.0.0"
 dependencies = [
  "checker-spike-contract",
+ "gen-lsp-types",
  "pyrefly",
+ "pyrefly_build",
+ "pyrefly_config",
+ "pyrefly_python",
+ "pyrefly_types",
+ "pyrefly_util",
+ "ruff_python_ast",
+ "ruff_python_parser",
+ "ruff_text_size",
  "serde_json",
+ "starlark_map",
 ]
 
 [[package]]

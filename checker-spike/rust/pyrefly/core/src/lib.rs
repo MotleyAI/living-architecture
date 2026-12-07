@@ -1,23 +1,174 @@
-//! The pyrefly core: answers the sidecar protocol from a linked pyrefly.
+//! The Pyrefly core: answers the sidecar protocol from a linked Pyrefly, as `pyright_export.cjs` answers it from
+//! basedpyright.
+
+mod export;
+
+use std::collections::HashMap;
+use std::path::{Path, PathBuf};
+use std::sync::Arc;
 
 use checker_spike_contract::{Core, Info};
-use serde_json::Value;
+use pyrefly::commands::config_finder::default_config_finder;
+use pyrefly::lsp::module_helpers::to_real_path;
+use pyrefly::state::load::FileContents;
+use pyrefly::state::require::Require;
+use pyrefly::state::state::{State, Transaction};
+use pyrefly_build::handle::Handle;
+use pyrefly_config::error_kind::Severity;
+use pyrefly_python::module::Module;
+use pyrefly_python::module_name::{ModuleName, ModuleNameWithKind};
+use pyrefly_python::module_path::ModulePath;
+use pyrefly_util::thread_pool::ThreadCount;
+use ruff_text_size::{Ranged, TextRange, TextSize};
+use serde_json::{Value, json};
 
 pub const CHECKER: &str = "pyrefly";
 pub const VERSION: &str = "1.5.2";
 pub const REVISION: &str = env!("CHECKER_REVISION");
 
 pub struct PyreflyCore {
-    pub workspace: String,
+    pub workspace: PathBuf,
+    state: State,
+    handles: HashMap<PathBuf, Handle>,
+}
+
+fn param<'a>(params: &'a Value, key: &str) -> Result<&'a Value, String> {
+    params.get(key).ok_or_else(|| format!("missing parameter `{key}`"))
+}
+
+fn param_str<'a>(params: &'a Value, key: &str) -> Result<&'a str, String> {
+    param(params, key)?.as_str().ok_or_else(|| format!("parameter `{key}` is not a string"))
+}
+
+/// The handle of a file on disk (an opened text stands for it, through the spike's patch).
+pub(crate) fn handle_for(state: &State, path: &Path) -> Handle {
+    let module_path = ModulePath::filesystem(path.to_owned());
+    state
+        .config_finder()
+        .python_file(ModuleNameWithKind::guaranteed(ModuleName::unknown()), &module_path)
+        .handle_from_module_path(module_path)
+}
+
+impl PyreflyCore {
+    fn handle(&mut self, path: &str) -> Handle {
+        let path = PathBuf::from(path);
+        if let Some(handle) = self.handles.get(&path) {
+            return handle.clone();
+        }
+        let handle = handle_for(&self.state, &path);
+        self.handles.insert(path, handle.clone());
+        handle
+    }
+
+    /// Runs `handles` to `Require::Everything` and commits, so queries on later transactions see them in full.
+    fn run(&self, handles: &[Handle], memory: Vec<(PathBuf, Option<Arc<FileContents>>)>) {
+        let mut transaction = self.state.new_committable_transaction(Require::Exports, None);
+        if !memory.is_empty() {
+            transaction.as_mut().set_memory(memory);
+        }
+        transaction.as_mut().run(handles, Require::Everything, None);
+        self.state.commit_transaction(transaction, None);
+    }
+
+    fn set_text(&mut self, params: &Value) -> Result<Value, String> {
+        let path = param_str(params, "path")?.to_owned();
+        let text = param_str(params, "text")?.to_owned();
+        let handle = self.handle(&path);
+        self.run(&[handle], vec![(PathBuf::from(path), Some(Arc::new(FileContents::from_source(text))))]);
+        Ok(Value::Null)
+    }
+
+    fn definition(&mut self, params: &Value) -> Result<Value, String> {
+        let handle = self.handle(param_str(params, "path")?);
+        self.run(std::slice::from_ref(&handle), vec![]);
+        let transaction = self.state.transaction();
+        let offset = offset_of(&transaction, &handle, param(params, "position")?)?;
+        let found = export::Exporter::new(&transaction, &self.workspace).definition(&handle, offset);
+        Ok(Value::Array(found))
+    }
+
+    fn diagnostics(&mut self, params: &Value) -> Result<Value, String> {
+        let handle = self.handle(param_str(params, "path")?);
+        self.run(std::slice::from_ref(&handle), vec![]);
+        let transaction = self.state.transaction();
+        let module = transaction.get_module_info(&handle).ok_or("no module")?;
+        let mut out = Vec::new();
+        let collected = transaction.get_errors([&handle]).collect_errors();
+        for error in collected.ordinary.iter().chain(&collected.hints).chain(&collected.directives) {
+            if error.path() != module.path() {
+                continue;
+            }
+            let severity = match error.severity() {
+                Severity::Error => 1,
+                Severity::Warn => 2,
+                Severity::Info => 3,
+                Severity::Hint | Severity::Ignore => 4,
+            };
+            out.push(json!({
+                "range": range_of(&module, error.range()),
+                "code": error.error_kind().to_name(),
+                "severity": severity,
+                "message": error.msg().to_string(),
+            }));
+        }
+        Ok(Value::Array(out))
+    }
+
+    fn export(&mut self, params: &Value) -> Result<Value, String> {
+        let mut paths: Vec<String> = Vec::new();
+        for file in params.get("files").and_then(Value::as_array).into_iter().flatten().filter_map(Value::as_str) {
+            paths.push(file.to_owned());
+        }
+        for fact in params.get("facts").and_then(Value::as_array).into_iter().flatten() {
+            paths.extend(fact.get("path").and_then(Value::as_str).map(str::to_owned));
+        }
+        let handles: Vec<Handle> = paths.iter().map(|p| self.handle(p)).collect();
+        if !handles.is_empty() {
+            self.run(&handles, vec![]);
+        }
+        let transaction = self.state.transaction();
+        export::Exporter::new(&transaction, &self.workspace).run(params)
+    }
 }
 
 impl Core for PyreflyCore {
     fn initialize(workspace: &str) -> Result<(Self, Info), String> {
+        let state = State::new(default_config_finder(None), ThreadCount::default());
         let info = Info { checker: CHECKER.to_owned(), version: VERSION.to_owned(), revision: REVISION.to_owned() };
-        Ok((PyreflyCore { workspace: workspace.to_owned() }, info))
+        Ok((PyreflyCore { workspace: PathBuf::from(workspace), state, handles: HashMap::new() }, info))
     }
 
-    fn call(&mut self, method: &str, _params: Value) -> Result<Value, String> {
-        Err(format!("not implemented: {method}"))
+    fn call(&mut self, method: &str, params: Value) -> Result<Value, String> {
+        match method {
+            "open" | "change" => self.set_text(&params),
+            "definition" => self.definition(&params),
+            "diagnostics" => self.diagnostics(&params),
+            "export" => self.export(&params),
+            _ => Err(format!("unknown method: {method}")),
+        }
     }
+}
+
+pub(crate) fn offset_of(transaction: &Transaction, handle: &Handle, position: &Value) -> Result<TextSize, String> {
+    let line = position.get("line").and_then(Value::as_u64).ok_or("position without a line")?;
+    let character = position.get("character").and_then(Value::as_u64).ok_or("position without a character")?;
+    let module = transaction.get_module_info(handle).ok_or("no module")?;
+    Ok(module.from_lsp_position(lsp_types::Position { line: line as u32, character: character as u32 }, None))
+}
+
+pub(crate) fn position_of(module: &Module, offset: TextSize) -> Value {
+    let position = module.to_lsp_position(offset);
+    json!({"line": position.line, "character": position.character})
+}
+
+pub(crate) fn range_of(module: &Module, range: TextRange) -> Value {
+    json!({"start": position_of(module, range.start()), "end": position_of(module, range.end())})
+}
+
+pub(crate) fn path_of(module: &Module) -> Option<String> {
+    to_real_path(module.path()).map(|p| p.to_string_lossy().into_owned())
+}
+
+pub(crate) fn location(module: &Module, range: TextRange) -> Option<Value> {
+    Some(json!({"path": path_of(module)?, "range": range_of(module, range)}))
 }
