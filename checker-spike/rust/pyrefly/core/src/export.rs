@@ -549,8 +549,21 @@ impl<'t, 'a> Exporter<'t, 'a> {
         if !matches!(site, Site::Name | Site::Member(_) | Site::Parameter(_)) {
             return None;
         }
-        let ty = self.transaction.get_type_at_preserving_declaration(handle, offset)?;
+        let ty = match self.transaction.get_type_at_preserving_declaration(handle, offset) {
+            Some(ty) => ty,
+            // A lambda's parameter has no declaration to preserve; its use is traced.
+            None => self.name_type(&ast, handle, offset)?,
+        };
         type_verdict(&ty)
+    }
+
+    /// The traced type of the name expression starting at `offset`.
+    fn name_type(&self, ast: &ModModule, handle: &Handle, offset: TextSize) -> Option<Type> {
+        let covering = covering_node(AnyNodeRef::from(ast), TextRange::at(offset, TextSize::new(1)));
+        match covering.node() {
+            AnyNodeRef::ExprName(name) => self.expr_type(handle, name.range),
+            _ => None,
+        }
     }
 
     fn access(&mut self, handle: &Handle, attr: &ast::ExprAttribute) -> Option<&'static str> {
