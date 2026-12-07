@@ -42,11 +42,11 @@
 
 ## 4. Items 1 and 2, then checkpoint 1 (pr-implement)
 
-- [ ] 4.1 Item 1: baseline on trmv 0.16.0 (design decision 16, regimes a and b) for DEV-2328's method rename, the DEV-1607
+- [x] 4.1 Item 1: baseline on trmv 0.16.0 (design decision 16, regimes a and b) for DEV-2328's method rename, the DEV-1607
   map dry run and `Outcome.finding` on this repo; explain the 1.9 s vs 21.9 s `references` disagreement; table of
   removable (`load`, `references`, `literal-probe`; `baseline` only if the gate moves) vs not. Deliverable:
   `results/baseline.json` and the item 1 comment.
-- [ ] 4.2 Item 2: field-by-field mapping for ty and Pyrefly at the pins (every `Occurrence` and `PositionFacts` field,
+- [x] 4.2 Item 2: field-by-field mapping for ty and Pyrefly at the pins (every `Occurrence` and `PositionFacts` field,
   `definition`, one-file `diagnostics`, in-memory texts and the three probes, DEV-2587's ten new facts), each cell an API
   at the pinned revision or what is missing and what it would take, confirmed by a probe where the source does not
   settle it. Deliverable: the item 2 comment.

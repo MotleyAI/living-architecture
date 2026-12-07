@@ -1,0 +1,2215 @@
+{
+ "head": "4fc4db45ba350619d49061804170ac5f12a84252",
+ "trmv": "/home/james/GitHub/living-architecture.worktrees/egor__dev-2584-living-architecture-trmv-on-a-linked-rust/python/.venv/bin",
+ "removable": [
+  "load",
+  "references",
+  "literal-probe"
+ ],
+ "gate": [
+  "baseline"
+ ],
+ "runs": {
+  "slayer-method": {
+   "cwd": "/home/james/dr-spike/slayer-452a2f57",
+   "command": [
+    "trmv-refactor",
+    "--timings",
+    "rename",
+    "--file",
+    "slayer/storage/base.py",
+    "--symbol",
+    "StorageBackend.validate_for_save",
+    "--new-name",
+    "validate_before_save",
+    "--allow-blindspots"
+   ],
+   "cold": {
+    "median": {
+     "runs": 3,
+     "wall_s": 27.25,
+     "phases": {
+      "baseline": 1.21,
+      "blindspot-scan": 0.0,
+      "conflicts": 11.66,
+      "load": 0.16,
+      "references": 1.98,
+      "resolve": 0.02,
+      "rules": 5.99,
+      "total": 24.81
+     },
+     "peak_mb_by_role": {
+      "checker": 612.7,
+      "gate": 436.8,
+      "other": 1.1,
+      "python": 1225.6
+     },
+     "peak_total_mb": 1708.1,
+     "loadavg_before": [
+      9.78515625,
+      5.0966796875,
+      4.9296875
+     ]
+    },
+    "split": {
+     "total": 24.81,
+     "removable": 2.14,
+     "gate": 1.21,
+     "not_removable": 21.46
+    },
+    "each": [
+     {
+      "exit": 0,
+      "wall_s": 27.25,
+      "phases": {
+       "load": 0.15,
+       "resolve": 0.02,
+       "references": 1.98,
+       "rules": 5.98,
+       "conflicts": 11.66,
+       "blindspot-scan": 0.0,
+       "baseline": 1.2,
+       "total": 24.8
+      },
+      "memory": {
+       "processes": [
+        {
+         "pid": 138184,
+         "role": "python",
+         "cmdline": [
+          "/home/james/GitHub/living-architecture.worktrees/egor__dev-2584-living-architecture-trmv-on-a-linked-rust/python/.venv/bin/python",
+          "/home/james/GitHub/living-architecture.worktrees/egor__dev-2584-living-architecture-trmv-on-a-linked-rust/python/.venv/bin/trmv-refactor",
+          "--timings",
+          "rename",
+          "--file",
+          "slayer/storage/base.py",
+          "--symbol",
+          "StorageBackend.validate_for_save",
+          "--new-name",
+          "validate_before_save",
+          "--allow-blindspots"
+         ],
+         "peak_rss_mb": 1225.70703125,
+         "vm_hwm_mb": 1225.70703125
+        },
+        {
+         "pid": 138263,
+         "role": "checker",
+         "cmdline": [
+          "/home/james/GitHub/living-architecture.worktrees/egor__dev-2584-living-architecture-trmv-on-a-linked-rust/python/.venv/lib/python3.14/site-packages/nodejs_wheel/bin/node",
+          "/home/james/GitHub/living-architecture.worktrees/egor__dev-2584-living-architecture-trmv-on-a-linked-rust/python/.venv/lib/python3.14/site-packages/basedpyright/langserver.index.js",
+          "--stdio"
+         ],
+         "peak_rss_mb": 608.8828125,
+         "vm_hwm_mb": 608.8828125
+        },
+        {
+         "pid": 138278,
+         "role": "python",
+         "cmdline": [
+          "/home/james/GitHub/SLayer/slayer/.venv/bin/python",
+          "/home/james/dr-spike/slayer-452a2f57/.venv/bin/basedpyright",
+          "--outputjson",
+          "--baselinefile",
+          "/tmp/la-baseline-957shl9f/empty.json",
+          "/home/james/dr-spike/slayer-452a2f57/slayer/storage/base.py"
+         ],
+         "peak_rss_mb": 14.734375,
+         "vm_hwm_mb": 14.734375
+        },
+        {
+         "pid": 138279,
+         "role": "gate",
+         "cmdline": [
+          "/home/james/GitHub/SLayer/slayer/.venv/lib/python3.14/site-packages/nodejs_wheel/bin/node",
+          "/home/james/GitHub/SLayer/slayer/.venv/lib/python3.14/site-packages/basedpyright/index.js",
+          "--outputjson",
+          "--baselinefile",
+          "/tmp/la-baseline-957shl9f/empty.json",
+          "/home/james/dr-spike/slayer-452a2f57/slayer/storage/base.py"
+         ],
+         "peak_rss_mb": 436.75390625,
+         "vm_hwm_mb": 436.75390625
+        },
+        {
+         "pid": 138324,
+         "role": "python",
+         "cmdline": [
+          "/home/james/dr-spike/slayer-452a2f57/.venv/bin/python",
+          "-c",
+          "import os, os.path, sys; normalize = lambda p: os.path.normcase(os.path.normpath(p)); cwd = normalize(os.getcwd()); orig_sys_path = [p for p in sys.path if p != \"\"]; sys.path[:] = [p for p in sys.path if p != \"\" and normalize(p) != cwd]; import sys, json; json.dump(dict(path=orig_sys_path, prefix=sys.prefix), sys.stdout)"
+         ],
+         "peak_rss_mb": 8.0546875,
+         "vm_hwm_mb": 8.0546875
+        },
+        {
+         "pid": 138416,
+         "role": "python",
+         "cmdline": [
+          "/home/james/dr-spike/slayer-452a2f57/.venv/bin/python",
+          "-I",
+          "-c",
+          "import json, os, sys; cwd = os.path.normcase(os.path.normpath(os.getcwd())); json.dump(dict(executable=sys.executable, version=list(sys.version_info), prefix=sys.prefix, path=[p for p in sys.path if p and os.path.normcase(os.path.normpath(p)) != cwd]), sys.stdout)"
+         ],
+         "peak_rss_mb": 12.21484375,
+         "vm_hwm_mb": 12.21484375
+        }
+       ],
+       "peak_by_role": {
+        "other": 1.859375,
+        "python": 1225.70703125,
+        "checker": 608.8828125,
+        "gate": 436.75390625
+       },
+       "peak_total_mb": 1708.05859375,
+       "samples": 1342
+      },
+      "before": {
+       "loadavg": [
+        9.78515625,
+        13.5185546875,
+        7.400390625
+       ],
+       "governor": "powersave"
+      },
+      "after": {
+       "loadavg": [
+        6.9013671875,
+        12.54345703125,
+        7.2392578125
+       ],
+       "governor": "powersave"
+      },
+      "stdout_lines": 50
+     },
+     {
+      "exit": 0,
+      "wall_s": 30.92,
+      "phases": {
+       "load": 0.24,
+       "resolve": 0.02,
+       "references": 2.05,
+       "rules": 6.14,
+       "conflicts": 11.91,
+       "blindspot-scan": 0.0,
+       "baseline": 2.47,
+       "total": 28.28
+      },
+      "memory": {
+       "processes": [
+        {
+         "pid": 141050,
+         "role": "python",
+         "cmdline": [
+          "/home/james/GitHub/living-architecture.worktrees/egor__dev-2584-living-architecture-trmv-on-a-linked-rust/python/.venv/bin/python",
+          "/home/james/GitHub/living-architecture.worktrees/egor__dev-2584-living-architecture-trmv-on-a-linked-rust/python/.venv/bin/trmv-refactor",
+          "--timings",
+          "rename",
+          "--file",
+          "slayer/storage/base.py",
+          "--symbol",
+          "StorageBackend.validate_for_save",
+          "--new-name",
+          "validate_before_save",
+          "--allow-blindspots"
+         ],
+         "peak_rss_mb": 1223.6875,
+         "vm_hwm_mb": 1223.6875
+        },
+        {
+         "pid": 141704,
+         "role": "python",
+         "cmdline": [
+          "/home/james/dr-spike/slayer-452a2f57/.venv/bin/python",
+          "-I",
+          "-c",
+          "import json, os, sys; cwd = os.path.normcase(os.path.normpath(os.getcwd())); json.dump(dict(executable=sys.executable, version=list(sys.version_info), prefix=sys.prefix, path=[p for p in sys.path if p and os.path.normcase(os.path.normpath(p)) != cwd]), sys.stdout)"
+         ],
+         "peak_rss_mb": 6.1171875,
+         "vm_hwm_mb": 6.1171875
+        },
+        {
+         "pid": 141743,
+         "role": "checker",
+         "cmdline": [
+          "/home/james/GitHub/living-architecture.worktrees/egor__dev-2584-living-architecture-trmv-on-a-linked-rust/python/.venv/lib/python3.14/site-packages/nodejs_wheel/bin/node",
+          "/home/james/GitHub/living-architecture.worktrees/egor__dev-2584-living-architecture-trmv-on-a-linked-rust/python/.venv/lib/python3.14/site-packages/basedpyright/langserver.index.js",
+          "--stdio"
+         ],
+         "peak_rss_mb": 612.74609375,
+         "vm_hwm_mb": 612.74609375
+        },
+        {
+         "pid": 141795,
+         "role": "python",
+         "cmdline": [
+          "/home/james/GitHub/SLayer/slayer/.venv/bin/python",
+          "/home/james/dr-spike/slayer-452a2f57/.venv/bin/basedpyright",
+          "--outputjson",
+          "--baselinefile",
+          "/tmp/la-baseline-efxylx23/empty.json",
+          "/home/james/dr-spike/slayer-452a2f57/slayer/storage/base.py"
+         ],
+         "peak_rss_mb": 14.73828125,
+         "vm_hwm_mb": 14.73828125
+        },
+        {
+         "pid": 141799,
+         "role": "gate",
+         "cmdline": [
+          "/home/james/GitHub/SLayer/slayer/.venv/lib/python3.14/site-packages/nodejs_wheel/bin/node",
+          "/home/james/GitHub/SLayer/slayer/.venv/lib/python3.14/site-packages/basedpyright/index.js",
+          "--outputjson",
+          "--baselinefile",
+          "/tmp/la-baseline-efxylx23/empty.json",
+          "/home/james/dr-spike/slayer-452a2f57/slayer/storage/base.py"
+         ],
+         "peak_rss_mb": 444.62109375,
+         "vm_hwm_mb": 444.62109375
+        },
+        {
+         "pid": 141841,
+         "role": "python",
+         "cmdline": [
+          "/home/james/dr-spike/slayer-452a2f57/.venv/bin/python",
+          "-c",
+          "import os, os.path, sys; normalize = lambda p: os.path.normcase(os.path.normpath(p)); cwd = normalize(os.getcwd()); orig_sys_path = [p for p in sys.path if p != \"\"]; sys.path[:] = [p for p in sys.path if p != \"\" and normalize(p) != cwd]; import sys, json; json.dump(dict(path=orig_sys_path, prefix=sys.prefix), sys.stdout)"
+         ],
+         "peak_rss_mb": 12.53515625,
+         "vm_hwm_mb": 12.53515625
+        },
+        {
+         "pid": 142028,
+         "role": "python",
+         "cmdline": [
+          "/home/james/dr-spike/slayer-452a2f57/.venv/bin/python",
+          "-c",
+          "import os, os.path, sys; normalize = lambda p: os.path.normcase(os.path.normpath(p)); cwd = normalize(os.getcwd()); orig_sys_path = [p for p in sys.path if p != \"\"]; sys.path[:] = [p for p in sys.path if p != \"\" and normalize(p) != cwd]; import sys, json; json.dump(dict(path=orig_sys_path, prefix=sys.prefix), sys.stdout)"
+         ],
+         "peak_rss_mb": 6.5078125,
+         "vm_hwm_mb": 6.5078125
+        },
+        {
+         "pid": 142029,
+         "role": "python",
+         "cmdline": [
+          "/home/james/dr-spike/slayer-452a2f57/.venv/bin/python",
+          "-c",
+          "import os, os.path, sys; normalize = lambda p: os.path.normcase(os.path.normpath(p)); cwd = normalize(os.getcwd()); orig_sys_path = [p for p in sys.path if p != \"\"]; sys.path[:] = [p for p in sys.path if p != \"\" and normalize(p) != cwd]; import sys, json; json.dump(dict(path=orig_sys_path, prefix=sys.prefix), sys.stdout)"
+         ],
+         "peak_rss_mb": 12.0703125,
+         "vm_hwm_mb": 12.0703125
+        },
+        {
+         "pid": 143442,
+         "role": "python",
+         "cmdline": [
+          "/home/james/dr-spike/slayer-452a2f57/.venv/bin/python",
+          "-I",
+          "-c",
+          "import json, os, sys; cwd = os.path.normcase(os.path.normpath(os.getcwd())); json.dump(dict(executable=sys.executable, version=list(sys.version_info), prefix=sys.prefix, path=[p for p in sys.path if p and os.path.normcase(os.path.normpath(p)) != cwd]), sys.stdout)"
+         ],
+         "peak_rss_mb": 9.30859375,
+         "vm_hwm_mb": 9.30859375
+        }
+       ],
+       "peak_by_role": {
+        "other": 0.484375,
+        "python": 1223.6875,
+        "checker": 612.74609375,
+        "gate": 444.62109375
+       },
+       "peak_total_mb": 1708.8828125,
+       "samples": 1511
+      },
+      "before": {
+       "loadavg": [
+        5.0966796875,
+        11.66357421875,
+        7.08837890625
+       ],
+       "governor": "powersave"
+      },
+      "after": {
+       "loadavg": [
+        6.56201171875,
+        11.3681640625,
+        7.162109375
+       ],
+       "governor": "powersave"
+      },
+      "stdout_lines": 50
+     },
+     {
+      "exit": 0,
+      "wall_s": 27.21,
+      "phases": {
+       "load": 0.16,
+       "resolve": 0.02,
+       "references": 1.97,
+       "rules": 5.99,
+       "conflicts": 11.62,
+       "blindspot-scan": 0.0,
+       "baseline": 1.21,
+       "total": 24.81
+      },
+      "memory": {
+       "processes": [
+        {
+         "pid": 146278,
+         "role": "python",
+         "cmdline": [
+          "/home/james/GitHub/living-architecture.worktrees/egor__dev-2584-living-architecture-trmv-on-a-linked-rust/python/.venv/bin/python",
+          "/home/james/GitHub/living-architecture.worktrees/egor__dev-2584-living-architecture-trmv-on-a-linked-rust/python/.venv/bin/trmv-refactor",
+          "--timings",
+          "rename",
+          "--file",
+          "slayer/storage/base.py",
+          "--symbol",
+          "StorageBackend.validate_for_save",
+          "--new-name",
+          "validate_before_save",
+          "--allow-blindspots"
+         ],
+         "peak_rss_mb": 1225.5546875,
+         "vm_hwm_mb": 1225.5546875
+        },
+        {
+         "pid": 146453,
+         "role": "python",
+         "cmdline": [
+          "/home/james/dr-spike/slayer-452a2f57/.venv/bin/python",
+          "-I",
+          "-c",
+          "import json, os, sys; cwd = os.path.normcase(os.path.normpath(os.getcwd())); json.dump(dict(executable=sys.executable, version=list(sys.version_info), prefix=sys.prefix, path=[p for p in sys.path if p and os.path.normcase(os.path.normpath(p)) != cwd]), sys.stdout)"
+         ],
+         "peak_rss_mb": 2.0703125,
+         "vm_hwm_mb": 2.0703125
+        },
+        {
+         "pid": 146454,
+         "role": "checker",
+         "cmdline": [
+          "/home/james/GitHub/living-architecture.worktrees/egor__dev-2584-living-architecture-trmv-on-a-linked-rust/python/.venv/lib/python3.14/site-packages/nodejs_wheel/bin/node",
+          "/home/james/GitHub/living-architecture.worktrees/egor__dev-2584-living-architecture-trmv-on-a-linked-rust/python/.venv/lib/python3.14/site-packages/basedpyright/langserver.index.js",
+          "--stdio"
+         ],
+         "peak_rss_mb": 613.9609375,
+         "vm_hwm_mb": 613.9609375
+        },
+        {
+         "pid": 146470,
+         "role": "python",
+         "cmdline": [
+          "/home/james/GitHub/SLayer/slayer/.venv/bin/python",
+          "/home/james/dr-spike/slayer-452a2f57/.venv/bin/basedpyright",
+          "--outputjson",
+          "--baselinefile",
+          "/tmp/la-baseline-a9s6br91/empty.json",
+          "/home/james/dr-spike/slayer-452a2f57/slayer/storage/base.py"
+         ],
+         "peak_rss_mb": 14.75390625,
+         "vm_hwm_mb": 14.75390625
+        },
+        {
+         "pid": 146471,
+         "role": "gate",
+         "cmdline": [
+          "/home/james/GitHub/SLayer/slayer/.venv/lib/python3.14/site-packages/nodejs_wheel/bin/node",
+          "/home/james/GitHub/SLayer/slayer/.venv/lib/python3.14/site-packages/basedpyright/index.js",
+          "--outputjson",
+          "--baselinefile",
+          "/tmp/la-baseline-a9s6br91/empty.json",
+          "/home/james/dr-spike/slayer-452a2f57/slayer/storage/base.py"
+         ],
+         "peak_rss_mb": 429.484375,
+         "vm_hwm_mb": 429.921875
+        },
+        {
+         "pid": 146486,
+         "role": "python",
+         "cmdline": [
+          "/home/james/dr-spike/slayer-452a2f57/.venv/bin/python",
+          "-c",
+          "import os, os.path, sys; normalize = lambda p: os.path.normcase(os.path.normpath(p)); cwd = normalize(os.getcwd()); orig_sys_path = [p for p in sys.path if p != \"\"]; sys.path[:] = [p for p in sys.path if p != \"\" and normalize(p) != cwd]; import sys, json; json.dump(dict(path=orig_sys_path, prefix=sys.prefix), sys.stdout)"
+         ],
+         "peak_rss_mb": 12.04296875,
+         "vm_hwm_mb": 12.04296875
+        },
+        {
+         "pid": 146494,
+         "role": "python",
+         "cmdline": [
+          "/home/james/dr-spike/slayer-452a2f57/.venv/bin/python",
+          "-c",
+          "import os, os.path, sys; normalize = lambda p: os.path.normcase(os.path.normpath(p)); cwd = normalize(os.getcwd()); orig_sys_path = [p for p in sys.path if p != \"\"]; sys.path[:] = [p for p in sys.path if p != \"\" and normalize(p) != cwd]; import sys, json; json.dump(dict(path=orig_sys_path, prefix=sys.prefix), sys.stdout)"
+         ],
+         "peak_rss_mb": 10.99609375,
+         "vm_hwm_mb": 10.99609375
+        },
+        {
+         "pid": 146500,
+         "role": "other",
+         "cmdline": [],
+         "peak_rss_mb": 0.0,
+         "vm_hwm_mb": 0.0
+        }
+       ],
+       "peak_by_role": {
+        "other": 1.09375,
+        "python": 1225.5546875,
+        "checker": 613.9609375,
+        "gate": 429.484375
+       },
+       "peak_total_mb": 1700.8984375,
+       "samples": 1341
+      },
+      "before": {
+       "loadavg": [
+        4.9296875,
+        10.59814453125,
+        7.0185546875
+       ],
+       "governor": "powersave"
+      },
+      "after": {
+       "loadavg": [
+        3.6455078125,
+        9.841796875,
+        6.86279296875
+       ],
+       "governor": "powersave"
+      },
+      "stdout_lines": 50
+     }
+    ]
+   },
+   "cache-hit": {
+    "median": {
+     "runs": 3,
+     "wall_s": 24.84,
+     "phases": {
+      "baseline": 1.26,
+      "blindspot-scan": 0.0,
+      "conflicts": 11.67,
+      "references": 0.02,
+      "resolve": 0.03,
+      "rules": 5.99,
+      "total": 22.33
+     },
+     "peak_mb_by_role": {
+      "gate": 436.1,
+      "other": 1.3,
+      "python": 1223.2
+     },
+     "peak_total_mb": 1223.2,
+     "loadavg_before": [
+      6.9013671875,
+      6.56201171875,
+      3.6455078125
+     ]
+    },
+    "split": {
+     "total": 22.33,
+     "removable": 0.02,
+     "gate": 1.26,
+     "not_removable": 21.05
+    },
+    "each": [
+     {
+      "exit": 0,
+      "wall_s": 26.18,
+      "phases": {
+       "resolve": 0.03,
+       "references": 0.02,
+       "rules": 6.0,
+       "conflicts": 11.69,
+       "blindspot-scan": 0.0,
+       "baseline": 1.26,
+       "total": 22.3
+      },
+      "memory": {
+       "processes": [
+        {
+         "pid": 138934,
+         "role": "python",
+         "cmdline": [
+          "/home/james/GitHub/living-architecture.worktrees/egor__dev-2584-living-architecture-trmv-on-a-linked-rust/python/.venv/bin/python",
+          "/home/james/GitHub/living-architecture.worktrees/egor__dev-2584-living-architecture-trmv-on-a-linked-rust/python/.venv/bin/trmv-refactor",
+          "--timings",
+          "rename",
+          "--file",
+          "slayer/storage/base.py",
+          "--symbol",
+          "StorageBackend.validate_for_save",
+          "--new-name",
+          "validate_before_save",
+          "--allow-blindspots"
+         ],
+         "peak_rss_mb": 1222.65625,
+         "vm_hwm_mb": 1222.65625
+        },
+        {
+         "pid": 139111,
+         "role": "python",
+         "cmdline": [
+          "/home/james/dr-spike/slayer-452a2f57/.venv/bin/python",
+          "-I",
+          "-c",
+          "import json, os, sys; cwd = os.path.normcase(os.path.normpath(os.getcwd())); json.dump(dict(executable=sys.executable, version=list(sys.version_info), prefix=sys.prefix, path=[p for p in sys.path if p and os.path.normcase(os.path.normpath(p)) != cwd]), sys.stdout)"
+         ],
+         "peak_rss_mb": 12.59765625,
+         "vm_hwm_mb": 12.59765625
+        },
+        {
+         "pid": 139157,
+         "role": "python",
+         "cmdline": [
+          "/home/james/GitHub/SLayer/slayer/.venv/bin/python",
+          "/home/james/dr-spike/slayer-452a2f57/.venv/bin/basedpyright",
+          "--outputjson",
+          "--baselinefile",
+          "/tmp/la-baseline-2eh_43v4/empty.json",
+          "/home/james/dr-spike/slayer-452a2f57/slayer/storage/base.py"
+         ],
+         "peak_rss_mb": 14.71875,
+         "vm_hwm_mb": 14.71875
+        },
+        {
+         "pid": 139158,
+         "role": "gate",
+         "cmdline": [
+          "/home/james/GitHub/SLayer/slayer/.venv/lib/python3.14/site-packages/nodejs_wheel/bin/node",
+          "/home/james/GitHub/SLayer/slayer/.venv/lib/python3.14/site-packages/basedpyright/index.js",
+          "--outputjson",
+          "--baselinefile",
+          "/tmp/la-baseline-2eh_43v4/empty.json",
+          "/home/james/dr-spike/slayer-452a2f57/slayer/storage/base.py"
+         ],
+         "peak_rss_mb": 431.53515625,
+         "vm_hwm_mb": 431.53515625
+        }
+       ],
+       "peak_by_role": {
+        "other": 1.73828125,
+        "python": 1222.65625,
+        "gate": 431.53515625
+       },
+       "peak_total_mb": 1222.65625,
+       "samples": 1290
+      },
+      "before": {
+       "loadavg": [
+        6.9013671875,
+        12.54345703125,
+        7.2392578125
+       ],
+       "governor": "powersave"
+      },
+      "after": {
+       "loadavg": [
+        5.0966796875,
+        11.66357421875,
+        7.08837890625
+       ],
+       "governor": "powersave"
+      },
+      "stdout_lines": 50
+     },
+     {
+      "exit": 0,
+      "wall_s": 24.77,
+      "phases": {
+       "resolve": 0.03,
+       "references": 0.02,
+       "rules": 5.99,
+       "conflicts": 11.64,
+       "blindspot-scan": 0.0,
+       "baseline": 1.25,
+       "total": 22.33
+      },
+      "memory": {
+       "processes": [
+        {
+         "pid": 145014,
+         "role": "python",
+         "cmdline": [
+          "/home/james/GitHub/living-architecture.worktrees/egor__dev-2584-living-architecture-trmv-on-a-linked-rust/python/.venv/bin/python",
+          "/home/james/GitHub/living-architecture.worktrees/egor__dev-2584-living-architecture-trmv-on-a-linked-rust/python/.venv/bin/trmv-refactor",
+          "--timings",
+          "rename",
+          "--file",
+          "slayer/storage/base.py",
+          "--symbol",
+          "StorageBackend.validate_for_save",
+          "--new-name",
+          "validate_before_save",
+          "--allow-blindspots"
+         ],
+         "peak_rss_mb": 1223.41796875,
+         "vm_hwm_mb": 1223.41796875
+        },
+        {
+         "pid": 145263,
+         "role": "python",
+         "cmdline": [
+          "/home/james/dr-spike/slayer-452a2f57/.venv/bin/python",
+          "-I",
+          "-c",
+          "import json, os, sys; cwd = os.path.normcase(os.path.normpath(os.getcwd())); json.dump(dict(executable=sys.executable, version=list(sys.version_info), prefix=sys.prefix, path=[p for p in sys.path if p and os.path.normcase(os.path.normpath(p)) != cwd]), sys.stdout)"
+         ],
+         "peak_rss_mb": 11.8203125,
+         "vm_hwm_mb": 11.8203125
+        },
+        {
+         "pid": 145265,
+         "role": "other",
+         "cmdline": [],
+         "peak_rss_mb": 0.015625,
+         "vm_hwm_mb": 0.015625
+        },
+        {
+         "pid": 145277,
+         "role": "python",
+         "cmdline": [
+          "/home/james/GitHub/SLayer/slayer/.venv/bin/python",
+          "/home/james/dr-spike/slayer-452a2f57/.venv/bin/basedpyright",
+          "--outputjson",
+          "--baselinefile",
+          "/tmp/la-baseline-zpqbikux/empty.json",
+          "/home/james/dr-spike/slayer-452a2f57/slayer/storage/base.py"
+         ],
+         "peak_rss_mb": 14.73828125,
+         "vm_hwm_mb": 14.73828125
+        },
+        {
+         "pid": 145278,
+         "role": "gate",
+         "cmdline": [
+          "/home/james/GitHub/SLayer/slayer/.venv/lib/python3.14/site-packages/nodejs_wheel/bin/node",
+          "/home/james/GitHub/SLayer/slayer/.venv/lib/python3.14/site-packages/basedpyright/index.js",
+          "--outputjson",
+          "--baselinefile",
+          "/tmp/la-baseline-zpqbikux/empty.json",
+          "/home/james/dr-spike/slayer-452a2f57/slayer/storage/base.py"
+         ],
+         "peak_rss_mb": 440.8828125,
+         "vm_hwm_mb": 440.8828125
+        }
+       ],
+       "peak_by_role": {
+        "other": 0.546875,
+        "python": 1223.41796875,
+        "gate": 440.8828125
+       },
+       "peak_total_mb": 1223.41796875,
+       "samples": 1222
+      },
+      "before": {
+       "loadavg": [
+        6.56201171875,
+        11.3681640625,
+        7.162109375
+       ],
+       "governor": "powersave"
+      },
+      "after": {
+       "loadavg": [
+        4.9296875,
+        10.59814453125,
+        7.0185546875
+       ],
+       "governor": "powersave"
+      },
+      "stdout_lines": 50
+     },
+     {
+      "exit": 0,
+      "wall_s": 24.84,
+      "phases": {
+       "resolve": 0.02,
+       "references": 0.01,
+       "rules": 5.98,
+       "conflicts": 11.67,
+       "blindspot-scan": 0.0,
+       "baseline": 1.29,
+       "total": 22.37
+      },
+      "memory": {
+       "processes": [
+        {
+         "pid": 147279,
+         "role": "python",
+         "cmdline": [
+          "/home/james/GitHub/living-architecture.worktrees/egor__dev-2584-living-architecture-trmv-on-a-linked-rust/python/.venv/bin/python",
+          "/home/james/GitHub/living-architecture.worktrees/egor__dev-2584-living-architecture-trmv-on-a-linked-rust/python/.venv/bin/trmv-refactor",
+          "--timings",
+          "rename",
+          "--file",
+          "slayer/storage/base.py",
+          "--symbol",
+          "StorageBackend.validate_for_save",
+          "--new-name",
+          "validate_before_save",
+          "--allow-blindspots"
+         ],
+         "peak_rss_mb": 1223.22265625,
+         "vm_hwm_mb": 1223.22265625
+        },
+        {
+         "pid": 147374,
+         "role": "python",
+         "cmdline": [
+          "/home/james/dr-spike/slayer-452a2f57/.venv/bin/python",
+          "-I",
+          "-c",
+          "import json, os, sys; cwd = os.path.normcase(os.path.normpath(os.getcwd())); json.dump(dict(executable=sys.executable, version=list(sys.version_info), prefix=sys.prefix, path=[p for p in sys.path if p and os.path.normcase(os.path.normpath(p)) != cwd]), sys.stdout)"
+         ],
+         "peak_rss_mb": 12.26953125,
+         "vm_hwm_mb": 12.26953125
+        },
+        {
+         "pid": 147389,
+         "role": "python",
+         "cmdline": [
+          "/home/james/GitHub/SLayer/slayer/.venv/bin/python",
+          "/home/james/dr-spike/slayer-452a2f57/.venv/bin/basedpyright",
+          "--outputjson",
+          "--baselinefile",
+          "/tmp/la-baseline-9a1ev013/empty.json",
+          "/home/james/dr-spike/slayer-452a2f57/slayer/storage/base.py"
+         ],
+         "peak_rss_mb": 14.7421875,
+         "vm_hwm_mb": 14.7421875
+        },
+        {
+         "pid": 147390,
+         "role": "gate",
+         "cmdline": [
+          "/home/james/GitHub/SLayer/slayer/.venv/lib/python3.14/site-packages/nodejs_wheel/bin/node",
+          "/home/james/GitHub/SLayer/slayer/.venv/lib/python3.14/site-packages/basedpyright/index.js",
+          "--outputjson",
+          "--baselinefile",
+          "/tmp/la-baseline-9a1ev013/empty.json",
+          "/home/james/dr-spike/slayer-452a2f57/slayer/storage/base.py"
+         ],
+         "peak_rss_mb": 436.08984375,
+         "vm_hwm_mb": 436.08984375
+        },
+        {
+         "pid": 147405,
+         "role": "python",
+         "cmdline": [
+          "/home/james/dr-spike/slayer-452a2f57/.venv/bin/python",
+          "-c",
+          "import os, os.path, sys; normalize = lambda p: os.path.normcase(os.path.normpath(p)); cwd = normalize(os.getcwd()); orig_sys_path = [p for p in sys.path if p != \"\"]; sys.path[:] = [p for p in sys.path if p != \"\" and normalize(p) != cwd]; import sys, json; json.dump(dict(path=orig_sys_path, prefix=sys.prefix), sys.stdout)"
+         ],
+         "peak_rss_mb": 9.8828125,
+         "vm_hwm_mb": 9.8828125
+        }
+       ],
+       "peak_by_role": {
+        "other": 1.265625,
+        "python": 1223.22265625,
+        "gate": 436.08984375
+       },
+       "peak_total_mb": 1223.22265625,
+       "samples": 1226
+      },
+      "before": {
+       "loadavg": [
+        3.6455078125,
+        9.841796875,
+        6.86279296875
+       ],
+       "governor": "powersave"
+      },
+      "after": {
+       "loadavg": [
+        3.14892578125,
+        9.23974609375,
+        6.7431640625
+       ],
+       "governor": "powersave"
+      },
+      "stdout_lines": 50
+     }
+    ]
+   }
+  },
+  "slayer-map": {
+   "cwd": "/home/james/dr-spike/slayer-452a2f57",
+   "command": [
+    "trmv-refactor",
+    "--timings",
+    "rename-map",
+    "--allow-blindspots",
+    "openspec/changes/dev-1607-rename-columns-to-fields-to-be-consistent-with/rename-map.yaml"
+   ],
+   "cold": {
+    "median": {
+     "runs": 3,
+     "wall_s": 382.68,
+     "phases": {
+      "baseline": 1.15,
+      "blindspot-scan": 1.25,
+      "conflicts": 50.24,
+      "load": 0.16,
+      "references": 186.18,
+      "resolve": 0.45,
+      "rules": 120.11,
+      "total": 377.53
+     },
+     "peak_mb_by_role": {
+      "checker": 3945.2,
+      "gate": 410.8,
+      "other": 1.1,
+      "python": 4204.9
+     },
+     "peak_total_mb": 7992.5,
+     "loadavg_before": [
+      3.14892578125,
+      10.11279296875,
+      1.7744140625
+     ]
+    },
+    "split": {
+     "total": 377.53,
+     "removable": 186.34,
+     "gate": 1.15,
+     "not_removable": 190.04
+    },
+    "each": [
+     {
+      "exit": 1,
+      "wall_s": 382.68,
+      "phases": {
+       "load": 0.15,
+       "resolve": 0.46,
+       "references": 186.18,
+       "rules": 120.11,
+       "conflicts": 51.92,
+       "blindspot-scan": 1.32,
+       "baseline": 1.15,
+       "total": 377.53
+      },
+      "memory": {
+       "processes": [
+        {
+         "pid": 148413,
+         "role": "python",
+         "cmdline": [
+          "/home/james/GitHub/living-architecture.worktrees/egor__dev-2584-living-architecture-trmv-on-a-linked-rust/python/.venv/bin/python",
+          "/home/james/GitHub/living-architecture.worktrees/egor__dev-2584-living-architecture-trmv-on-a-linked-rust/python/.venv/bin/trmv-refactor",
+          "--timings",
+          "rename-map",
+          "--allow-blindspots",
+          "openspec/changes/dev-1607-rename-columns-to-fields-to-be-consistent-with/rename-map.yaml"
+         ],
+         "peak_rss_mb": 4204.859375,
+         "vm_hwm_mb": 4204.859375
+        },
+        {
+         "pid": 148924,
+         "role": "python",
+         "cmdline": [
+          "/home/james/dr-spike/slayer-452a2f57/.venv/bin/python",
+          "-I",
+          "-c",
+          "import json, os, sys; cwd = os.path.normcase(os.path.normpath(os.getcwd())); json.dump(dict(executable=sys.executable, version=list(sys.version_info), prefix=sys.prefix, path=[p for p in sys.path if p and os.path.normcase(os.path.normpath(p)) != cwd]), sys.stdout)"
+         ],
+         "peak_rss_mb": 10.57421875,
+         "vm_hwm_mb": 10.57421875
+        },
+        {
+         "pid": 148926,
+         "role": "checker",
+         "cmdline": [
+          "/home/james/GitHub/living-architecture.worktrees/egor__dev-2584-living-architecture-trmv-on-a-linked-rust/python/.venv/lib/python3.14/site-packages/nodejs_wheel/bin/node",
+          "/home/james/GitHub/living-architecture.worktrees/egor__dev-2584-living-architecture-trmv-on-a-linked-rust/python/.venv/lib/python3.14/site-packages/basedpyright/langserver.index.js",
+          "--stdio"
+         ],
+         "peak_rss_mb": 3856.703125,
+         "vm_hwm_mb": 3856.703125
+        },
+        {
+         "pid": 148941,
+         "role": "python",
+         "cmdline": [
+          "/home/james/GitHub/SLayer/slayer/.venv/bin/python",
+          "/home/james/dr-spike/slayer-452a2f57/.venv/bin/basedpyright",
+          "--outputjson",
+          "--baselinefile",
+          "/tmp/la-baseline-71ohnrws/empty.json",
+          "/home/james/dr-spike/slayer-452a2f57/slayer/core/models.py"
+         ],
+         "peak_rss_mb": 14.6875,
+         "vm_hwm_mb": 14.6875
+        },
+        {
+         "pid": 148942,
+         "role": "gate",
+         "cmdline": [
+          "/home/james/GitHub/SLayer/slayer/.venv/lib/python3.14/site-packages/nodejs_wheel/bin/node",
+          "/home/james/GitHub/SLayer/slayer/.venv/lib/python3.14/site-packages/basedpyright/index.js",
+          "--outputjson",
+          "--baselinefile",
+          "/tmp/la-baseline-71ohnrws/empty.json",
+          "/home/james/dr-spike/slayer-452a2f57/slayer/core/models.py"
+         ],
+         "peak_rss_mb": 410.80078125,
+         "vm_hwm_mb": 410.80078125
+        },
+        {
+         "pid": 149049,
+         "role": "python",
+         "cmdline": [
+          "/home/james/dr-spike/slayer-452a2f57/.venv/bin/python",
+          "-c",
+          "import os, os.path, sys; normalize = lambda p: os.path.normcase(os.path.normpath(p)); cwd = normalize(os.getcwd()); orig_sys_path = [p for p in sys.path if p != \"\"]; sys.path[:] = [p for p in sys.path if p != \"\" and normalize(p) != cwd]; import sys, json; json.dump(dict(path=orig_sys_path, prefix=sys.prefix), sys.stdout)"
+         ],
+         "peak_rss_mb": 9.328125,
+         "vm_hwm_mb": 9.328125
+        },
+        {
+         "pid": 165543,
+         "role": "python",
+         "cmdline": [
+          "/home/james/dr-spike/slayer-452a2f57/.venv/bin/python",
+          "-I",
+          "-c",
+          "import json, os, sys; cwd = os.path.normcase(os.path.normpath(os.getcwd())); json.dump(dict(executable=sys.executable, version=list(sys.version_info), prefix=sys.prefix, path=[p for p in sys.path if p and os.path.normcase(os.path.normpath(p)) != cwd]), sys.stdout)"
+         ],
+         "peak_rss_mb": 11.515625,
+         "vm_hwm_mb": 11.515625
+        }
+       ],
+       "peak_by_role": {
+        "other": 1.109375,
+        "python": 4204.859375,
+        "checker": 3856.703125,
+        "gate": 410.80078125
+       },
+       "peak_total_mb": 7992.5390625,
+       "samples": 18761
+      },
+      "before": {
+       "loadavg": [
+        3.14892578125,
+        9.23974609375,
+        6.7431640625
+       ],
+       "governor": "powersave"
+      },
+      "after": {
+       "loadavg": [
+        2.7119140625,
+        4.44580078125,
+        5.29833984375
+       ],
+       "governor": "powersave"
+      },
+      "stdout_lines": 0
+     },
+     {
+      "exit": 1,
+      "wall_s": 498.88,
+      "phases": {
+       "load": 0.39,
+       "resolve": 0.45,
+       "references": 273.87,
+       "rules": 145.44,
+       "conflicts": 47.11,
+       "blindspot-scan": 1.25,
+       "baseline": 6.15,
+       "total": 493.63
+      },
+      "memory": {
+       "processes": [
+        {
+         "pid": 218258,
+         "role": "python",
+         "cmdline": [
+          "/home/james/GitHub/living-architecture.worktrees/egor__dev-2584-living-architecture-trmv-on-a-linked-rust/python/.venv/bin/python",
+          "/home/james/GitHub/living-architecture.worktrees/egor__dev-2584-living-architecture-trmv-on-a-linked-rust/python/.venv/bin/trmv-refactor",
+          "--timings",
+          "rename-map",
+          "--allow-blindspots",
+          "openspec/changes/dev-1607-rename-columns-to-fields-to-be-consistent-with/rename-map.yaml"
+         ],
+         "peak_rss_mb": 4204.09765625,
+         "vm_hwm_mb": 4204.09765625
+        },
+        {
+         "pid": 219532,
+         "role": "python",
+         "cmdline": [
+          "/home/james/dr-spike/slayer-452a2f57/.venv/bin/python",
+          "-I",
+          "-c",
+          "import json, os, sys; cwd = os.path.normcase(os.path.normpath(os.getcwd())); json.dump(dict(executable=sys.executable, version=list(sys.version_info), prefix=sys.prefix, path=[p for p in sys.path if p and os.path.normcase(os.path.normpath(p)) != cwd]), sys.stdout)"
+         ],
+         "peak_rss_mb": 11.80078125,
+         "vm_hwm_mb": 11.80078125
+        },
+        {
+         "pid": 220034,
+         "role": "checker",
+         "cmdline": [
+          "/home/james/GitHub/living-architecture.worktrees/egor__dev-2584-living-architecture-trmv-on-a-linked-rust/python/.venv/lib/python3.14/site-packages/nodejs_wheel/bin/node",
+          "/home/james/GitHub/living-architecture.worktrees/egor__dev-2584-living-architecture-trmv-on-a-linked-rust/python/.venv/lib/python3.14/site-packages/basedpyright/langserver.index.js",
+          "--stdio"
+         ],
+         "peak_rss_mb": 3945.62109375,
+         "vm_hwm_mb": 3945.62109375
+        },
+        {
+         "pid": 220303,
+         "role": "other",
+         "cmdline": [],
+         "peak_rss_mb": 0.0,
+         "vm_hwm_mb": 0.0
+        },
+        {
+         "pid": 220319,
+         "role": "python",
+         "cmdline": [
+          "/home/james/GitHub/SLayer/slayer/.venv/bin/python",
+          "/home/james/dr-spike/slayer-452a2f57/.venv/bin/basedpyright",
+          "--outputjson",
+          "--baselinefile",
+          "/tmp/la-baseline-ax0o39ec/empty.json",
+          "/home/james/dr-spike/slayer-452a2f57/slayer/core/models.py"
+         ],
+         "peak_rss_mb": 14.7578125,
+         "vm_hwm_mb": 14.7578125
+        },
+        {
+         "pid": 220328,
+         "role": "gate",
+         "cmdline": [
+          "/home/james/GitHub/SLayer/slayer/.venv/lib/python3.14/site-packages/nodejs_wheel/bin/node",
+          "/home/james/GitHub/SLayer/slayer/.venv/lib/python3.14/site-packages/basedpyright/index.js",
+          "--outputjson",
+          "--baselinefile",
+          "/tmp/la-baseline-ax0o39ec/empty.json",
+          "/home/james/dr-spike/slayer-452a2f57/slayer/core/models.py"
+         ],
+         "peak_rss_mb": 404.40234375,
+         "vm_hwm_mb": 404.40234375
+        },
+        {
+         "pid": 220507,
+         "role": "python",
+         "cmdline": [
+          "/home/james/dr-spike/slayer-452a2f57/.venv/bin/python",
+          "-c",
+          "import os, os.path, sys; normalize = lambda p: os.path.normcase(os.path.normpath(p)); cwd = normalize(os.getcwd()); orig_sys_path = [p for p in sys.path if p != \"\"]; sys.path[:] = [p for p in sys.path if p != \"\" and normalize(p) != cwd]; import sys, json; json.dump(dict(path=orig_sys_path, prefix=sys.prefix), sys.stdout)"
+         ],
+         "peak_rss_mb": 12.5234375,
+         "vm_hwm_mb": 12.5234375
+        },
+        {
+         "pid": 224412,
+         "role": "python",
+         "cmdline": [
+          "/home/james/dr-spike/slayer-452a2f57/.venv/bin/python",
+          "-c",
+          "import os, os.path, sys; normalize = lambda p: os.path.normcase(os.path.normpath(p)); cwd = normalize(os.getcwd()); orig_sys_path = [p for p in sys.path if p != \"\"]; sys.path[:] = [p for p in sys.path if p != \"\" and normalize(p) != cwd]; import sys, json; json.dump(dict(path=orig_sys_path, prefix=sys.prefix), sys.stdout)"
+         ],
+         "peak_rss_mb": 11.19140625,
+         "vm_hwm_mb": 11.19140625
+        },
+        {
+         "pid": 224446,
+         "role": "python",
+         "cmdline": [
+          "/home/james/dr-spike/slayer-452a2f57/.venv/bin/python",
+          "-c",
+          "import os, os.path, sys; normalize = lambda p: os.path.normcase(os.path.normpath(p)); cwd = normalize(os.getcwd()); orig_sys_path = [p for p in sys.path if p != \"\"]; sys.path[:] = [p for p in sys.path if p != \"\" and normalize(p) != cwd]; import sys, json; json.dump(dict(path=orig_sys_path, prefix=sys.prefix), sys.stdout)"
+         ],
+         "peak_rss_mb": 12.6953125,
+         "vm_hwm_mb": 12.6953125
+        },
+        {
+         "pid": 338695,
+         "role": "python",
+         "cmdline": [
+          "/home/james/dr-spike/slayer-452a2f57/.venv/bin/python",
+          "-I",
+          "-c",
+          "import json, os, sys; cwd = os.path.normcase(os.path.normpath(os.getcwd())); json.dump(dict(executable=sys.executable, version=list(sys.version_info), prefix=sys.prefix, path=[p for p in sys.path if p and os.path.normcase(os.path.normpath(p)) != cwd]), sys.stdout)"
+         ],
+         "peak_rss_mb": 11.45703125,
+         "vm_hwm_mb": 11.45703125
+        }
+       ],
+       "peak_by_role": {
+        "other": 0.8046875,
+        "python": 4204.09765625,
+        "checker": 3945.62109375,
+        "gate": 404.40234375
+       },
+       "peak_total_mb": 7800.66015625,
+       "samples": 24018
+      },
+      "before": {
+       "loadavg": [
+        10.11279296875,
+        8.35009765625,
+        7.11865234375
+       ],
+       "governor": "powersave"
+      },
+      "after": {
+       "loadavg": [
+        4.09619140625,
+        15.11279296875,
+        12.494140625
+       ],
+       "governor": "powersave"
+      },
+      "stdout_lines": 0
+     },
+     {
+      "exit": 1,
+      "wall_s": 376.53,
+      "phases": {
+       "load": 0.16,
+       "resolve": 0.45,
+       "references": 184.28,
+       "rules": 117.82,
+       "conflicts": 50.24,
+       "blindspot-scan": 1.22,
+       "baseline": 1.13,
+       "total": 371.49
+      },
+      "memory": {
+       "processes": [
+        {
+         "pid": 344390,
+         "role": "python",
+         "cmdline": [
+          "/home/james/GitHub/living-architecture.worktrees/egor__dev-2584-living-architecture-trmv-on-a-linked-rust/python/.venv/bin/python",
+          "/home/james/GitHub/living-architecture.worktrees/egor__dev-2584-living-architecture-trmv-on-a-linked-rust/python/.venv/bin/trmv-refactor",
+          "--timings",
+          "rename-map",
+          "--allow-blindspots",
+          "openspec/changes/dev-1607-rename-columns-to-fields-to-be-consistent-with/rename-map.yaml"
+         ],
+         "peak_rss_mb": 4205.08203125,
+         "vm_hwm_mb": 4205.08203125
+        },
+        {
+         "pid": 344545,
+         "role": "checker",
+         "cmdline": [
+          "/home/james/GitHub/living-architecture.worktrees/egor__dev-2584-living-architecture-trmv-on-a-linked-rust/python/.venv/lib/python3.14/site-packages/nodejs_wheel/bin/node",
+          "/home/james/GitHub/living-architecture.worktrees/egor__dev-2584-living-architecture-trmv-on-a-linked-rust/python/.venv/lib/python3.14/site-packages/basedpyright/langserver.index.js",
+          "--stdio"
+         ],
+         "peak_rss_mb": 3945.25,
+         "vm_hwm_mb": 3945.25
+        },
+        {
+         "pid": 344554,
+         "role": "other",
+         "cmdline": [
+          "git",
+          "rev-parse",
+          "--path-format=absolute",
+          "--git-common-dir"
+         ],
+         "peak_rss_mb": 0.46484375,
+         "vm_hwm_mb": 0.46484375
+        },
+        {
+         "pid": 344560,
+         "role": "python",
+         "cmdline": [
+          "/home/james/GitHub/SLayer/slayer/.venv/bin/python",
+          "/home/james/dr-spike/slayer-452a2f57/.venv/bin/basedpyright",
+          "--outputjson",
+          "--baselinefile",
+          "/tmp/la-baseline-u9q8q7oo/empty.json",
+          "/home/james/dr-spike/slayer-452a2f57/slayer/core/models.py"
+         ],
+         "peak_rss_mb": 14.7265625,
+         "vm_hwm_mb": 14.7265625
+        },
+        {
+         "pid": 344561,
+         "role": "gate",
+         "cmdline": [
+          "/home/james/GitHub/SLayer/slayer/.venv/lib/python3.14/site-packages/nodejs_wheel/bin/node",
+          "/home/james/GitHub/SLayer/slayer/.venv/lib/python3.14/site-packages/basedpyright/index.js",
+          "--outputjson",
+          "--baselinefile",
+          "/tmp/la-baseline-u9q8q7oo/empty.json",
+          "/home/james/dr-spike/slayer-452a2f57/slayer/core/models.py"
+         ],
+         "peak_rss_mb": 414.890625,
+         "vm_hwm_mb": 415.046875
+        },
+        {
+         "pid": 344576,
+         "role": "python",
+         "cmdline": [
+          "/home/james/dr-spike/slayer-452a2f57/.venv/bin/python",
+          "-c",
+          "import os, os.path, sys; normalize = lambda p: os.path.normcase(os.path.normpath(p)); cwd = normalize(os.getcwd()); orig_sys_path = [p for p in sys.path if p != \"\"]; sys.path[:] = [p for p in sys.path if p != \"\" and normalize(p) != cwd]; import sys, json; json.dump(dict(path=orig_sys_path, prefix=sys.prefix), sys.stdout)"
+         ],
+         "peak_rss_mb": 11.7265625,
+         "vm_hwm_mb": 11.7265625
+        },
+        {
+         "pid": 344600,
+         "role": "python",
+         "cmdline": [
+          "/home/james/dr-spike/slayer-452a2f57/.venv/bin/python",
+          "-c",
+          "import os, os.path, sys; normalize = lambda p: os.path.normcase(os.path.normpath(p)); cwd = normalize(os.getcwd()); orig_sys_path = [p for p in sys.path if p != \"\"]; sys.path[:] = [p for p in sys.path if p != \"\" and normalize(p) != cwd]; import sys, json; json.dump(dict(path=orig_sys_path, prefix=sys.prefix), sys.stdout)"
+         ],
+         "peak_rss_mb": 11.56640625,
+         "vm_hwm_mb": 11.56640625
+        },
+        {
+         "pid": 344601,
+         "role": "python",
+         "cmdline": [
+          "/home/james/dr-spike/slayer-452a2f57/.venv/bin/python",
+          "-c",
+          "import os, os.path, sys; normalize = lambda p: os.path.normcase(os.path.normpath(p)); cwd = normalize(os.getcwd()); orig_sys_path = [p for p in sys.path if p != \"\"]; sys.path[:] = [p for p in sys.path if p != \"\" and normalize(p) != cwd]; import sys, json; json.dump(dict(path=orig_sys_path, prefix=sys.prefix), sys.stdout)"
+         ],
+         "peak_rss_mb": 6.41796875,
+         "vm_hwm_mb": 6.41796875
+        },
+        {
+         "pid": 354896,
+         "role": "python",
+         "cmdline": [
+          "/home/james/dr-spike/slayer-452a2f57/.venv/bin/python",
+          "-I",
+          "-c",
+          "import json, os, sys; cwd = os.path.normcase(os.path.normpath(os.getcwd())); json.dump(dict(executable=sys.executable, version=list(sys.version_info), prefix=sys.prefix, path=[p for p in sys.path if p and os.path.normcase(os.path.normpath(p)) != cwd]), sys.stdout)"
+         ],
+         "peak_rss_mb": 11.484375,
+         "vm_hwm_mb": 11.484375
+        }
+       ],
+       "peak_by_role": {
+        "other": 1.3046875,
+        "python": 4205.08203125,
+        "checker": 3945.25,
+        "gate": 414.890625
+       },
+       "peak_total_mb": 8025.52734375,
+       "samples": 18484
+      },
+      "before": {
+       "loadavg": [
+        1.7744140625,
+        8.357421875,
+        10.31103515625
+       ],
+       "governor": "powersave"
+      },
+      "after": {
+       "loadavg": [
+        3.52001953125,
+        4.2421875,
+        7.68115234375
+       ],
+       "governor": "powersave"
+      },
+      "stdout_lines": 0
+     }
+    ]
+   },
+   "cache-hit": {
+    "median": {
+     "runs": 3,
+     "wall_s": 217.62,
+     "phases": {
+      "baseline": 1.17,
+      "blindspot-scan": 1.25,
+      "conflicts": 56.32,
+      "load": 0.0,
+      "references": 13.18,
+      "resolve": 0.45,
+      "rules": 117.59,
+      "total": 212.73
+     },
+     "peak_mb_by_role": {
+      "checker": 0.0,
+      "gate": 417.0,
+      "other": 1.4,
+      "python": 4048.1
+     },
+     "peak_total_mb": 4048.1,
+     "loadavg_before": [
+      2.7119140625,
+      4.09619140625,
+      3.52001953125
+     ]
+    },
+    "split": {
+     "total": 212.73,
+     "removable": 13.18,
+     "gate": 1.17,
+     "not_removable": 198.38
+    },
+    "each": [
+     {
+      "exit": 1,
+      "wall_s": 418.03,
+      "phases": {
+       "load": 0.15,
+       "resolve": 0.44,
+       "references": 190.86,
+       "rules": 146.22,
+       "conflicts": 56.32,
+       "blindspot-scan": 1.25,
+       "baseline": 1.19,
+       "total": 412.84
+      },
+      "memory": {
+       "processes": [
+        {
+         "pid": 168457,
+         "role": "python",
+         "cmdline": [
+          "/home/james/GitHub/living-architecture.worktrees/egor__dev-2584-living-architecture-trmv-on-a-linked-rust/python/.venv/bin/python",
+          "/home/james/GitHub/living-architecture.worktrees/egor__dev-2584-living-architecture-trmv-on-a-linked-rust/python/.venv/bin/trmv-refactor",
+          "--timings",
+          "rename-map",
+          "--allow-blindspots",
+          "openspec/changes/dev-1607-rename-columns-to-fields-to-be-consistent-with/rename-map.yaml"
+         ],
+         "peak_rss_mb": 4204.7265625,
+         "vm_hwm_mb": 4204.7265625
+        },
+        {
+         "pid": 168819,
+         "role": "python",
+         "cmdline": [
+          "/home/james/dr-spike/slayer-452a2f57/.venv/bin/python",
+          "-I",
+          "-c",
+          "import json, os, sys; cwd = os.path.normcase(os.path.normpath(os.getcwd())); json.dump(dict(executable=sys.executable, version=list(sys.version_info), prefix=sys.prefix, path=[p for p in sys.path if p and os.path.normcase(os.path.normpath(p)) != cwd]), sys.stdout)"
+         ],
+         "peak_rss_mb": 6.15625,
+         "vm_hwm_mb": 6.15625
+        },
+        {
+         "pid": 168820,
+         "role": "checker",
+         "cmdline": [
+          "/home/james/GitHub/living-architecture.worktrees/egor__dev-2584-living-architecture-trmv-on-a-linked-rust/python/.venv/lib/python3.14/site-packages/nodejs_wheel/bin/node",
+          "/home/james/GitHub/living-architecture.worktrees/egor__dev-2584-living-architecture-trmv-on-a-linked-rust/python/.venv/lib/python3.14/site-packages/basedpyright/langserver.index.js",
+          "--stdio"
+         ],
+         "peak_rss_mb": 3724.0,
+         "vm_hwm_mb": 3724.0
+        },
+        {
+         "pid": 168849,
+         "role": "python",
+         "cmdline": [
+          "/home/james/GitHub/SLayer/slayer/.venv/bin/python",
+          "/home/james/dr-spike/slayer-452a2f57/.venv/bin/basedpyright",
+          "--outputjson",
+          "--baselinefile",
+          "/tmp/la-baseline-322w1691/empty.json",
+          "/home/james/dr-spike/slayer-452a2f57/slayer/core/models.py"
+         ],
+         "peak_rss_mb": 14.73046875,
+         "vm_hwm_mb": 14.73046875
+        },
+        {
+         "pid": 168851,
+         "role": "gate",
+         "cmdline": [
+          "/home/james/GitHub/SLayer/slayer/.venv/lib/python3.14/site-packages/nodejs_wheel/bin/node",
+          "/home/james/GitHub/SLayer/slayer/.venv/lib/python3.14/site-packages/basedpyright/index.js",
+          "--outputjson",
+          "--baselinefile",
+          "/tmp/la-baseline-322w1691/empty.json",
+          "/home/james/dr-spike/slayer-452a2f57/slayer/core/models.py"
+         ],
+         "peak_rss_mb": 415.26171875,
+         "vm_hwm_mb": 415.26171875
+        },
+        {
+         "pid": 168859,
+         "role": "python",
+         "cmdline": [
+          "/home/james/dr-spike/slayer-452a2f57/.venv/bin/python",
+          "-c",
+          "import os, os.path, sys; normalize = lambda p: os.path.normcase(os.path.normpath(p)); cwd = normalize(os.getcwd()); orig_sys_path = [p for p in sys.path if p != \"\"]; sys.path[:] = [p for p in sys.path if p != \"\" and normalize(p) != cwd]; import sys, json; json.dump(dict(path=orig_sys_path, prefix=sys.prefix), sys.stdout)"
+         ],
+         "peak_rss_mb": 10.24609375,
+         "vm_hwm_mb": 10.24609375
+        },
+        {
+         "pid": 168903,
+         "role": "python",
+         "cmdline": [
+          "/home/james/dr-spike/slayer-452a2f57/.venv/bin/python",
+          "-c",
+          "import os, os.path, sys; normalize = lambda p: os.path.normcase(os.path.normpath(p)); cwd = normalize(os.getcwd()); orig_sys_path = [p for p in sys.path if p != \"\"]; sys.path[:] = [p for p in sys.path if p != \"\" and normalize(p) != cwd]; import sys, json; json.dump(dict(path=orig_sys_path, prefix=sys.prefix), sys.stdout)"
+         ],
+         "peak_rss_mb": 11.09375,
+         "vm_hwm_mb": 11.09375
+        },
+        {
+         "pid": 168904,
+         "role": "python",
+         "cmdline": [
+          "/home/james/dr-spike/slayer-452a2f57/.venv/bin/python",
+          "-c",
+          "import os, os.path, sys; normalize = lambda p: os.path.normcase(os.path.normpath(p)); cwd = normalize(os.getcwd()); orig_sys_path = [p for p in sys.path if p != \"\"]; sys.path[:] = [p for p in sys.path if p != \"\" and normalize(p) != cwd]; import sys, json; json.dump(dict(path=orig_sys_path, prefix=sys.prefix), sys.stdout)"
+         ],
+         "peak_rss_mb": 3.0546875,
+         "vm_hwm_mb": 3.0546875
+        }
+       ],
+       "peak_by_role": {
+        "other": 1.4296875,
+        "python": 4204.7265625,
+        "checker": 3724.0,
+        "gate": 415.26171875
+       },
+       "peak_total_mb": 7800.6640625,
+       "samples": 20354
+      },
+      "before": {
+       "loadavg": [
+        2.7119140625,
+        4.44580078125,
+        5.29833984375
+       ],
+       "governor": "powersave"
+      },
+      "after": {
+       "loadavg": [
+        10.11279296875,
+        8.35009765625,
+        7.11865234375
+       ],
+       "governor": "powersave"
+      },
+      "stdout_lines": 0
+     },
+     {
+      "exit": 1,
+      "wall_s": 209.3,
+      "phases": {
+       "resolve": 0.45,
+       "references": 12.34,
+       "rules": 115.88,
+       "conflicts": 55.3,
+       "blindspot-scan": 1.24,
+       "baseline": 1.13,
+       "total": 204.32
+      },
+      "memory": {
+       "processes": [
+        {
+         "pid": 339774,
+         "role": "python",
+         "cmdline": [
+          "/home/james/GitHub/living-architecture.worktrees/egor__dev-2584-living-architecture-trmv-on-a-linked-rust/python/.venv/bin/python",
+          "/home/james/GitHub/living-architecture.worktrees/egor__dev-2584-living-architecture-trmv-on-a-linked-rust/python/.venv/bin/trmv-refactor",
+          "--timings",
+          "rename-map",
+          "--allow-blindspots",
+          "openspec/changes/dev-1607-rename-columns-to-fields-to-be-consistent-with/rename-map.yaml"
+         ],
+         "peak_rss_mb": 4047.77734375,
+         "vm_hwm_mb": 4047.77734375
+        },
+        {
+         "pid": 339801,
+         "role": "other",
+         "cmdline": [
+          "git",
+          "rev-parse",
+          "--path-format=absolute",
+          "--git-common-dir"
+         ],
+         "peak_rss_mb": 0.9375,
+         "vm_hwm_mb": 0.9375
+        },
+        {
+         "pid": 339910,
+         "role": "python",
+         "cmdline": [
+          "/home/james/dr-spike/slayer-452a2f57/.venv/bin/python",
+          "-I",
+          "-c",
+          "import json, os, sys; cwd = os.path.normcase(os.path.normpath(os.getcwd())); json.dump(dict(executable=sys.executable, version=list(sys.version_info), prefix=sys.prefix, path=[p for p in sys.path if p and os.path.normcase(os.path.normpath(p)) != cwd]), sys.stdout)"
+         ],
+         "peak_rss_mb": 2.90625,
+         "vm_hwm_mb": 2.90625
+        },
+        {
+         "pid": 339996,
+         "role": "python",
+         "cmdline": [
+          "/home/james/GitHub/SLayer/slayer/.venv/bin/python",
+          "/home/james/dr-spike/slayer-452a2f57/.venv/bin/basedpyright",
+          "--outputjson",
+          "--baselinefile",
+          "/tmp/la-baseline-98yn3p4v/empty.json",
+          "/home/james/dr-spike/slayer-452a2f57/slayer/core/models.py"
+         ],
+         "peak_rss_mb": 14.73046875,
+         "vm_hwm_mb": 14.73046875
+        },
+        {
+         "pid": 339997,
+         "role": "gate",
+         "cmdline": [
+          "/home/james/GitHub/SLayer/slayer/.venv/lib/python3.14/site-packages/nodejs_wheel/bin/node",
+          "/home/james/GitHub/SLayer/slayer/.venv/lib/python3.14/site-packages/basedpyright/index.js",
+          "--outputjson",
+          "--baselinefile",
+          "/tmp/la-baseline-98yn3p4v/empty.json",
+          "/home/james/dr-spike/slayer-452a2f57/slayer/core/models.py"
+         ],
+         "peak_rss_mb": 418.453125,
+         "vm_hwm_mb": 418.453125
+        }
+       ],
+       "peak_by_role": {
+        "other": 1.43359375,
+        "python": 4047.77734375,
+        "gate": 418.453125
+       },
+       "peak_total_mb": 4047.77734375,
+       "samples": 10341
+      },
+      "before": {
+       "loadavg": [
+        4.09619140625,
+        15.11279296875,
+        12.494140625
+       ],
+       "governor": "powersave"
+      },
+      "after": {
+       "loadavg": [
+        1.7744140625,
+        8.357421875,
+        10.31103515625
+       ],
+       "governor": "powersave"
+      },
+      "stdout_lines": 0
+     },
+     {
+      "exit": 1,
+      "wall_s": 217.62,
+      "phases": {
+       "resolve": 0.45,
+       "references": 13.18,
+       "rules": 117.59,
+       "conflicts": 60.6,
+       "blindspot-scan": 1.29,
+       "baseline": 1.17,
+       "total": 212.73
+      },
+      "memory": {
+       "processes": [
+        {
+         "pid": 360238,
+         "role": "python",
+         "cmdline": [
+          "/home/james/GitHub/living-architecture.worktrees/egor__dev-2584-living-architecture-trmv-on-a-linked-rust/python/.venv/bin/python",
+          "/home/james/GitHub/living-architecture.worktrees/egor__dev-2584-living-architecture-trmv-on-a-linked-rust/python/.venv/bin/trmv-refactor",
+          "--timings",
+          "rename-map",
+          "--allow-blindspots",
+          "openspec/changes/dev-1607-rename-columns-to-fields-to-be-consistent-with/rename-map.yaml"
+         ],
+         "peak_rss_mb": 4048.09765625,
+         "vm_hwm_mb": 4048.09765625
+        },
+        {
+         "pid": 360721,
+         "role": "python",
+         "cmdline": [
+          "/home/james/dr-spike/slayer-452a2f57/.venv/bin/python",
+          "-I",
+          "-c",
+          "import json, os, sys; cwd = os.path.normcase(os.path.normpath(os.getcwd())); json.dump(dict(executable=sys.executable, version=list(sys.version_info), prefix=sys.prefix, path=[p for p in sys.path if p and os.path.normcase(os.path.normpath(p)) != cwd]), sys.stdout)"
+         ],
+         "peak_rss_mb": 11.80859375,
+         "vm_hwm_mb": 11.80859375
+        },
+        {
+         "pid": 360770,
+         "role": "python",
+         "cmdline": [
+          "/home/james/GitHub/SLayer/slayer/.venv/bin/python",
+          "/home/james/dr-spike/slayer-452a2f57/.venv/bin/basedpyright",
+          "--outputjson",
+          "--baselinefile",
+          "/tmp/la-baseline-nqxlvs14/empty.json",
+          "/home/james/dr-spike/slayer-452a2f57/slayer/core/models.py"
+         ],
+         "peak_rss_mb": 14.73828125,
+         "vm_hwm_mb": 14.73828125
+        },
+        {
+         "pid": 360771,
+         "role": "gate",
+         "cmdline": [
+          "/home/james/GitHub/SLayer/slayer/.venv/lib/python3.14/site-packages/nodejs_wheel/bin/node",
+          "/home/james/GitHub/SLayer/slayer/.venv/lib/python3.14/site-packages/basedpyright/index.js",
+          "--outputjson",
+          "--baselinefile",
+          "/tmp/la-baseline-nqxlvs14/empty.json",
+          "/home/james/dr-spike/slayer-452a2f57/slayer/core/models.py"
+         ],
+         "peak_rss_mb": 416.984375,
+         "vm_hwm_mb": 416.984375
+        },
+        {
+         "pid": 360779,
+         "role": "python",
+         "cmdline": [
+          "/home/james/dr-spike/slayer-452a2f57/.venv/bin/python",
+          "-c",
+          "import os, os.path, sys; normalize = lambda p: os.path.normcase(os.path.normpath(p)); cwd = normalize(os.getcwd()); orig_sys_path = [p for p in sys.path if p != \"\"]; sys.path[:] = [p for p in sys.path if p != \"\" and normalize(p) != cwd]; import sys, json; json.dump(dict(path=orig_sys_path, prefix=sys.prefix), sys.stdout)"
+         ],
+         "peak_rss_mb": 11.375,
+         "vm_hwm_mb": 12.25390625
+        }
+       ],
+       "peak_by_role": {
+        "other": 1.73828125,
+        "python": 4048.09765625,
+        "gate": 416.984375
+       },
+       "peak_total_mb": 4048.09765625,
+       "samples": 10727
+      },
+      "before": {
+       "loadavg": [
+        3.52001953125,
+        4.2421875,
+        7.68115234375
+       ],
+       "governor": "powersave"
+      },
+      "after": {
+       "loadavg": [
+        2.23974609375,
+        3.4169921875,
+        6.64111328125
+       ],
+       "governor": "powersave"
+      },
+      "stdout_lines": 0
+     }
+    ]
+   }
+  },
+  "repo-member": {
+   "cwd": "/home/james/GitHub/living-architecture.worktrees/egor__dev-2584-living-architecture-trmv-on-a-linked-rust/python",
+   "command": [
+    "trmv-refactor",
+    "--timings",
+    "--project",
+    ".",
+    "rename",
+    "--file",
+    "trmv/src/trmv/refactor/outcomes.py",
+    "--symbol",
+    "Outcome.finding",
+    "--new-name",
+    "finding_x"
+   ],
+   "cold": {
+    "median": {
+     "runs": 3,
+     "wall_s": 26.53,
+     "phases": {
+      "blindspot-scan": 0.0,
+      "conflicts": 0.7,
+      "load": 0.16,
+      "references": 23.41,
+      "resolve": 0.0,
+      "rules": 0.81,
+      "total": 26.0
+     },
+     "peak_mb_by_role": {
+      "checker": 1186.7,
+      "other": 1.9,
+      "python": 235.7
+     },
+     "peak_total_mb": 1400.1,
+     "loadavg_before": [
+      2.14013671875,
+      1.9619140625,
+      3.25341796875
+     ]
+    },
+    "split": {
+     "total": 26.0,
+     "removable": 23.57,
+     "gate": 0.0,
+     "not_removable": 2.43
+    },
+    "each": [
+     {
+      "exit": 1,
+      "wall_s": 26.62,
+      "phases": {
+       "load": 0.16,
+       "resolve": 0.0,
+       "references": 23.41,
+       "rules": 0.84,
+       "conflicts": 0.73,
+       "blindspot-scan": 0.0,
+       "total": 26.07
+      },
+      "memory": {
+       "processes": [
+        {
+         "pid": 367928,
+         "role": "python",
+         "cmdline": [
+          "/home/james/GitHub/living-architecture.worktrees/egor__dev-2584-living-architecture-trmv-on-a-linked-rust/python/.venv/bin/python",
+          "/home/james/GitHub/living-architecture.worktrees/egor__dev-2584-living-architecture-trmv-on-a-linked-rust/python/.venv/bin/trmv-refactor",
+          "--timings",
+          "--project",
+          ".",
+          "rename",
+          "--file",
+          "trmv/src/trmv/refactor/outcomes.py",
+          "--symbol",
+          "Outcome.finding",
+          "--new-name",
+          "finding_x"
+         ],
+         "peak_rss_mb": 235.71484375,
+         "vm_hwm_mb": 235.71484375
+        },
+        {
+         "pid": 367965,
+         "role": "other",
+         "cmdline": [
+          "git",
+          "rev-parse",
+          "--path-format=absolute",
+          "--git-common-dir"
+         ],
+         "peak_rss_mb": 4.0390625,
+         "vm_hwm_mb": 4.0390625
+        },
+        {
+         "pid": 367996,
+         "role": "checker",
+         "cmdline": [
+          "/home/james/GitHub/living-architecture.worktrees/egor__dev-2584-living-architecture-trmv-on-a-linked-rust/python/.venv/lib/python3.14/site-packages/nodejs_wheel/bin/node",
+          "/home/james/GitHub/living-architecture.worktrees/egor__dev-2584-living-architecture-trmv-on-a-linked-rust/python/.venv/lib/python3.14/site-packages/basedpyright/langserver.index.js",
+          "--stdio"
+         ],
+         "peak_rss_mb": 1194.265625,
+         "vm_hwm_mb": 1194.265625
+        }
+       ],
+       "peak_by_role": {
+        "other": 4.0390625,
+        "python": 235.71484375,
+        "checker": 1194.265625
+       },
+       "peak_total_mb": 1407.5390625,
+       "samples": 1303
+      },
+      "before": {
+       "loadavg": [
+        2.14013671875,
+        3.37646484375,
+        6.6103515625
+       ],
+       "governor": "powersave"
+      },
+      "after": {
+       "loadavg": [
+        1.9619140625,
+        3.23291015625,
+        6.47607421875
+       ],
+       "governor": "powersave"
+      },
+      "stdout_lines": 0
+     },
+     {
+      "exit": 1,
+      "wall_s": 26.47,
+      "phases": {
+       "load": 0.16,
+       "resolve": 0.0,
+       "references": 23.36,
+       "rules": 0.81,
+       "conflicts": 0.7,
+       "blindspot-scan": 0.0,
+       "total": 25.95
+      },
+      "memory": {
+       "processes": [
+        {
+         "pid": 368790,
+         "role": "python",
+         "cmdline": [
+          "/home/james/GitHub/living-architecture.worktrees/egor__dev-2584-living-architecture-trmv-on-a-linked-rust/python/.venv/bin/python",
+          "/home/james/GitHub/living-architecture.worktrees/egor__dev-2584-living-architecture-trmv-on-a-linked-rust/python/.venv/bin/trmv-refactor",
+          "--timings",
+          "--project",
+          ".",
+          "rename",
+          "--file",
+          "trmv/src/trmv/refactor/outcomes.py",
+          "--symbol",
+          "Outcome.finding",
+          "--new-name",
+          "finding_x"
+         ],
+         "peak_rss_mb": 235.69140625,
+         "vm_hwm_mb": 235.69140625
+        },
+        {
+         "pid": 368818,
+         "role": "checker",
+         "cmdline": [
+          "/home/james/GitHub/living-architecture.worktrees/egor__dev-2584-living-architecture-trmv-on-a-linked-rust/python/.venv/lib/python3.14/site-packages/nodejs_wheel/bin/node",
+          "/home/james/GitHub/living-architecture.worktrees/egor__dev-2584-living-architecture-trmv-on-a-linked-rust/python/.venv/lib/python3.14/site-packages/basedpyright/langserver.index.js",
+          "--stdio"
+         ],
+         "peak_rss_mb": 1186.69140625,
+         "vm_hwm_mb": 1186.69140625
+        }
+       ],
+       "peak_by_role": {
+        "other": 0.80078125,
+        "python": 235.69140625,
+        "checker": 1186.69140625
+       },
+       "peak_total_mb": 1400.08203125,
+       "samples": 1296
+      },
+      "before": {
+       "loadavg": [
+        1.9619140625,
+        3.23291015625,
+        6.47607421875
+       ],
+       "governor": "powersave"
+      },
+      "after": {
+       "loadavg": [
+        3.25341796875,
+        3.39306640625,
+        6.423828125
+       ],
+       "governor": "powersave"
+      },
+      "stdout_lines": 0
+     },
+     {
+      "exit": 1,
+      "wall_s": 26.53,
+      "phases": {
+       "load": 0.15,
+       "resolve": 0.0,
+       "references": 23.45,
+       "rules": 0.79,
+       "conflicts": 0.7,
+       "blindspot-scan": 0.0,
+       "total": 26.0
+      },
+      "memory": {
+       "processes": [
+        {
+         "pid": 369345,
+         "role": "python",
+         "cmdline": [
+          "/home/james/GitHub/living-architecture.worktrees/egor__dev-2584-living-architecture-trmv-on-a-linked-rust/python/.venv/bin/python",
+          "/home/james/GitHub/living-architecture.worktrees/egor__dev-2584-living-architecture-trmv-on-a-linked-rust/python/.venv/bin/trmv-refactor",
+          "--timings",
+          "--project",
+          ".",
+          "rename",
+          "--file",
+          "trmv/src/trmv/refactor/outcomes.py",
+          "--symbol",
+          "Outcome.finding",
+          "--new-name",
+          "finding_x"
+         ],
+         "peak_rss_mb": 235.18359375,
+         "vm_hwm_mb": 235.18359375
+        },
+        {
+         "pid": 369408,
+         "role": "checker",
+         "cmdline": [
+          "/home/james/GitHub/living-architecture.worktrees/egor__dev-2584-living-architecture-trmv-on-a-linked-rust/python/.venv/lib/python3.14/site-packages/nodejs_wheel/bin/node",
+          "/home/james/GitHub/living-architecture.worktrees/egor__dev-2584-living-architecture-trmv-on-a-linked-rust/python/.venv/lib/python3.14/site-packages/basedpyright/langserver.index.js",
+          "--stdio"
+         ],
+         "peak_rss_mb": 1184.12890625,
+         "vm_hwm_mb": 1184.12890625
+        },
+        {
+         "pid": 369451,
+         "role": "other",
+         "cmdline": [],
+         "peak_rss_mb": 0.01171875,
+         "vm_hwm_mb": 0.01171875
+        }
+       ],
+       "peak_by_role": {
+        "other": 1.875,
+        "python": 235.18359375,
+        "checker": 1184.12890625
+       },
+       "peak_total_mb": 1398.05859375,
+       "samples": 1299
+      },
+      "before": {
+       "loadavg": [
+        3.25341796875,
+        3.39306640625,
+        6.423828125
+       ],
+       "governor": "powersave"
+      },
+      "after": {
+       "loadavg": [
+        3.60302734375,
+        3.47998046875,
+        6.3564453125
+       ],
+       "governor": "powersave"
+      },
+      "stdout_lines": 0
+     }
+    ]
+   },
+   "cache-hit": {
+    "median": {
+     "runs": 3,
+     "wall_s": 2.83,
+     "phases": {
+      "blindspot-scan": 0.0,
+      "conflicts": 0.7,
+      "references": 0.03,
+      "resolve": 0.0,
+      "rules": 0.82,
+      "total": 2.3
+     },
+     "peak_mb_by_role": {
+      "other": 1.4,
+      "python": 206.2
+     },
+     "peak_total_mb": 206.2,
+     "loadavg_before": [
+      1.9619140625,
+      3.25341796875,
+      3.60302734375
+     ]
+    },
+    "split": {
+     "total": 2.3,
+     "removable": 0.03,
+     "gate": 0.0,
+     "not_removable": 2.27
+    },
+    "each": [
+     {
+      "exit": 1,
+      "wall_s": 2.83,
+      "phases": {
+       "resolve": 0.0,
+       "references": 0.03,
+       "rules": 0.83,
+       "conflicts": 0.71,
+       "blindspot-scan": 0.0,
+       "total": 2.3
+      },
+      "memory": {
+       "processes": [
+        {
+         "pid": 368719,
+         "role": "python",
+         "cmdline": [
+          "/home/james/GitHub/living-architecture.worktrees/egor__dev-2584-living-architecture-trmv-on-a-linked-rust/python/.venv/bin/python",
+          "/home/james/GitHub/living-architecture.worktrees/egor__dev-2584-living-architecture-trmv-on-a-linked-rust/python/.venv/bin/trmv-refactor",
+          "--timings",
+          "--project",
+          ".",
+          "rename",
+          "--file",
+          "trmv/src/trmv/refactor/outcomes.py",
+          "--symbol",
+          "Outcome.finding",
+          "--new-name",
+          "finding_x"
+         ],
+         "peak_rss_mb": 206.1796875,
+         "vm_hwm_mb": 206.1796875
+        }
+       ],
+       "peak_by_role": {
+        "other": 1.26171875,
+        "python": 206.1796875
+       },
+       "peak_total_mb": 206.1796875,
+       "samples": 140
+      },
+      "before": {
+       "loadavg": [
+        1.9619140625,
+        3.23291015625,
+        6.47607421875
+       ],
+       "governor": "powersave"
+      },
+      "after": {
+       "loadavg": [
+        1.9619140625,
+        3.23291015625,
+        6.47607421875
+       ],
+       "governor": "powersave"
+      },
+      "stdout_lines": 0
+     },
+     {
+      "exit": 1,
+      "wall_s": 2.83,
+      "phases": {
+       "resolve": 0.0,
+       "references": 0.04,
+       "rules": 0.82,
+       "conflicts": 0.7,
+       "blindspot-scan": 0.01,
+       "total": 2.32
+      },
+      "memory": {
+       "processes": [
+        {
+         "pid": 369307,
+         "role": "python",
+         "cmdline": [
+          "/home/james/GitHub/living-architecture.worktrees/egor__dev-2584-living-architecture-trmv-on-a-linked-rust/python/.venv/bin/python",
+          "/home/james/GitHub/living-architecture.worktrees/egor__dev-2584-living-architecture-trmv-on-a-linked-rust/python/.venv/bin/trmv-refactor",
+          "--timings",
+          "--project",
+          ".",
+          "rename",
+          "--file",
+          "trmv/src/trmv/refactor/outcomes.py",
+          "--symbol",
+          "Outcome.finding",
+          "--new-name",
+          "finding_x"
+         ],
+         "peak_rss_mb": 206.55078125,
+         "vm_hwm_mb": 206.55078125
+        }
+       ],
+       "peak_by_role": {
+        "other": 1.4375,
+        "python": 206.55078125
+       },
+       "peak_total_mb": 206.55078125,
+       "samples": 140
+      },
+      "before": {
+       "loadavg": [
+        3.25341796875,
+        3.39306640625,
+        6.423828125
+       ],
+       "governor": "powersave"
+      },
+      "after": {
+       "loadavg": [
+        3.25341796875,
+        3.39306640625,
+        6.423828125
+       ],
+       "governor": "powersave"
+      },
+      "stdout_lines": 0
+     },
+     {
+      "exit": 1,
+      "wall_s": 2.77,
+      "phases": {
+       "resolve": 0.0,
+       "references": 0.03,
+       "rules": 0.79,
+       "conflicts": 0.7,
+       "blindspot-scan": 0.0,
+       "total": 2.26
+      },
+      "memory": {
+       "processes": [
+        {
+         "pid": 370198,
+         "role": "python",
+         "cmdline": [
+          "/home/james/GitHub/living-architecture.worktrees/egor__dev-2584-living-architecture-trmv-on-a-linked-rust/python/.venv/bin/python",
+          "/home/james/GitHub/living-architecture.worktrees/egor__dev-2584-living-architecture-trmv-on-a-linked-rust/python/.venv/bin/trmv-refactor",
+          "--timings",
+          "--project",
+          ".",
+          "rename",
+          "--file",
+          "trmv/src/trmv/refactor/outcomes.py",
+          "--symbol",
+          "Outcome.finding",
+          "--new-name",
+          "finding_x"
+         ],
+         "peak_rss_mb": 206.22265625,
+         "vm_hwm_mb": 206.22265625
+        }
+       ],
+       "peak_by_role": {
+        "other": 1.43359375,
+        "python": 206.22265625
+       },
+       "peak_total_mb": 206.22265625,
+       "samples": 137
+      },
+      "before": {
+       "loadavg": [
+        3.60302734375,
+        3.47998046875,
+        6.3564453125
+       ],
+       "governor": "powersave"
+      },
+      "after": {
+       "loadavg": [
+        3.60302734375,
+        3.47998046875,
+        6.3564453125
+       ],
+       "governor": "powersave"
+      },
+      "stdout_lines": 0
+     }
+    ]
+   }
+  }
+ }
+}

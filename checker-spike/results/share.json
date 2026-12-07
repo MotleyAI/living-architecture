@@ -1,0 +1,356 @@
+{
+ "runs": {
+  "slayer-method": {
+   "exit": 0,
+   "timings": [
+    "timing: load 0.16s",
+    "timing: resolve 0.03s",
+    "timing: references 2.10s",
+    "timing: rules 6.06s",
+    "timing: conflicts 12.05s",
+    "timing: blindspot-scan 0.00s",
+    "timing: baseline 1.27s",
+    "timing: total 25.58s"
+   ],
+   "by_method": {
+    "open": {
+     "calls": 4,
+     "seconds": 0.0,
+     "server_seconds": 0.0
+    },
+    "export": {
+     "calls": 1,
+     "seconds": 2.08,
+     "server_seconds": 1.99
+    }
+   },
+   "exports": [
+    {
+     "names": 1,
+     "files": 4,
+     "facts": 75,
+     "members": 1,
+     "occurrences": 5,
+     "followed": 220,
+     "answer_mb": 0.15,
+     "seconds": 2.083,
+     "server_seconds": 1.9903
+    }
+   ],
+   "export_calls": 1
+  },
+  "slayer-map": {
+   "exit": 1,
+   "timings": [
+    "timing: load 0.15s",
+    "timing: resolve 0.45s",
+    "timing: references 186.50s",
+    "timing: rules 116.71s",
+    "timing: conflicts 47.36s",
+    "timing: blindspot-scan 1.43s",
+    "timing: baseline 1.15s",
+    "timing: total 370.62s"
+   ],
+   "by_method": {
+    "open": {
+     "calls": 1610,
+     "seconds": 0.08,
+     "server_seconds": 0.0
+    },
+    "export": {
+     "calls": 300,
+     "seconds": 171.02,
+     "server_seconds": 162.26
+    },
+    "change": {
+     "calls": 51,
+     "seconds": 0.06,
+     "server_seconds": 0.0
+    }
+   },
+   "exports": [
+    {
+     "names": 69,
+     "files": 1523,
+     "facts": 79222,
+     "members": 67,
+     "occurrences": 72694,
+     "followed": 8877,
+     "answer_mb": 68.35,
+     "seconds": 85.9799,
+     "server_seconds": 78.5192
+    },
+    {
+     "names": 0,
+     "files": 0,
+     "facts": 1759,
+     "members": 0,
+     "occurrences": 0,
+     "followed": 48,
+     "answer_mb": 1.4,
+     "seconds": 5.9254,
+     "server_seconds": 5.5564
+    },
+    {
+     "names": 0,
+     "files": 0,
+     "facts": 3,
+     "members": 0,
+     "occurrences": 0,
+     "followed": 617,
+     "answer_mb": 0.31,
+     "seconds": 1.6284,
+     "server_seconds": 1.6137
+    },
+    {
+     "names": 0,
+     "files": 0,
+     "facts": 5,
+     "members": 0,
+     "occurrences": 0,
+     "followed": 617,
+     "answer_mb": 0.31,
+     "seconds": 1.6278,
+     "server_seconds": 1.6137
+    },
+    {
+     "names": 0,
+     "files": 0,
+     "facts": 6,
+     "members": 0,
+     "occurrences": 0,
+     "followed": 616,
+     "answer_mb": 0.31,
+     "seconds": 1.6234,
+     "server_seconds": 1.6058
+    },
+    {
+     "names": 0,
+     "files": 0,
+     "facts": 4,
+     "members": 0,
+     "occurrences": 0,
+     "followed": 616,
+     "answer_mb": 0.31,
+     "seconds": 1.6032,
+     "server_seconds": 1.5889
+    },
+    {
+     "names": 0,
+     "files": 0,
+     "facts": 3,
+     "members": 0,
+     "occurrences": 0,
+     "followed": 616,
+     "answer_mb": 0.31,
+     "seconds": 1.6007,
+     "server_seconds": 1.5831
+    },
+    {
+     "names": 0,
+     "files": 0,
+     "facts": 5,
+     "members": 0,
+     "occurrences": 0,
+     "followed": 617,
+     "answer_mb": 0.31,
+     "seconds": 1.5868,
+     "server_seconds": 1.5727
+    },
+    {
+     "names": 0,
+     "files": 0,
+     "facts": 68,
+     "members": 0,
+     "occurrences": 0,
+     "followed": 160,
+     "answer_mb": 0.1,
+     "seconds": 1.5701,
+     "server_seconds": 1.5522
+    },
+    {
+     "names": 0,
+     "files": 0,
+     "facts": 9,
+     "members": 0,
+     "occurrences": 0,
+     "followed": 412,
+     "answer_mb": 0.21,
+     "seconds": 1.3225,
+     "server_seconds": 1.3124
+    },
+    {
+     "names": 0,
+     "files": 0,
+     "facts": 22,
+     "members": 0,
+     "occurrences": 0,
+     "followed": 205,
+     "answer_mb": 0.12,
+     "seconds": 1.1331,
+     "server_seconds": 1.128
+    },
+    {
+     "names": 0,
+     "files": 0,
+     "facts": 2,
+     "members": 0,
+     "occurrences": 0,
+     "followed": 225,
+     "answer_mb": 0.11,
+     "seconds": 1.121,
+     "server_seconds": 1.1162
+    },
+    {
+     "names": 0,
+     "files": 0,
+     "facts": 9,
+     "members": 0,
+     "occurrences": 0,
+     "followed": 246,
+     "answer_mb": 0.13,
+     "seconds": 1.0864,
+     "server_seconds": 1.0807
+    },
+    {
+     "names": 0,
+     "files": 0,
+     "facts": 4,
+     "members": 0,
+     "occurrences": 0,
+     "followed": 244,
+     "answer_mb": 0.12,
+     "seconds": 1.0721,
+     "server_seconds": 1.0644
+    },
+    {
+     "names": 0,
+     "files": 0,
+     "facts": 34,
+     "members": 0,
+     "occurrences": 0,
+     "followed": 227,
+     "answer_mb": 0.14,
+     "seconds": 1.0557,
+     "server_seconds": 1.0495
+    },
+    {
+     "names": 0,
+     "files": 0,
+     "facts": 14,
+     "members": 0,
+     "occurrences": 0,
+     "followed": 146,
+     "answer_mb": 0.09,
+     "seconds": 1.0464,
+     "server_seconds": 1.0391
+    },
+    {
+     "names": 0,
+     "files": 0,
+     "facts": 14,
+     "members": 0,
+     "occurrences": 0,
+     "followed": 213,
+     "answer_mb": 0.12,
+     "seconds": 1.0265,
+     "server_seconds": 1.016
+    },
+    {
+     "names": 0,
+     "files": 0,
+     "facts": 9,
+     "members": 0,
+     "occurrences": 0,
+     "followed": 231,
+     "answer_mb": 0.12,
+     "seconds": 1.0153,
+     "server_seconds": 1.01
+    },
+    {
+     "names": 0,
+     "files": 0,
+     "facts": 27,
+     "members": 0,
+     "occurrences": 0,
+     "followed": 205,
+     "answer_mb": 0.12,
+     "seconds": 0.9905,
+     "server_seconds": 0.9849
+    },
+    {
+     "names": 0,
+     "files": 0,
+     "facts": 13,
+     "members": 0,
+     "occurrences": 0,
+     "followed": 209,
+     "answer_mb": 0.11,
+     "seconds": 0.9736,
+     "server_seconds": 0.9646
+    }
+   ],
+   "export_calls": 300
+  },
+  "repo-member": {
+   "exit": 1,
+   "timings": [
+    "timing: load 0.16s",
+    "timing: resolve 0.00s",
+    "timing: references 23.67s",
+    "timing: rules 0.79s",
+    "timing: conflicts 0.70s",
+    "timing: blindspot-scan 0.00s",
+    "timing: total 26.25s"
+   ],
+   "by_method": {
+    "open": {
+     "calls": 61,
+     "seconds": 0.01,
+     "server_seconds": 0.0
+    },
+    "export": {
+     "calls": 3,
+     "seconds": 23.63,
+     "server_seconds": 23.53
+    }
+   },
+   "exports": [
+    {
+     "names": 1,
+     "files": 60,
+     "facts": 578,
+     "members": 1,
+     "occurrences": 59,
+     "followed": 153,
+     "answer_mb": 0.48,
+     "seconds": 23.5006,
+     "server_seconds": 23.3996
+    },
+    {
+     "names": 0,
+     "files": 0,
+     "facts": 4,
+     "members": 0,
+     "occurrences": 0,
+     "followed": 6,
+     "answer_mb": 0.01,
+     "seconds": 0.1287,
+     "server_seconds": 0.1274
+    },
+    {
+     "names": 0,
+     "files": 0,
+     "facts": 1,
+     "members": 0,
+     "occurrences": 0,
+     "followed": 0,
+     "answer_mb": 0.0,
+     "seconds": 0.0017,
+     "server_seconds": 0.0014
+    }
+   ],
+   "export_calls": 3
+  }
+ }
+}
