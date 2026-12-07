@@ -1,37 +1,37 @@
 ## 1. Setup (pr-tests)
 
-- [ ] 1.1 Scaffold `checker-spike/` (README, `rust-toolchain.toml`, `rust/contract`, `rust/ty`, `rust/pyrefly` workspaces
+- [x] 1.1 Scaffold `checker-spike/` (README, `rust-toolchain.toml`, `rust/contract`, `rust/ty`, `rust/pyrefly` workspaces
   with stub library, sidecar and PyO3 crates, `py/`, `fixtures/`, `tests/`, `results/`); verify both workspaces resolve
   their pinned git dependencies (`cargo metadata`) and print the resolved revisions: ty's ruff commit equals the one
   ty 1.2.0's ruff submodule records, Pyrefly's is tag `1.5.2`.
-- [ ] 1.2 Prepare the SLayer copy `~/dr-spike/slayer-452a2f57`: manifest hash matches DEV-2328's recorded one;
+- [x] 1.2 Prepare the SLayer copy `~/dr-spike/slayer-452a2f57`: manifest hash matches DEV-2328's recorded one;
   `la-arch-migrate` run inside the copy; trmv 0.16.0 resolved by absolute path; each of item 3's nine sample targets
   found at its declaration. Verify with a `py/` check script that exits 0.
-- [ ] 1.3 Copy DEV-2587's blind-spot fixture and LSP client from its research bundle into `checker-spike/fixtures/`;
+- [x] 1.3 Copy DEV-2587's blind-spot fixture and LSP client from its research bundle into `checker-spike/fixtures/`;
   verify the fixture's 4 tests pass in its own scratch venv.
-- [ ] 1.4 Rebuild the dangling-reference fixture (`fixtures/dangling/`, design decision 4); verify it gives basedpyright
+- [x] 1.4 Rebuild the dangling-reference fixture (`fixtures/dangling/`, design decision 4); verify it gives basedpyright
   1.40.2 5, Pyrefly 1.5.2 0 / 5 (no config / `--preset default`), ty 1.2.0 4 / 5 (default / `return-type-inference =
   "always"`), or record the adjustment for item 4.
 
 ## 2. Harness tests (pr-tests; failing until section 3 builds the harness)
 
-- [ ] 2.1 Shim tests: under `CHECKER_SPIKE=<c>`, a subprocess `trmv-refactor` and `trmv-compliance --attr` instantiate the
+- [x] 2.1 Shim tests: under `CHECKER_SPIKE=<c>`, a subprocess `trmv-refactor` and `trmv-compliance --attr` instantiate the
   shim class (marker file), both through `trmv.lang` and `trmv.lang.language_server`; without it, the real class.
-- [ ] 2.2 Contract tests per `LanguageServer` method on fixtures, for each core through the sidecar: `open`/`change`
+- [x] 2.2 Contract tests per `LanguageServer` method on fixtures, for each core through the sidecar: `open`/`change`
   (repeated opens and changes, version order), `definition`, `diagnostics`, `export` with every `Occurrence` and
   `PositionFacts` field, `followed`; UTF-16 positions, CRLF and lone CR, non-ASCII and astral characters; path and URI
   normalization; `*args`/`**kwargs` declaration spans start at the name.
-- [ ] 2.3 Error tests: sidecar EOF, crash and malformed answers map to `LanguageServerError` kinds (`start`, `exit`,
+- [x] 2.3 Error tests: sidecar EOF, crash and malformed answers map to `LanguageServerError` kinds (`start`, `exit`,
   `error`, `other`) with stderr captured.
-- [ ] 2.4 Recorder and replay tests: a recorded basedpyright session (opens, changes, exports, definitions, diagnostics,
+- [x] 2.4 Recorder and replay tests: a recorded basedpyright session (opens, changes, exports, definitions, diagnostics,
   answers, environment) replays to the same answers through basedpyright; identical-request replay to a core produces
   a field-by-field diff in the agreed schema; probe follow-up requests replay in order.
-- [ ] 2.5 Cache isolation test: alternating checkers on one input, each in its own `LA_CACHE_DIR`, never serves one
+- [x] 2.5 Cache isolation test: alternating checkers on one input, each in its own `LA_CACHE_DIR`, never serves one
   checker's entry to another (each run's export is computed, as the recorder shows).
-- [ ] 2.6 Output comparison tests: the comparer splits exit, written files and edits, findings, and checker diagnostics
+- [x] 2.6 Output comparison tests: the comparer splits exit, written files and edits, findings, and checker diagnostics
   into separately normalized fields, drops timing lines, and classes checker-derived text apart.
-- [ ] 2.7 Binding parity test: the PyO3 module and the sidecar give byte-equal canonical indexes on the fixtures.
-- [ ] 2.8 Measurement tests: the process-tree sampler reports per-role and total RSS on a synthetic process tree; the
+- [x] 2.7 Binding parity test: the PyO3 module and the sidecar give byte-equal canonical indexes on the fixtures.
+- [x] 2.8 Measurement tests: the process-tree sampler reports per-role and total RSS on a synthetic process tree; the
   runners refuse a SLayer copy whose manifest hash differs.
 
 ## 3. Harness (pr-implement)

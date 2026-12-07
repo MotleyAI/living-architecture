@@ -1,0 +1,1 @@
+from pkg.models import Basedef cr() -> Base:    return Base()

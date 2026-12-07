@@ -1,0 +1,66 @@
+{
+ "references": [
+  9,
+  13,
+  17,
+  21,
+  25,
+  30
+ ],
+ "runs": {
+  "basedpyright 1.40.2 standard": {
+   "lines": [
+    9,
+    13,
+    17,
+    21,
+    25
+   ],
+   "count": 5,
+   "expected": 5,
+   "ok": true
+  },
+  "pyrefly 1.5.2 no config": {
+   "lines": [],
+   "count": 0,
+   "expected": 0,
+   "ok": true
+  },
+  "pyrefly 1.5.2 --preset default": {
+   "lines": [
+    9,
+    13,
+    17,
+    21,
+    25
+   ],
+   "count": 5,
+   "expected": 5,
+   "ok": true
+  },
+  "ty 1.2.0 default": {
+   "lines": [
+    9,
+    13,
+    21,
+    25
+   ],
+   "count": 4,
+   "expected": 4,
+   "ok": true
+  },
+  "ty 1.2.0 return-type-inference = \"always\"": {
+   "lines": [
+    9,
+    13,
+    17,
+    21,
+    25
+   ],
+   "count": 5,
+   "expected": 5,
+   "ok": true
+  }
+ },
+ "ok": true
+}

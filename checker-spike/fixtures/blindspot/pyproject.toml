@@ -1,0 +1,17 @@
+[project]
+name = "pkg"
+version = "0.1.0"
+requires-python = ">=3.12"
+
+[tool.basedpyright]
+venvPath = "."
+venv = ".venv"
+pythonVersion = "3.12"
+typeCheckingMode = "standard"
+reportImplicitOverride = "error"
+
+[tool.pyrefly]
+python-interpreter-path = ".venv/bin/python"
+
+[tool.ty.environment]
+python = ".venv"

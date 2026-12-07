@@ -1,0 +1,13 @@
+[package]
+name = "pyrefly-sidecar"
+version = "0.0.0"
+edition.workspace = true
+publish.workspace = true
+
+[[bin]]
+name = "checker-spike-pyrefly"
+path = "src/main.rs"
+
+[dependencies]
+checker-spike-contract.workspace = true
+pyrefly-core.workspace = true
