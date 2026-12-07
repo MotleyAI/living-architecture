@@ -4,7 +4,7 @@ import { resolve } from 'node:path';
 import type * as TS from 'typescript';
 import { byCodePoint, message, readFile } from '../contract/index.js';
 import { DECLARATION_RE, firstUnsafeStatement, importTimeSpecifiers, ts } from '../lang/index.js';
-import { applyEdits, type Edit, RefactorError, splitBom } from './edits.js';
+import { applyEdits, type Edit, splitBom } from './edits.js';
 import { refusal, Refused } from './progress.js';
 import { languageFiles } from './routing.js';
 import type { Refactor } from './session.js';
@@ -66,20 +66,10 @@ class Side {
     return found;
   }
 
-  /** The options of the project governing `governed`; TypeScript's defaults when its tsconfig cannot be loaded. */
-  private options(governed: string): TS.CompilerOptions {
-    try {
-      return this.r.workspace.governing(governed).options;
-    } catch (error) {
-      if (error instanceof RefactorError) return {};
-      throw error;
-    }
-  }
-
   /** The import-time edges of the source at `path` to the side's sources, resolved with the options of the project
-   * governing `governed`. */
+   * governing `governed`; RefactorError when its tsconfig cannot be loaded, as the check cannot then be conclusive. */
   edges(path: string, governed: string): ImportEdge[] {
-    const options = this.options(governed);
+    const options = this.r.workspace.governing(governed).options;
     const source = this.source(path, options);
     return importTimeSpecifiers(source).flatMap((literal) => {
       const mode = ts().getModeForUsageLocation(source, literal, options);

@@ -213,19 +213,17 @@ describe('refuseNewCycles', () => {
     );
   });
 
-  it("still sees cycles when another directory's tsconfig.json is malformed", () => {
+  // A tsconfig the check cannot load could hide an edge closing a cycle, so the move is refused.
+  it("refuses when another directory's tsconfig.json is malformed", () => {
     const root = tsProject({
       'src/a.ts': 'export const k = 1;\n',
-      'src/b.ts': "import { k } from './a';\nexport const v = k;\n",
       'other/tsconfig.json': '{ not json',
       'other/o.ts': 'export const o = 1;\n',
     });
     const file = join(root, 'src/a.ts');
-    const edits = new Map([[file, [{ path: file, start: 0, length: 0, newText: "import { v } from './b';\n" }]]]);
+    const edits = new Map([[file, [{ path: file, start: 0, length: 0, newText: '// edited\n' }]]]);
     const r = new Refactor({ project: root, apply: false, subcommand: 'move-symbol' });
-    expect(() => refuseNewCycles(r, edits, [])).toThrow(
-      message('refactor.import-cycle-at-load', { path: 'src/a.ts', line: 1, cycle: 'src/a.ts -> src/b.ts -> src/a.ts', at: 'src/b.ts:2' }),
-    );
+    expect(() => refuseNewCycles(r, edits, [])).toThrow(new RefactorError("other/tsconfig.json: ',' expected."));
   });
 
   it("checks an unedited file's import that the move resolves to a new file", () => {
