@@ -532,11 +532,34 @@ impl<'t, 'a> Exporter<'t, 'a> {
         out
     }
 
+    /// The type definitions at `offset`: the classes of the value's type, unions expanded (Pyrefly's own answer also
+    /// lists every class inside the type, its arguments and fields, which basedpyright's does not).
     fn type_definition(&self, handle: &Handle, offset: TextSize) -> Vec<Value> {
-        match self.transaction.goto_type_definition(handle, offset) {
-            Ok(found) => found.iter().filter_map(|t| location(&t.module, t.range)).collect(),
-            Err(_) => vec![],
+        let Ok(found) = self.transaction.goto_type_definition(handle, offset) else { return vec![] };
+        let env = self.transaction.type_env(handle);
+        let mut top: Vec<(String, TextRange)> = Vec::new();
+        if let Some(ty) = self.transaction.get_type_at(handle, offset) {
+            let members: Vec<Type> = match ty {
+                Type::Union(union) => union.members.clone(),
+                other => vec![other],
+            };
+            for member in members {
+                let class = match &member {
+                    Type::ClassType(ct) => Some(ct.class_object().clone()),
+                    Type::ClassDef(class) => Some(class.clone()),
+                    _ => None,
+                };
+                if let Some(class) = class
+                    && let Some(path) = path_of(class.module(&env))
+                {
+                    top.push((path, class.range(&env)));
+                }
+            }
         }
+        let all: Vec<_> = found.iter().filter_map(|t| Some((path_of(&t.module)?, t.range, t))).collect();
+        let kept: Vec<_> = all.iter().filter(|(path, range, _)| top.iter().any(|(p, r)| p == path && r == range)).collect();
+        let chosen: Vec<_> = if kept.is_empty() { all.iter().take(1).collect() } else { kept };
+        chosen.into_iter().filter_map(|(_, _, t)| location(&t.module, t.range)).collect()
     }
 
     fn expr_type(&self, handle: &Handle, range: TextRange) -> Option<Type> {
