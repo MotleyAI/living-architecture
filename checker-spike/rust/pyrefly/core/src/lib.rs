@@ -149,8 +149,23 @@ impl Core for PyreflyCore {
         // no missing attribute); a migrated basedpyright section and the gate both check fully: preset `default`.
         // Unconfigured, Pyrefly guesses its import roots and misses relative imports across a package; basedpyright
         // resolves imports from the project root.
-        let overrides = ConfigOverrideArgs::try_parse_from(["pyrefly", "--preset", "default", "--search-path", workspace])
-            .map_err(|e| e.to_string())?;
+        let mut args = vec!["pyrefly".to_owned(), "--preset".to_owned(), "default".to_owned(), "--search-path".to_owned(),
+                            workspace.to_owned()];
+        // basedpyright's environment: its `venvPath`/`venv`, else the project's `.venv` (Pyrefly would take the
+        // interpreter on PATH, the tool's own).
+        match project_environment(Path::new(workspace)) {
+            Some(Environment::Interpreter(python)) => {
+                args.extend(["--python-interpreter-path".to_owned(), python.to_string_lossy().into_owned()]);
+            }
+            Some(Environment::SitePackages(paths)) => {
+                args.push("--skip-interpreter-query".to_owned());
+                for path in paths {
+                    args.extend(["--site-packages-path".to_owned(), path.to_string_lossy().into_owned()]);
+                }
+            }
+            None => {}
+        }
+        let overrides = ConfigOverrideArgs::try_parse_from(args).map_err(|e| e.to_string())?;
         let state = State::new(default_config_finder_with_overrides(overrides, false, None), ThreadCount::default());
         let info = Info { checker: CHECKER.to_owned(), version: VERSION.to_owned(), revision: REVISION.to_owned() };
         Ok((PyreflyCore { workspace: PathBuf::from(workspace), state, handles: HashMap::new() }, info))
@@ -189,4 +204,39 @@ pub(crate) fn path_of(module: &Module) -> Option<String> {
 
 pub(crate) fn location(module: &Module, range: TextRange) -> Option<Value> {
     Some(json!({"path": path_of(module)?, "range": range_of(module, range)}))
+}
+
+enum Environment {
+    Interpreter(PathBuf),
+    SitePackages(Vec<PathBuf>),
+}
+
+/// basedpyright's configured venv (`venvPath`/`venv` in `pyrightconfig.json` or `[tool.basedpyright]` /
+/// `[tool.pyright]`), else the project's `.venv`: its interpreter, or without one its `site-packages`.
+fn project_environment(root: &Path) -> Option<Environment> {
+    let settings: Option<toml::Value> = std::fs::read_to_string(root.join("pyrightconfig.json"))
+        .ok()
+        .and_then(|t| serde_json::from_str::<serde_json::Value>(&t).ok())
+        .and_then(|v| toml::Value::try_from(v).ok())
+        .or_else(|| {
+            let pyproject: toml::Table = std::fs::read_to_string(root.join("pyproject.toml")).ok()?.parse().ok()?;
+            let tool = pyproject.get("tool")?.as_table()?;
+            tool.get("basedpyright").or_else(|| tool.get("pyright")).cloned()
+        });
+    let text = |key: &str| settings.as_ref()?.get(key)?.as_str().map(str::to_owned);
+    let venv = match text("venv") {
+        Some(venv) => text("venvPath").map_or_else(|| root.to_path_buf(), |p| root.join(p)).join(venv),
+        None => root.join(".venv"),
+    };
+    let python = venv.join("bin").join("python");
+    if python.is_file() {
+        return Some(Environment::Interpreter(python));
+    }
+    let site: Vec<PathBuf> = std::fs::read_dir(venv.join("lib"))
+        .ok()?
+        .flatten()
+        .map(|e| e.path().join("site-packages"))
+        .filter(|p| p.is_dir())
+        .collect();
+    (!site.is_empty()).then_some(Environment::SitePackages(site))
 }
