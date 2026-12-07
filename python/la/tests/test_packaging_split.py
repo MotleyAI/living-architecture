@@ -41,7 +41,8 @@ def _venv(where: Path) -> Path:
 
 def _install(bin_dir: Path, dist: Path, *artifacts: Path) -> subprocess.CompletedProcess[str]:
     return subprocess.run(
-        ["uv", "pip", "install", "--python", str(bin_dir / "python"), "--find-links", str(dist),
+        # --no-cache: the cache can hold another commit's wheel of the same version.
+        ["uv", "pip", "install", "--no-cache", "--python", str(bin_dir / "python"), "--find-links", str(dist),
          *map(str, artifacts)],
         capture_output=True, text=True, check=False,
     )

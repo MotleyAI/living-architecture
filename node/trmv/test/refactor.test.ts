@@ -6,6 +6,7 @@ import { dirname, join } from 'node:path';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { message } from '../src/contract/index.js';
 import { applyEdits } from '../src/refactor/edits.js';
+import { refuseNewCycles } from '../src/refactor/import-cycles.js';
 import { mergeEdits, RefactorError, unifiedDiff } from '../src/refactor/index.js';
 import { Refactor } from '../src/refactor/session.js';
 import { writeAll } from '../src/refactor/writer.js';
@@ -191,6 +192,56 @@ describe('writeAll', () => {
       chmodSync(locked, 0o755);
     }
     expect([readFileSync(written, 'utf8'), statSync(written).mode & 0o7777, readFileSync(from, 'utf8')]).toEqual(['a\n', 0o755, 'b\n']);
+  });
+});
+
+describe('refuseNewCycles', () => {
+  it('reports each of two same-name imports on one line that close cycles', () => {
+    const root = tsProject({
+      'src/a.ts': 'export const k = 1;\n',
+      'src/b.ts': "import { k } from './a';\nexport const v = k;\n",
+      'src/c.ts': "import { k } from './a';\nexport const v = k;\n",
+    });
+    const file = join(root, 'src/a.ts');
+    const edits = new Map([[file, [{ path: file, start: 0, length: 0, newText: "import { v } from './b'; import { v as w } from './c';\n" }]]]);
+    const r = new Refactor({ project: root, apply: false, subcommand: 'move-symbol' });
+    expect(() => refuseNewCycles(r, edits, [])).toThrow(
+      [
+        message('refactor.import-cycle-at-load', { path: 'src/a.ts', line: 1, cycle: 'src/a.ts -> src/b.ts -> src/a.ts', at: 'src/b.ts:2' }),
+        message('refactor.import-cycle-at-load', { path: 'src/a.ts', line: 1, cycle: 'src/a.ts -> src/c.ts -> src/a.ts', at: 'src/b.ts:2' }),
+      ].join('\n'),
+    );
+  });
+
+  it("still sees cycles when another directory's tsconfig.json is malformed", () => {
+    const root = tsProject({
+      'src/a.ts': 'export const k = 1;\n',
+      'src/b.ts': "import { k } from './a';\nexport const v = k;\n",
+      'other/tsconfig.json': '{ not json',
+      'other/o.ts': 'export const o = 1;\n',
+    });
+    const file = join(root, 'src/a.ts');
+    const edits = new Map([[file, [{ path: file, start: 0, length: 0, newText: "import { v } from './b';\n" }]]]);
+    const r = new Refactor({ project: root, apply: false, subcommand: 'move-symbol' });
+    expect(() => refuseNewCycles(r, edits, [])).toThrow(
+      message('refactor.import-cycle-at-load', { path: 'src/a.ts', line: 1, cycle: 'src/a.ts -> src/b.ts -> src/a.ts', at: 'src/b.ts:2' }),
+    );
+  });
+
+  it("checks an unedited file's import that the move resolves to a new file", () => {
+    const root = tsProject({
+      'src/main.ts': "import { v } from './x';\nexport const m = v;\n",
+      'src/x/index.ts': 'export const v = 1;\n',
+      'src/staging/x.ts': "import { m } from '../main';\nexport const v = m;\n",
+    });
+    const moved = join(root, 'src/staging/x.ts');
+    const start = readFileSync(moved, 'utf8').indexOf('../main');
+    const edits = new Map([[moved, [{ path: moved, start, length: '../main'.length, newText: './main' }]]]);
+    const r = new Refactor({ project: root, apply: false, subcommand: 'move-module' });
+    const moves: [string, string][] = [[moved, join(root, 'src/x.ts')]];
+    expect(() => refuseNewCycles(r, edits, moves)).toThrow(
+      message('refactor.import-cycle-at-load', { path: 'src/main.ts', line: 1, cycle: 'src/main.ts -> src/x.ts -> src/main.ts', at: 'src/main.ts:2' }),
+    );
   });
 });
 

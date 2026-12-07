@@ -24,7 +24,8 @@ def _edges(project: MoveProject) -> list[ImportTimeEdge]:
 
     modules = [SourceModule(module=project.dotted(rel), path=root / rel, is_package=PurePosixPath(rel).name == "__init__.py")
                for rel in project.files()]
-    return import_time_edges(modules, parse)
+    aliases = {name: root / rel for rel in project.files() for name in project.names(rel)[1:]}
+    return import_time_edges(modules, parse, aliases)
 
 
 def _rel(project: MoveProject, edge: ImportTimeEdge) -> tuple[str, str]:

@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import ast
-from collections.abc import Callable, Iterator
+from collections.abc import Callable, Iterator, Mapping
 from pathlib import Path
 from typing import TypeAlias
 
@@ -250,12 +250,16 @@ def _named_targets(node: ast.Import | ast.ImportFrom, module: SourceModule,
 
 
 def import_time_edges(modules: list[SourceModule],
-                      parse: Callable[[SourceModule], ast.Module | None] = _parse) -> list[ImportTimeEdge]:
+                      parse: Callable[[SourceModule], ast.Module | None] = _parse,
+                      aliases: Mapping[str, Path] | None = None) -> list[ImportTimeEdge]:
     """The file edges of `modules`' imports that run at load, among `modules` only: to each import's target and to the
-    target's ancestor packages that are not the importer's own; `parse` gives a module's tree, None when it has none."""
+    target's ancestor packages that are not the importer's own; `parse` gives a module's tree, None when it has none;
+    `aliases` maps further module names to their files."""
     paths: dict[str, Path] = {}
     for m in modules:
         paths.setdefault(m.module, m.path)
+    for name, path in (aliases or {}).items():
+        paths.setdefault(name, path)
     out: set[ImportTimeEdge] = set()
     for module in modules:
         tree = parse(module)

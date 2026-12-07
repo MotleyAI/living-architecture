@@ -378,6 +378,18 @@ def test_a_read_that_becomes_bound_is_not_refused(
     assert (code, err) == (0, "")
 
 
+def test_an_import_under_another_source_folder_name_closes_a_cycle(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    big = "def helper():\n    return 1\n\n\ndef top():\n    return helper()\n"
+    files = {"src/pkg/__init__.py": "", "src/pkg/big.py": big, "src/pkg/helpers.py": "import src.pkg.big\n"}
+    root = write_project(tmp_path / "proj", files, package=False)
+    argv = ["move-symbol", "--file", "src/pkg/big.py", "--symbol", "helper", "--dest", "src/pkg/helpers.py"]
+    code, _out, err = run(root, argv, monkeypatch, capsys)
+    assert (code, err) == (1, message("refactor.import-cycle", path="src/pkg/big.py", line=1,
+                                      cycle="src/pkg/big.py -> src/pkg/helpers.py -> src/pkg/big.py") + "\n")
+
+
 # ---- parsing each file once
 
 

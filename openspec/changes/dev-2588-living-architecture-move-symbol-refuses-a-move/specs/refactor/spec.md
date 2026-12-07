@@ -95,7 +95,7 @@ type-only (as the runtime-specifier walker decides), or an `import x = require(â
 `require()` call inside a function, SHALL NOT. A module SHALL be load-safe when its top level holds only: import and
 export declarations; type aliases, interfaces, `declare` forms and namespaces holding no values; function declarations;
 enums whose members are literals or absent; classes with no `extends` clause, no decorators and no static blocks, whose
-static property initializers and computed member names are inert; `var`, `let` and `const` declarations of plain
+static property initializers are inert and whose computed member names are literal; `var`, `let` and `const` declarations of plain
 identifiers with inert or no initializers; `export default` of an inert expression or of a load-safe declaration; and
 the `"use strict"` directive. An expression SHALL be inert when it is a literal, a template without substitutions, a
 regular expression, a negated numeric literal, a function or arrow function, a class expression that is load-safe as a

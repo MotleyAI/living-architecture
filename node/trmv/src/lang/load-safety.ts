@@ -35,10 +35,6 @@ class Classifier {
     return !ts().isComputedPropertyName(name) || ts().isStringLiteral(name.expression) || ts().isNumericLiteral(name.expression);
   }
 
-  private inertName(name: TS.PropertyName | TS.BindingName | undefined): boolean {
-    return name === undefined || !ts().isComputedPropertyName(name) || this.inert(name.expression);
-  }
-
   private objectMember(member: TS.ObjectLiteralElementLike): boolean {
     if (ts().isSpreadAssignment(member)) return false;
     if (!this.literalName(member.name)) return false;
@@ -72,12 +68,12 @@ class Classifier {
     const t = ts();
     if (t.isClassStaticBlockDeclaration(member) || this.decorated(member)) return false;
     if (t.isFunctionLike(member) && member.parameters.some((p) => this.decorated(p))) return false;
-    if (!this.inertName(member.name)) return false;
+    if (member.name !== undefined && !this.literalName(member.name)) return false;
     const isStatic = hasModifier(member, t.SyntaxKind.StaticKeyword);
     return !(isStatic && t.isPropertyDeclaration(member) && member.initializer !== undefined && !this.inert(member.initializer));
   }
 
-  /** No `extends`, no decorators, no static blocks; inert static initializers and computed member names. */
+  /** No `extends`, no decorators, no static blocks; inert static initializers and literal computed member names. */
   safeClass(node: TS.ClassLikeDeclaration): boolean {
     const t = ts();
     if (this.decorated(node)) return false;

@@ -53,6 +53,7 @@ describe('modules that are not load-safe', () => {
     ['a static block', 'export class C {\n  static {\n    C.n = 1;\n  }\n  static n = 0;\n}\n', 1],
     ['a static property initialized by a call', 'export class C {\n  static n = compute();\n}\nfunction compute() {\n  return 1;\n}\n', 1],
     ['a computed member name that is no literal', 'export class C {\n  [Symbol.iterator]() {\n    return [][Symbol.iterator]();\n  }\n}\n', 1],
+    ['a computed member name bound to an object whose toString runs code', "const key = {\n  toString() {\n    return 'k';\n  },\n};\nexport class C {\n  [key as unknown as string]() {}\n}\n", 6],
     ['a namespace holding a value', 'export namespace N {\n  export const x = 1;\n}\n', 1],
     ['a control-flow statement', 'if (Math.random() > 1) {\n}\n', 1],
     ['export default of a call', 'export default helper();\nfunction helper() {\n  return 1;\n}\n', 1],

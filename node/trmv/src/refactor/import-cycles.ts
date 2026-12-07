@@ -4,7 +4,7 @@ import { resolve } from 'node:path';
 import type * as TS from 'typescript';
 import { byCodePoint, message, readFile } from '../contract/index.js';
 import { DECLARATION_RE, firstUnsafeStatement, importTimeSpecifiers, ts } from '../lang/index.js';
-import { applyEdits, type Edit, splitBom } from './edits.js';
+import { applyEdits, type Edit, RefactorError, splitBom } from './edits.js';
 import { refusal, Refused } from './progress.js';
 import { languageFiles } from './routing.js';
 import type { Refactor } from './session.js';
@@ -66,10 +66,20 @@ class Side {
     return found;
   }
 
+  /** The options of the project governing `governed`; TypeScript's defaults when its tsconfig cannot be loaded. */
+  private options(governed: string): TS.CompilerOptions {
+    try {
+      return this.r.workspace.governing(governed).options;
+    } catch (error) {
+      if (error instanceof RefactorError) return {};
+      throw error;
+    }
+  }
+
   /** The import-time edges of the source at `path` to the side's sources, resolved with the options of the project
    * governing `governed`. */
   edges(path: string, governed: string): ImportEdge[] {
-    const options = this.r.workspace.governing(governed).options;
+    const options = this.options(governed);
     const source = this.source(path, options);
     return importTimeSpecifiers(source).flatMap((literal) => {
       const mode = ts().getModeForUsageLocation(source, literal, options);
@@ -134,10 +144,8 @@ export function refuseNewCycles(r: Refactor, edits: Map<string, Edit[]>, moves: 
   const after = new Map(files.map((path) => [final(path), applyEdits(texts.get(path) ?? '', changed.get(path) ?? [])]));
   const before = new Side(r, texts, new Set());
   const afterSide = new Side(r, after, new Set([...moved.keys()].filter((path) => !after.has(path))));
-  const candidates = files.filter((path) => changed.has(path) || moved.has(path));
   const mapped = (rel: string): string => r.rel(final(resolve(r.root, rel)));
-  const old = new Set(candidates.flatMap((path) => before.edges(path, path)).map((e) => identity({ ...e, importer: mapped(e.importer), target: mapped(e.target) })));
-  const importers = new Set(candidates.map((path) => r.rel(final(path))));
+  const old = new Set(files.flatMap((path) => before.edges(path, path)).map((e) => identity({ ...e, importer: mapped(e.importer), target: mapped(e.target) })));
   const graph: Graph = new Map();
   const backward: Graph = new Map();
   const added = new Map<string, ImportEdge[]>();
@@ -145,8 +153,8 @@ export function refuseNewCycles(r: Refactor, edits: Map<string, Edit[]>, moves: 
     for (const edge of afterSide.edges(final(path), path)) {
       add(graph, edge.importer, edge.target);
       add(backward, edge.target, edge.importer);
-      if (!importers.has(edge.importer) || old.has(identity(edge))) continue;
-      const key = `${edge.importer}\0${edge.line}\0${edge.name ?? ''}`;
+      if (old.has(identity(edge))) continue;
+      const key = `${edge.importer}\0${edge.line}\0${edge.target}\0${edge.name ?? ''}`;
       added.set(key, [...(added.get(key) ?? []), edge]);
     }
   }
