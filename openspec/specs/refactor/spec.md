@@ -251,18 +251,18 @@ rewrite every import of it, and every mock module path as "TypeScript module mov
 Each language's `trmv-compliance` checks SHALL be listed in the language registry. Without `--select`, every
 check of each file's language SHALL run. A selected id that no language lists SHALL exit 2; a selected id that
 only another language lists SHALL not apply to a file. Python's checks SHALL be `untyped-def`,
-`unannotated-attr`, `explicit-any`, `mock`, `rope-walk`, `attr-blindspot` and `string-blindspot`; TypeScript's SHALL
+`unannotated-attr`, `explicit-any`, `mock`, `attr-blindspot` and `string-blindspot`; TypeScript's SHALL
 be `tsconfig`, `explicit-any`, `untyped-def`, `mock`, `attr-blindspot` and `string-blindspot`. The attribute checks,
 `attr-blindspot` and `string-blindspot`, SHALL each run only when selected (or no `--select` is given) and `--attr
 NAME` is given. A `--select` naming an attribute check without `--attr` SHALL print `compliance.attr-required`,
 `{check}` the first attribute check `--select` names, on stderr and exit 2; `--attr` with a `--select` that names
 no attribute check SHALL print `compliance.attr-unselected` on stderr and exit 2. Every kind a `trmv-compliance`
-finding prints, other than `parse-error`, SHALL be a registry check id. On files rope's walker fully covers and that
-reference no `Any`, Python's output without `--attr` SHALL be unchanged.
+finding prints, other than `parse-error`, SHALL be a registry check id. On files that reference no
+`Any`, Python's output without `--attr` SHALL be unchanged.
 
 #### Scenario: Python default unchanged
-- **WHEN** `trmv-compliance pkg` runs without `--select` and without `--attr` in a Python repo whose files rope's
-  walker fully covers and reference no `Any`
+- **WHEN** `trmv-compliance pkg` runs without `--select` and without `--attr` in a Python repo whose files reference no
+  `Any`
 - **THEN** stdout equals today's golden
 
 #### Scenario: Python default reports Any
@@ -274,7 +274,7 @@ reference no `Any`, Python's output without `--attr` SHALL be unchanged.
 - **THEN** nothing is reported and the exit code is 0
 
 #### Scenario: Python-only id on a TypeScript file
-- **WHEN** `trmv-compliance --select rope-walk web/a.ts` runs through either twin
+- **WHEN** `trmv-compliance --select unannotated-attr web/a.ts` runs through either twin
 - **THEN** nothing is reported and the exit code is 0
 
 #### Scenario: Selecting attr-blindspot
@@ -368,115 +368,6 @@ unshadowed global. There SHALL be no waiver.
 #### Scenario: Double assertion in a test
 - **WHEN** `a.test.ts` has `const db = {} as unknown as Db` and `src/a.ts` has the same line
 - **THEN** only the test file's line is reported
-
-### Requirement: Python refactors walk every source construct
-The Python `trmv-refactor` SHALL compute every move over modules that rope's source walker fully covers among the
-modules rope walks: those of the move. Every syntax node SHALL be walked, except expression contexts, operators,
-`with` items and the internals of f-strings and t-strings. Every string literal SHALL be covered over its full source
-text, including every piece of an implicit concatenation and any `r`/`b`/`u`/`f`/`t` prefix in any order and case;
-covering surrounding parentheses as well is allowed. This SHALL hold for every construct of the Python versions the
-package supports. The following SHALL be refactored like any other code:
-- annotations of parameters, `*args`, `**kwargs` and returns, in `def` and `async def`;
-- `lambda` parameters of every kind;
-- PEP 695 type parameters with bounds and defaults;
-- class keywords;
-- the `else` of `try/except/else/finally`;
-- string literals with `rb`-style prefixes;
-- f-strings implicitly concatenated with other literals;
-- f-strings and t-strings whose text holds quote characters, triple quotes included;
-- Python 3.14 t-strings.
-
-Source positions SHALL be compared in characters, so non-ASCII text anywhere in a module SHALL NOT break a
-refactor.
-
-#### Scenario: Annotated parameter with a keyword default inside the annotation
-- **WHEN** `trmv-refactor rename` runs on a project whose module holds `async def probe(p: Annotated[_Payload | None, Field(description="param text")] = None) -> str:`
-- **THEN** it prints the rename's diff and exits 0
-
-#### Scenario: f-string concatenated with a literal holding a parenthesis
-- **WHEN** a module of the project holds `c = g(f"{d}" "(")`, or a call whose argument is `"…'QueryFinish' "` followed by `f"AND user = '{u.name}' "` and `"AND query LIKE '%getSetting(%readonly%'"`
-- **THEN** a rename in that project prints its diff and exits 0
-
-#### Scenario: f-string holding a triple quote
-- **WHEN** a module of the project holds `f"#!/bin/sh\n'''exec' '{sys.executable}' \"$0\" \"$@\"\n' '''\n{body}"`, and another holds `f'{a}"""{b}'`
-- **THEN** a rename of a name used in both prints every occurrence and exits 0, and `trmv-compliance --select rope-walk` on both modules prints nothing and exits 0
-
-#### Scenario: Class keywords and try-else-finally
-- **WHEN** a module holds `class A(B, metaclass=M, x=")"):` and a `try` with `except`, `else` and `finally` blocks whose bodies hold strings with parentheses
-- **THEN** a rename of a name used in both prints every occurrence and exits 0
-
-#### Scenario: t-string on Python 3.14
-- **WHEN** the twin runs on Python 3.14 and a module holds `f(t"{a}(", ")")`
-- **THEN** a rename of `a` prints its diff and exits 0
-
-#### Scenario: Non-ASCII text before an annotation
-- **WHEN** a module holds `def f(s: str = "😀", p: A[F(d="(")] = None) -> str: ...`
-- **THEN** a rename of `p` prints its diff and exits 0
-
-#### Scenario: A module rope does not walk
-- **WHEN** a rename's old name occurs only in modules other than the entry's, each holding a construct rope's walker
-  cannot cover, and the checker resolves every occurrence
-- **THEN** the rename prints its diff and exits 0 without `refactor.rope-walk`
-
-#### Scenario: A rename walks no module
-- **WHEN** a rename's entry module and every module holding its old name hold a construct rope's walker cannot cover
-- **THEN** the rename prints its diff and exits 0 without `refactor.rope-walk`
-
-### Requirement: A Python walker gap is refused with a located finding
-When rope's walker fails on a module while the Python `trmv-refactor` computes a move, or leaves part of it uncovered,
-`trmv-refactor` SHALL refuse with the `refactor.rope-walk` finding on stderr, naming the file and the line of the
-construct, and exit 1. Every gap in a module rope walks before the reference search SHALL be found in the `checks`
-phase, before any reference search, and all of them reported together; a gap met later SHALL refuse the entry that
-met it while the run goes on. It SHALL write no file, with or without
-`--apply`, and print no rope or library message text. The line SHALL be:
-- the start line of the first uncovered syntax node or string literal in source order;
-- else the start line of the first top-level statement the walker cannot cover on its own;
-- else 1.
-
-A gap that does not crash SHALL be refused like one that does. Any other failure SHALL NOT be reported as a
-walker gap.
-
-#### Scenario: Gap reported at the construct, not at the drift
-- **WHEN** the walker leaves a parameter annotation on line 3 uncovered and its token search fails on line 9
-- **THEN** stderr ends with `refactor.rope-walk` naming the module and line 3, the exit code is 1 and no file changes
-
-#### Scenario: Apply writes nothing on a gap
-- **WHEN** `trmv-refactor --apply move-symbol …` hits a walker gap in any module it analyses
-- **THEN** it exits 1 with `refactor.rope-walk` and every file of the project is unchanged
-
-#### Scenario: Silent gap refused
-- **WHEN** the walker finishes a module without error but leaves a string literal's tail uncovered
-- **THEN** `trmv-refactor` exits 1 with `refactor.rope-walk` naming that literal's line
-
-### Requirement: A Python dry-run writes nothing
-The Python `trmv-refactor` without `--apply` SHALL leave the project tree unchanged. In particular it SHALL NOT
-create rope's `.ropeproject` folder. With `--apply`, it SHALL change only the files the refactor rewrites,
-creates, moves or deletes, and the type-check baseline it realigns.
-
-#### Scenario: No rope folder after a dry-run
-- **WHEN** `trmv-refactor rename --file pkg/a.py --symbol foo --new-name bar` runs on a project without `.ropeproject`
-- **THEN** the project still has no `.ropeproject` and no file changes
-
-#### Scenario: No rope folder after an apply
-- **WHEN** the same rename runs with `--apply`
-- **THEN** only the renamed files change and no `.ropeproject` is created
-
-### Requirement: Python rope-walk compliance check
-The Python `trmv-compliance` check `rope-walk` SHALL walk each file as `trmv-refactor` would. For every file the
-walker cannot cover, it SHALL report one `compliance.rope-walk` finding at the line `trmv-refactor` would name. A
-file that does not parse SHALL get only its `parse-error` finding.
-
-#### Scenario: Every formerly failing construct passes
-- **WHEN** `trmv-compliance --select rope-walk` runs on files holding every construct of "Python refactors walk every source construct"
-- **THEN** nothing is printed and the exit code is 0
-
-#### Scenario: Uncoverable file listed
-- **WHEN** the walker cannot cover `pkg/a.py` at line 3, and `pkg/b.py` is clean
-- **THEN** stdout is the single `compliance.rope-walk` line for `pkg/a.py` and line 3, and the exit code is 1
-
-#### Scenario: Parse error takes precedence
-- **WHEN** `trmv-compliance` runs on a `.py` file with a syntax error
-- **THEN** only its `parse-error` finding is printed
 
 ### Requirement: Refactors edit only at references
 In both languages, a file that `trmv-refactor` touches SHALL change only within these permitted regions: the span of each
@@ -2950,186 +2841,10 @@ Progress lines SHALL pass through forwarding to the other twin unchanged and in 
 - **WHEN** a TypeScript rename runs through the PyPI twin
 - **THEN** stdout, stderr and exit code equal the npm twin's own run
 
-### Requirement: Cheap checks run before any reference search
-Resolving every entry's locator SHALL search no references. Every resolution failure SHALL be collected with its entry
-index, not stop the run: unresolved or ambiguous symbol paths, an out-of-range line, column or offset, a location that
-cannot be renamed, a module rename's new name that cannot name a module (Python: no identifier, or a keyword;
-TypeScript: as the TypeScript module-rename requirement defines) as `refactor.cannot-rename`, a retarget out of scope,
-a literal value that cannot be written, a TypeScript file outside every project. Duplicate entries SHALL be found among
-the resolved entries only. Each resolution failure SHALL be printed as `refactor.entry-refusal`, naming its
-entry and locator (see the one-report requirement).
-
-The `checks` phase SHALL then run, before any reference search:
-- every `--keep`, `--with` and `--without` SHALL name, a relative PATH resolved against `--project`, an existing file
-  or directory under the project, and a `:LINE`
-  a line of an existing file, else `refactor.site-missing` naming the option and the site;
-- every line keep (`--keep PATH:LINE`) SHALL name a line, in a file the run can edit (a source of its language, and
-  with `--docs` a prose file), whose text holds an entry's old name or a retarget entry's target name, either as
-  written (with identifier escapes decoded, and NFKC-normalized for Python) or in the value of a string literal
-  starting on that line; or lie in a file the refactor moves; else `refactor.keep-unmatched`. Without `--docs`, a
-  spelling inside a comment SHALL NOT count, except in a Python type comment (a comment whose text after `#` and
-  optional whitespace starts with `type:`). When an entry that did not resolve spells no name in its locator, or an
-  entry renames a `Literal` member, this check SHALL be skipped. A whole-file or directory keep SHALL get no check
-  here beyond the site check;
-- when every entry is a module rename, each `--with` and `--without` site SHALL be refused with
-  `refactor.not-stand-in`;
-- `--stub` SHALL be checked as the Python module-rename requirement defines, and refused in a TypeScript run as the
-  TypeScript module-rename requirement defines;
-- each module rename whose new name is already taken in the code before the refactor (Python: its package binds it, as
-  the Python module-rename requirement defines; TypeScript: as the TypeScript module-rename requirement defines) SHALL
-  be refused with `refactor.name-conflict`, exit 1;
-- each `new_name` entry of a symbol other than a module SHALL be checked in the scope that declares it (a member:
-  the type declaring it, in TypeScript on its own static or instance side; a parameter or local: its own scope; a
-  top-level name: its module), and refused with `refactor.name-conflict`, exit 1, when that scope declares the new
-  name and no other entry renames every such declaration to another name (naming the first such declaration), or
-  when another entry renames a declaration of that scope to the same new name (the later entry's finding, naming the
-  earlier entry's first declaration). This check SHALL refuse only what the name-conflict check over the computed
-  edits would refuse: declarations that the language lets share a scope under one name (TypeScript declarations
-  that merge or whose meanings are disjoint, overloads) SHALL NOT be refused; a pair SHALL be left to `conflicts`
-  when a `--keep` covers the line of either declaration, or when the resolved entries do not decide whether the
-  name is freed. Conflicts through inheritance, imports or references SHALL be found in `conflicts`;
-- Python: for a move, every candidate file (a Python source whose text holds the moved name or module's name) SHALL be
-  walked as `trmv-compliance --select rope-walk` walks it, and each gap reported as `refactor.rope-walk`;
-- Python: the language server SHALL start for `rename`, `retarget` and `rename-map` unless every entry is a module
-  rename, or its occurrence index is cached and no entry renames a `Literal` member, and when the baseline phase will run, the configured checker SHALL run once on one source of the refactor; a failure SHALL be reported with its
-  cause;
-- in both twins, when the refactor's language has its baseline file at the repo root, the repo config SHALL be
-  readable and valid, else its error SHALL be reported as the config loader words it, exit 2.
-
-Each `--keep`, `--with` and `--without` argument SHALL get at most one finding; a failure in `checks` SHALL replace its
-later exact check. When `resolve` or `checks` found anything, the run SHALL print nothing on stdout, print every
-finding on stderr (resolution findings by entry index, site findings in command-line order, the `--stub` finding,
-module and own-scope name conflicts by entry index, walker gaps by path, then checker findings), print no `[references]` line, write
-nothing, and exit with the highest exit code of its findings.
-
-#### Scenario: Missing keep path
-- **WHEN** a rename passes `--keep src/gone.py`
-- **THEN** stderr is `[resolve]`, `[checks]` and `refactor.site-missing` naming `--keep src/gone.py`, the exit code is
-  2 and no file changes
-
-#### Scenario: Keep line past the end
-- **WHEN** `--keep src/a.py:99` names a line past the end of a 20-line file
-- **THEN** stderr ends with `refactor.site-missing` naming `--keep src/a.py:99` and the exit code is 2
-
-#### Scenario: Keep holding no old name
-- **WHEN** `--keep architecture` names a directory whose files never spell the renamed name
-- **THEN** the checks pass, `refactor.keep-unneeded` naming it is printed at site resolution and the exit code is 0
-
-#### Scenario: Every bad keep at once
-- **WHEN** a rename passes three keeps, one missing and two line keeps whose lines hold no old name
-- **THEN** stderr lists all three findings in command-line order and the exit code is 2
-
-#### Scenario: Comment-only line keep without --docs
-- **WHEN** `--keep src/a.py:9` names a line whose only spelling of the old name is in a comment (a trailing comment
-  or a line of a multi-line comment), without `--docs`
-- **THEN** stderr ends with `refactor.keep-unmatched` naming `src/a.py:9`, no `[references]` line is printed and the
-  exit code is 2
-
-#### Scenario: Comment-only line keep with --docs
-- **WHEN** the same keep runs with `--docs` and `--apply`, and the rename's `--docs` pass rewrites mentions of the old
-  name in comments
-- **THEN** the checks pass, every other mention is rewritten, line 9 is unchanged and the exit code is 0
-
-#### Scenario: Python type comment counts as code
-- **WHEN** `--keep src/a.py:4` names a line whose only spelling of the old name is in `# type: Old`, without `--docs`
-- **THEN** the check passes and the run goes on to `references`
-
-#### Scenario: Missing classification site
-- **WHEN** a member rename passes `--with src/gone.py:3` and `--without src/a.py:400`
-- **THEN** stderr lists `refactor.site-missing` for both, no `[references]` line is printed and the exit code is 2
-
-#### Scenario: Unresolved entries listed together
-- **WHEN** map entries 2 and 4 name symbols their files do not declare
-- **THEN** stderr lists `refactor.symbol-unresolved` for entry 2 and then for entry 4, each inside
-  `refactor.entry-refusal` naming its entry and locator, and the exit code is 2
-
-#### Scenario: Taken module name before any search
-- **WHEN** a map renames function `f` and module `pkg/a.py` to `b`, where `pkg/b.py` exists; or function `f` and module
-  `src/a.ts` to `b`, where `src/b.ts` exists
-- **THEN** stderr is `[resolve]`, `[checks]` and `refactor.name-conflict` naming `pkg/b.py` or `src/b.ts` line 1, no
-  `[references]` line is printed, the exit code is 1 and nothing changes
-
-#### Scenario: Invalid module new name before any search
-- **WHEN** `rename --file pkg/a.py --new-name a/b` or `rename --file src/a.ts --new-name a/b` runs
-- **THEN** stderr is `[resolve]`, `[checks]` and `refactor.cannot-rename`, no `[references]` line is printed, the exit
-  code is 1 and nothing changes
-
-#### Scenario: Unresolved entry and bad keep
-- **WHEN** entry 1 does not resolve and `--keep src/gone.py` is passed
-- **THEN** stderr lists the entry's finding and then `refactor.site-missing`, and the exit code is 2
-
-#### Scenario: Keep matched by an escaped spelling
-- **WHEN** `--keep src/a.py:7` names a line whose only spelling of the old name is an escaped string literal
-- **THEN** the check passes and the run goes on to `references`
-
-#### Scenario: Keep on a retarget's import line
-- **WHEN** a TypeScript retarget passes `--keep` on an import of the target that the retarget removes as a duplicate
-- **THEN** the check passes and the import line is unchanged
-
-#### Scenario: Keep of a prose file needs --docs
-- **WHEN** `--keep README.md:3` names a line of a prose file that mentions the old name
-- **THEN** the check passes with `--docs`, and without it stderr is `refactor.keep-unmatched` naming it
-
-#### Scenario: Walker gaps listed before any search
-- **WHEN** rope's walker cannot cover `pkg/a.py` at line 3 nor `pkg/b.py` at line 8, and both spell the name a
-  `move-symbol` moves
-- **THEN** stderr lists `refactor.rope-walk` for both files in path order, no `[references]` line is printed, the
-  exit code is 1 and no file changes
-
-#### Scenario: Checker that cannot run
-- **WHEN** `commands.typecheck.python` names a command that exits 2 with a message on stderr, and the baseline file
-  exists
-- **THEN** stderr ends with `refactor.baseline-failed` and its cause, no `[references]` line is printed and the exit
-  code is 1
-
-#### Scenario: Unreadable config
-- **WHEN** a rename runs where the language's baseline file exists and `living-architecture.yaml` is not valid YAML
-- **THEN** stderr ends with the config error, no `[references]` line is printed, the exit code is 2 and no file
-  changes
-
-#### Scenario: Entries that cannot be located
-- **WHEN** a three-entry map's entry 2 is `{file: pkg/c.py, line: 2, col: 11}` on a keyword and its entry 3 is
-  `{file: pkg/c.py, line: 2, col: 5}` on whitespace
-- **THEN** stderr is `[resolve]`, `[checks]`, then `refactor.entry-refusal` for `entry 2 (pkg/c.py:2:11)` and for
-  `entry 3 (pkg/c.py:2:5)`, each holding `refactor.cannot-rename`, and the exit code is 1
-
-#### Scenario: Collision in the declaring scope found before any search
-- **WHEN** a map renames member `Q.measures` to `metrics` where `Q` declares `metrics`, parameter `f(x)` to `y` where
-  `f` has a parameter `y`, a local `a` of `g` to `b` where `g` binds `b`, and top-level `one` to `two` where the
-  module binds `two`, and no entry renames any of the existing names
-- **THEN** stderr is `[resolve]`, `[checks]` and four `refactor.name-conflict` findings, one per entry in entry order,
-  each inside `refactor.entry-refusal` and naming the existing declaration's line; no `[references]` line is printed
-  and the exit code is 1
-
-#### Scenario: Python member declared through self
-- **WHEN** a Python map renames `C.old` to `fresh` where a method of `C` assigns `self.fresh`
-- **THEN** the map is refused in `checks` with `refactor.name-conflict` naming the line of that assignment
-
-#### Scenario: Names the language lets share a scope
-- **WHEN** a TypeScript map renames interface `A` to `B` where the module declares a function `B` and no type `B`;
-  or renames instance method `C.a` to `b` where `C` declares a static `b`; or renames a `let x` of one block to `y`
-  where a sibling block declares `y`
-- **THEN** the checks pass and each rename applies
-
-#### Scenario: Python scopes that do not collide
-- **WHEN** a Python map renames a function's local `a` to `b` where only a nested function, a comprehension in it or
-  a class nested in it binds `b` and none of them reads `a`
-- **THEN** the checks pass and the rename applies
-
-#### Scenario: Kept declaration left to the conflicts phase
-- **WHEN** a map renames `Q.measures` to `metrics` where `Q` declares `metrics`, with `--keep` on the line declaring
-  `Q.measures`
-- **THEN** stderr holds a `[references]` line: the `checks` phase refuses nothing for that pair
-
-#### Scenario: Sites from outside the project
-- **WHEN** `trmv-refactor --project proj rename-map ...` runs from the directory holding `proj` with
-  `--keep pkg/a.py:7`, `--with pkg/b.py:5` or `--without pkg/b.py:5`, each a path under `proj`
-- **THEN** each site is found; the same run with `--keep proj/pkg/a.py:7` prints `refactor.site-missing`, exit 2
-
 ### Requirement: Every refusal of a run is reported in one report
 A run SHALL refuse once, with every refusal it found: those of `resolve` and `checks` as one report before any
-reference search, else every refusal found while computing the entries. A walker gap the checks did not predict and
-an unresolved base SHALL be recorded and the run SHALL go on. Once every entry's edits are final, site resolution
+reference search, else every refusal found while computing the entries. An unresolved
+base SHALL be recorded and the run SHALL go on. Once every entry's edits are final, site resolution
 SHALL decide every `--keep`, `--with` and `--without` site exactly (see the `--keep` and stand-in requirements); it
 SHALL be skipped after a `--fail-fast` stop and, in the Python twin, when an entry failed while computing. When it
 finds a refusing site finding, the run SHALL stop there, before `conflicts`, and report. Otherwise, after
@@ -3261,7 +2976,7 @@ import-alias or re-export binding it passes through on the way, each with the cl
 receiver. la's language server SHALL export the index in a number of requests that does not depend on the number of
 entries or occurrences, and SHALL answer no find-all-references request and no per-occurrence position query for it.
 
-rope SHALL play no part in a Python `rename`, `rename-map` or `retarget`, of a symbol or of a module. A name, import or
+A name, import or
 alias occurrence of an old name that the checker resolves to no declaration SHALL be resolved by Python's scoping
 rules and the project's own modules, without importing or running them: one that resolves to a declaration the rename
 renames SHALL be renamed; one that resolves to another declaration SHALL be left; one that resolves to nothing (a name
@@ -4644,50 +4359,6 @@ parameter SHALL likewise change no other class's constructor.
   string)` and `A`'s `field` is renamed
 - **THEN** only `A`'s constructor parameter and its uses change
 
-### Requirement: Python moves resolve statically without rope
-A Python `move-symbol` or `move-module` SHALL locate the moved symbol or module and resolve every occurrence of its name
-by Python's scoping rules over the project's own modules, without importing or running them. It SHALL start no language
-server, and rope SHALL compute no part of it: no reference, no region, no import and no edit. rope's only remaining part
-in a move SHALL be the walker-gap check of its `checks` phase. Output SHALL be byte-identical to the output before this
-change on every input that move-symbol's locator rules accept and where that output was valid Python that kept every
-reference bound. A move whose source module's name more than one file of the project holds SHALL exit 1 with the
-ambiguous-module finding naming the module and its files, and write nothing. When a file's declared encoding cannot hold
-the text a move gives it, the move SHALL exit 1 with the unencodable finding naming the file and the encoding, and write
-nothing.
-
-#### Scenario: No server for a symbol move
-- **WHEN** `move-symbol` runs, with or without `--apply`
-- **THEN** no language server starts
-
-#### Scenario: rope computes nothing
-- **WHEN** `move-symbol` or `move-module` runs and every rope entry point other than the walker-gap check fails if
-  called
-- **THEN** the run prints the same output as before this change and exits 0
-
-#### Scenario: Existing goldens unchanged
-- **WHEN** every Python `move-symbol` and `move-module` conformance case that existed before this change runs
-- **THEN** its stdout, stderr, files and exit code equal its golden
-
-#### Scenario: Use through a package that binds the module itself
-- **WHEN** `move-module` moves `pkg/sql/client.py` to `pkg/database`, `pkg/sql/__init__.py` holds `from . import
-  client` (at module level, or inside an `if` or `try` block) or defines a module-level `__getattr__`, and a file
-  uses `sql_pkg.client.X` after `import pkg.sql as sql_pkg`
-- **THEN** the use is unchanged and no import is added for it
-
-#### Scenario: Use through a submodule attribute only
-- **WHEN** the same move runs, `pkg/sql/__init__.py` binds no `client`, and a file has `import pkg.sql` and uses
-  `pkg.sql.client.X`
-- **THEN** the use becomes `pkg.database.client.X` and `import pkg.database.client` is added on the line after
-  `import pkg.sql`
-
-#### Scenario: Module name held twice
-- **WHEN** source folders `src1` and `src2` both hold `pkg/a.py`, and `move-module` moves `src1/pkg/a.py`
-- **THEN** it exits 1 with the ambiguous-module finding naming `pkg.a` and both files, and no file changes
-
-#### Scenario: Destination encoding cannot hold the moved code
-- **WHEN** `move-symbol` moves a function returning `"€"` into a destination declaring `# coding: ascii`
-- **THEN** it exits 1 with the unencodable finding naming the destination and `ascii`, and no file changes
-
 ### Requirement: Python move-symbol moves one top-level declaration
 `move-symbol` SHALL resolve its locator (`--symbol`, `--line`/`--col` or `--offset`) to a site on one top-level
 declaration of `--file`, which is always the move's source. A site on an import binding or on a reference SHALL NOT be
@@ -4900,3 +4571,261 @@ and no traceback SHALL be printed. A file the command names without reading its 
 - **WHEN** `move-symbol --dest pkg/c.py` runs and `pkg/c.py` holds a byte that is not valid UTF-8
 - **THEN** stderr holds `refactor.file-undecodable` for `pkg/c.py` and `utf-8`, the exit code is 1, and nothing is
   written
+
+### Requirement: Python refactors handle every source construct
+The Python `trmv-refactor` SHALL refactor every construct of the Python versions the package supports like any other
+code, including:
+- annotations of parameters, `*args`, `**kwargs` and returns, in `def` and `async def`;
+- `lambda` parameters of every kind;
+- PEP 695 type parameters with bounds and defaults;
+- class keywords;
+- the `else` of `try/except/else/finally`;
+- string literals with `rb`-style prefixes;
+- f-strings implicitly concatenated with other literals;
+- f-strings and t-strings whose text holds quote characters, triple quotes included;
+- Python 3.14 t-strings.
+
+Source positions SHALL be compared in characters, so non-ASCII text anywhere in a module SHALL NOT break a
+refactor.
+
+#### Scenario: Annotated parameter with a keyword default inside the annotation
+- **WHEN** `trmv-refactor rename` runs on a project whose module holds `async def probe(p: Annotated[_Payload | None, Field(description="param text")] = None) -> str:`
+- **THEN** it prints the rename's diff and exits 0
+
+#### Scenario: f-string concatenated with a literal holding a parenthesis
+- **WHEN** a module of the project holds `c = g(f"{d}" "(")`, or a call whose argument is `"…'QueryFinish' "` followed by `f"AND user = '{u.name}' "` and `"AND query LIKE '%getSetting(%readonly%'"`
+- **THEN** a rename in that project prints its diff and exits 0
+
+#### Scenario: f-string holding a triple quote
+- **WHEN** a module of the project holds `f"#!/bin/sh\n'''exec' '{sys.executable}' \"$0\" \"$@\"\n' '''\n{body}"`, and another holds `f'{a}"""{b}'`
+- **THEN** a rename of a name used in both prints every occurrence and exits 0
+
+#### Scenario: Class keywords and try-else-finally
+- **WHEN** a module holds `class A(B, metaclass=M, x=")"):` and a `try` with `except`, `else` and `finally` blocks whose bodies hold strings with parentheses
+- **THEN** a rename of a name used in both prints every occurrence and exits 0
+
+#### Scenario: t-string on Python 3.14
+- **WHEN** the twin runs on Python 3.14 and a module holds `f(t"{a}(", ")")`
+- **THEN** a rename of `a` prints its diff and exits 0
+
+#### Scenario: Non-ASCII text before an annotation
+- **WHEN** a module holds `def f(s: str = "😀", p: A[F(d="(")] = None) -> str: ...`
+- **THEN** a rename of `p` prints its diff and exits 0
+
+### Requirement: A Python dry-run leaves the tree unchanged
+The Python `trmv-refactor` without `--apply` SHALL leave the project tree unchanged. With `--apply`, it SHALL change only the files the refactor rewrites,
+creates, moves or deletes, and the type-check baseline it realigns.
+
+#### Scenario: A dry-run leaves the tree unchanged
+- **WHEN** `trmv-refactor rename --file pkg/a.py --symbol foo --new-name bar` runs in a committed project
+- **THEN** `git status` shows no change: no file is modified, created or deleted
+
+#### Scenario: An apply changes only the refactored files
+- **WHEN** the same rename runs with `--apply`
+- **THEN** `git status` lists only the renamed files
+
+### Requirement: Resolution and checks run before any reference search
+Resolving every entry's locator SHALL search no references. Every resolution failure SHALL be collected with its entry
+index, not stop the run: unresolved or ambiguous symbol paths, an out-of-range line, column or offset, a location that
+cannot be renamed, a module rename's new name that cannot name a module (Python: no identifier, or a keyword;
+TypeScript: as the TypeScript module-rename requirement defines) as `refactor.cannot-rename`, a retarget out of scope,
+a literal value that cannot be written, a TypeScript file outside every project. Duplicate entries SHALL be found among
+the resolved entries only. Each resolution failure SHALL be printed as `refactor.entry-refusal`, naming its
+entry and locator (see the one-report requirement).
+
+The `checks` phase SHALL then run, before any reference search:
+- every `--keep`, `--with` and `--without` SHALL name, a relative PATH resolved against `--project`, an existing file
+  or directory under the project, and a `:LINE`
+  a line of an existing file, else `refactor.site-missing` naming the option and the site;
+- every line keep (`--keep PATH:LINE`) SHALL name a line, in a file the run can edit (a source of its language, and
+  with `--docs` a prose file), whose text holds an entry's old name or a retarget entry's target name, either as
+  written (with identifier escapes decoded, and NFKC-normalized for Python) or in the value of a string literal
+  starting on that line; or lie in a file the refactor moves; else `refactor.keep-unmatched`. Without `--docs`, a
+  spelling inside a comment SHALL NOT count, except in a Python type comment (a comment whose text after `#` and
+  optional whitespace starts with `type:`). When an entry that did not resolve spells no name in its locator, or an
+  entry renames a `Literal` member, this check SHALL be skipped. A whole-file or directory keep SHALL get no check
+  here beyond the site check;
+- when every entry is a module rename, each `--with` and `--without` site SHALL be refused with
+  `refactor.not-stand-in`;
+- `--stub` SHALL be checked as the Python module-rename requirement defines, and refused in a TypeScript run as the
+  TypeScript module-rename requirement defines;
+- each module rename whose new name is already taken in the code before the refactor (Python: its package binds it, as
+  the Python module-rename requirement defines; TypeScript: as the TypeScript module-rename requirement defines) SHALL
+  be refused with `refactor.name-conflict`, exit 1;
+- each `new_name` entry of a symbol other than a module SHALL be checked in the scope that declares it (a member:
+  the type declaring it, in TypeScript on its own static or instance side; a parameter or local: its own scope; a
+  top-level name: its module), and refused with `refactor.name-conflict`, exit 1, when that scope declares the new
+  name and no other entry renames every such declaration to another name (naming the first such declaration), or
+  when another entry renames a declaration of that scope to the same new name (the later entry's finding, naming the
+  earlier entry's first declaration). This check SHALL refuse only what the name-conflict check over the computed
+  edits would refuse: declarations that the language lets share a scope under one name (TypeScript declarations
+  that merge or whose meanings are disjoint, overloads) SHALL NOT be refused; a pair SHALL be left to `conflicts`
+  when a `--keep` covers the line of either declaration, or when the resolved entries do not decide whether the
+  name is freed. Conflicts through inheritance, imports or references SHALL be found in `conflicts`;
+- Python: the language server SHALL start for `rename`, `retarget` and `rename-map` unless every entry is a module
+  rename, or its occurrence index is cached and no entry renames a `Literal` member, and when the baseline phase will run, the configured checker SHALL run once on one source of the refactor; a failure SHALL be reported with its
+  cause;
+- in both twins, when the refactor's language has its baseline file at the repo root, the repo config SHALL be
+  readable and valid, else its error SHALL be reported as the config loader words it, exit 2.
+
+Each `--keep`, `--with` and `--without` argument SHALL get at most one finding; a failure in `checks` SHALL replace its
+later exact check. When `resolve` or `checks` found anything, the run SHALL print nothing on stdout, print every
+finding on stderr (resolution findings by entry index, site findings in command-line order, the `--stub` finding,
+module and own-scope name conflicts by entry index, then checker findings), print no `[references]` line, write
+nothing, and exit with the highest exit code of its findings.
+
+#### Scenario: Missing keep path
+- **WHEN** a rename passes `--keep src/gone.py`
+- **THEN** stderr is `[resolve]`, `[checks]` and `refactor.site-missing` naming `--keep src/gone.py`, the exit code is
+  2 and no file changes
+
+#### Scenario: Keep line past the end
+- **WHEN** `--keep src/a.py:99` names a line past the end of a 20-line file
+- **THEN** stderr ends with `refactor.site-missing` naming `--keep src/a.py:99` and the exit code is 2
+
+#### Scenario: Keep holding no old name
+- **WHEN** `--keep architecture` names a directory whose files never spell the renamed name
+- **THEN** the checks pass, `refactor.keep-unneeded` naming it is printed at site resolution and the exit code is 0
+
+#### Scenario: Every bad keep at once
+- **WHEN** a rename passes three keeps, one missing and two line keeps whose lines hold no old name
+- **THEN** stderr lists all three findings in command-line order and the exit code is 2
+
+#### Scenario: Comment-only line keep without --docs
+- **WHEN** `--keep src/a.py:9` names a line whose only spelling of the old name is in a comment (a trailing comment
+  or a line of a multi-line comment), without `--docs`
+- **THEN** stderr ends with `refactor.keep-unmatched` naming `src/a.py:9`, no `[references]` line is printed and the
+  exit code is 2
+
+#### Scenario: Comment-only line keep with --docs
+- **WHEN** the same keep runs with `--docs` and `--apply`, and the rename's `--docs` pass rewrites mentions of the old
+  name in comments
+- **THEN** the checks pass, every other mention is rewritten, line 9 is unchanged and the exit code is 0
+
+#### Scenario: Python type comment counts as code
+- **WHEN** `--keep src/a.py:4` names a line whose only spelling of the old name is in `# type: Old`, without `--docs`
+- **THEN** the check passes and the run goes on to `references`
+
+#### Scenario: Missing classification site
+- **WHEN** a member rename passes `--with src/gone.py:3` and `--without src/a.py:400`
+- **THEN** stderr lists `refactor.site-missing` for both, no `[references]` line is printed and the exit code is 2
+
+#### Scenario: Unresolved entries listed together
+- **WHEN** map entries 2 and 4 name symbols their files do not declare
+- **THEN** stderr lists `refactor.symbol-unresolved` for entry 2 and then for entry 4, each inside
+  `refactor.entry-refusal` naming its entry and locator, and the exit code is 2
+
+#### Scenario: Taken module name before any search
+- **WHEN** a map renames function `f` and module `pkg/a.py` to `b`, where `pkg/b.py` exists; or function `f` and module
+  `src/a.ts` to `b`, where `src/b.ts` exists
+- **THEN** stderr is `[resolve]`, `[checks]` and `refactor.name-conflict` naming `pkg/b.py` or `src/b.ts` line 1, no
+  `[references]` line is printed, the exit code is 1 and nothing changes
+
+#### Scenario: Invalid module new name before any search
+- **WHEN** `rename --file pkg/a.py --new-name a/b` or `rename --file src/a.ts --new-name a/b` runs
+- **THEN** stderr is `[resolve]`, `[checks]` and `refactor.cannot-rename`, no `[references]` line is printed, the exit
+  code is 1 and nothing changes
+
+#### Scenario: Unresolved entry and bad keep
+- **WHEN** entry 1 does not resolve and `--keep src/gone.py` is passed
+- **THEN** stderr lists the entry's finding and then `refactor.site-missing`, and the exit code is 2
+
+#### Scenario: Keep matched by an escaped spelling
+- **WHEN** `--keep src/a.py:7` names a line whose only spelling of the old name is an escaped string literal
+- **THEN** the check passes and the run goes on to `references`
+
+#### Scenario: Keep on a retarget's import line
+- **WHEN** a TypeScript retarget passes `--keep` on an import of the target that the retarget removes as a duplicate
+- **THEN** the check passes and the import line is unchanged
+
+#### Scenario: Keep of a prose file needs --docs
+- **WHEN** `--keep README.md:3` names a line of a prose file that mentions the old name
+- **THEN** the check passes with `--docs`, and without it stderr is `refactor.keep-unmatched` naming it
+
+#### Scenario: Checker that cannot run
+- **WHEN** `commands.typecheck.python` names a command that exits 2 with a message on stderr, and the baseline file
+  exists
+- **THEN** stderr ends with `refactor.baseline-failed` and its cause, no `[references]` line is printed and the exit
+  code is 1
+
+#### Scenario: Unreadable config
+- **WHEN** a rename runs where the language's baseline file exists and `living-architecture.yaml` is not valid YAML
+- **THEN** stderr ends with the config error, no `[references]` line is printed, the exit code is 2 and no file
+  changes
+
+#### Scenario: Entries that cannot be located
+- **WHEN** a three-entry map's entry 2 is `{file: pkg/c.py, line: 2, col: 11}` on a keyword and its entry 3 is
+  `{file: pkg/c.py, line: 2, col: 5}` on whitespace
+- **THEN** stderr is `[resolve]`, `[checks]`, then `refactor.entry-refusal` for `entry 2 (pkg/c.py:2:11)` and for
+  `entry 3 (pkg/c.py:2:5)`, each holding `refactor.cannot-rename`, and the exit code is 1
+
+#### Scenario: Collision in the declaring scope found before any search
+- **WHEN** a map renames member `Q.measures` to `metrics` where `Q` declares `metrics`, parameter `f(x)` to `y` where
+  `f` has a parameter `y`, a local `a` of `g` to `b` where `g` binds `b`, and top-level `one` to `two` where the
+  module binds `two`, and no entry renames any of the existing names
+- **THEN** stderr is `[resolve]`, `[checks]` and four `refactor.name-conflict` findings, one per entry in entry order,
+  each inside `refactor.entry-refusal` and naming the existing declaration's line; no `[references]` line is printed
+  and the exit code is 1
+
+#### Scenario: Python member declared through self
+- **WHEN** a Python map renames `C.old` to `fresh` where a method of `C` assigns `self.fresh`
+- **THEN** the map is refused in `checks` with `refactor.name-conflict` naming the line of that assignment
+
+#### Scenario: Names the language lets share a scope
+- **WHEN** a TypeScript map renames interface `A` to `B` where the module declares a function `B` and no type `B`;
+  or renames instance method `C.a` to `b` where `C` declares a static `b`; or renames a `let x` of one block to `y`
+  where a sibling block declares `y`
+- **THEN** the checks pass and each rename applies
+
+#### Scenario: Python scopes that do not collide
+- **WHEN** a Python map renames a function's local `a` to `b` where only a nested function, a comprehension in it or
+  a class nested in it binds `b` and none of them reads `a`
+- **THEN** the checks pass and the rename applies
+
+#### Scenario: Kept declaration left to the conflicts phase
+- **WHEN** a map renames `Q.measures` to `metrics` where `Q` declares `metrics`, with `--keep` on the line declaring
+  `Q.measures`
+- **THEN** stderr holds a `[references]` line: the `checks` phase refuses nothing for that pair
+
+#### Scenario: Sites from outside the project
+- **WHEN** `trmv-refactor --project proj rename-map ...` runs from the directory holding `proj` with
+  `--keep pkg/a.py:7`, `--with pkg/b.py:5` or `--without pkg/b.py:5`, each a path under `proj`
+- **THEN** each site is found; the same run with `--keep proj/pkg/a.py:7` prints `refactor.site-missing`, exit 2
+
+### Requirement: Python moves resolve statically
+A Python `move-symbol` or `move-module` SHALL locate the moved symbol or module and resolve every occurrence of its name
+by Python's scoping rules over the project's own modules, without importing or running them. It SHALL start no language
+server. Output SHALL be byte-identical to the output before this
+change on every input that move-symbol's locator rules accept and where that output was valid Python that kept every
+reference bound. A move whose source module's name more than one file of the project holds SHALL exit 1 with the
+ambiguous-module finding naming the module and its files, and write nothing. When a file's declared encoding cannot hold
+the text a move gives it, the move SHALL exit 1 with the unencodable finding naming the file and the encoding, and write
+nothing.
+
+#### Scenario: No server for a symbol move
+- **WHEN** `move-symbol` runs, with or without `--apply`
+- **THEN** no language server starts
+
+#### Scenario: Existing goldens unchanged
+- **WHEN** every Python `move-symbol` and `move-module` conformance case that existed before this change runs
+- **THEN** its stdout, stderr, files and exit code equal its golden
+
+#### Scenario: Use through a package that binds the module itself
+- **WHEN** `move-module` moves `pkg/sql/client.py` to `pkg/database`, `pkg/sql/__init__.py` holds `from . import
+  client` (at module level, or inside an `if` or `try` block) or defines a module-level `__getattr__`, and a file
+  uses `sql_pkg.client.X` after `import pkg.sql as sql_pkg`
+- **THEN** the use is unchanged and no import is added for it
+
+#### Scenario: Use through a submodule attribute only
+- **WHEN** the same move runs, `pkg/sql/__init__.py` binds no `client`, and a file has `import pkg.sql` and uses
+  `pkg.sql.client.X`
+- **THEN** the use becomes `pkg.database.client.X` and `import pkg.database.client` is added on the line after
+  `import pkg.sql`
+
+#### Scenario: Module name held twice
+- **WHEN** source folders `src1` and `src2` both hold `pkg/a.py`, and `move-module` moves `src1/pkg/a.py`
+- **THEN** it exits 1 with the ambiguous-module finding naming `pkg.a` and both files, and no file changes
+
+#### Scenario: Destination encoding cannot hold the moved code
+- **WHEN** `move-symbol` moves a function returning `"€"` into a destination declaring `# coding: ascii`
+- **THEN** it exits 1 with the unencodable finding naming the destination and `ascii`, and no file changes

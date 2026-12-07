@@ -11,7 +11,7 @@ from project_files import file_tree, write_project
 from refactor_cli import run
 from trmv.config import current_format
 from trmv.contract import message
-from trmv.refactor import rename_map, rope_refactor
+from trmv.refactor import python_refactor, rename_map
 from trmv.refactor.locators import RefactorError
 from trmv.refactor.move_project import MoveProject
 from trmv.refactor.moved_symbol import MovedSymbol
@@ -36,13 +36,13 @@ def _refused(root: Path, argv: list[str], path: str, monkeypatch: pytest.MonkeyP
 def test_a_move_whose_text_does_not_parse_is_refused(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str], flags: list[str]
 ) -> None:
-    real: Callable[[MoveProject, str, MovedSymbol, str], dict[str, str]] = rope_refactor.symbol_move_texts
+    real: Callable[[MoveProject, str, MovedSymbol, str], dict[str, str]] = python_refactor.symbol_move_texts
 
     def broken(project: MoveProject, source: str, moved: MovedSymbol, dest: str) -> dict[str, str]:
         texts = real(project, source, moved, dest)
         return {**texts, dest: texts[dest] + BROKEN}
 
-    monkeypatch.setattr(rope_refactor, "symbol_move_texts", broken)
+    monkeypatch.setattr(python_refactor, "symbol_move_texts", broken)
     root = write_project(tmp_path / "proj", {"pkg/a.py": "def f():\n    return 1\n", "pkg/b.py": '"""B."""\n'})
     argv = [*flags, "move-symbol", "--file", "pkg/a.py", "--symbol", "f", "--dest", "pkg/b.py"]
     _refused(root, argv, "pkg/b.py", monkeypatch, capsys)

@@ -23,6 +23,5 @@ expect:
   files:
   - pkg/models.py
   - pkg/use.py
-  - .ropeproject/history.json
 golden: manual
 note: model_copy(update=), model_dump / model_dump_json include and exclude

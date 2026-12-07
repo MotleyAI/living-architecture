@@ -21,6 +21,5 @@ expect:
   files:
   - pkg/a.py
   - pkg/models.py
-  - .ropeproject/history.json
 golden: manual
 note: 'an async method by --line/--col: both definitions and the inferred call'

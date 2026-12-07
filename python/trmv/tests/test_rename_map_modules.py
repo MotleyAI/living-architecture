@@ -607,3 +607,14 @@ def test_a_map_of_a_module_and_a_symbol_starts_the_language_server_once(
                     [{"module": "pkg/a.py", "new_name": "b"}, {"file": "pkg/f.py", "symbol": "f", "new_name": "g"}])
     assert run(root, _map(apply=False), monkeypatch, capsys)[0] == 0
     assert len(starts) == 1
+
+
+def test_a_module_rename_located_by_an_import_applies(tmp_path: Path, monkeypatch: pytest.MonkeyPatch,
+                                                      capsys: pytest.CaptureFixture[str]) -> None:
+    root = write_project(tmp_path / "proj", {"pkg/client.py": "X = 1\n",
+                                             "pkg/use.py": "from pkg import client\n\nprint(client.X)\n"})
+    argv = ["--apply", "rename", "--file", "pkg/use.py", "--symbol", "client", "--new-name", "cli2"]
+    code, _out, err = run(root, argv, monkeypatch, capsys)
+    assert (code, err) == (0, ""), err
+    assert (root / "pkg" / "cli2.py").is_file()
+    assert (root / "pkg" / "use.py").read_text(encoding="utf-8") == "from pkg import cli2\n\nprint(cli2.X)\n"

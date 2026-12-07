@@ -1,4 +1,4 @@
-"""Python member hierarchies over the checker's class graph: rope's in-hierarchy rule (a class's roots for a member name)
+"""Python member hierarchies over the checker's class graph: the in-hierarchy rule (a class's roots for a member name)
 evaluated on the classes basedpyright resolves each base to."""
 
 from __future__ import annotations

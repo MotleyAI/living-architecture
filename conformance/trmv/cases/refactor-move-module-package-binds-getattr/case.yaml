@@ -12,6 +12,5 @@ git:
 - commit: init
 expect:
   exit: 0
-note: a use through a package defining a module-level __getattr__ is unchanged (rope
-  rewrote it)
+note: a use through a package defining a module-level __getattr__ is unchanged
 golden: manual

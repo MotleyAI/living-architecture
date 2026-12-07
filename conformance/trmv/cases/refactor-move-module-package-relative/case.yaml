@@ -21,6 +21,5 @@ expect:
   - pkg/database/sql/client.py
   - pkg/database/sql/engine.py
   - pkg/sql/client.py
-  - .ropeproject/history.json
 golden: manual
 note: relative imports between files that move together are unchanged; an outside relative importer is recomputed

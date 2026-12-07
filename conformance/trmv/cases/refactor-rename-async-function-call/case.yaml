@@ -19,6 +19,5 @@ expect:
   files:
   - pkg/f.py
   - pkg/models.py
-  - .ropeproject/history.json
 golden: manual
 note: a module-level async function by --offset of a call

@@ -14,7 +14,5 @@ git:
 - commit: init
 expect:
   exit: 0
-note: a TYPE_CHECKING import the moved code needs is added as the last statement of
-  the destination's block (rope emptied the source's block and imported T from the
-  source)
+note: a TYPE_CHECKING import the moved code needs is added as the last statement of the destination's block
 golden: manual

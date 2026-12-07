@@ -20,6 +20,5 @@ expect:
   files:
   - pkg/a.py
   - pkg/models.py
-  - .ropeproject/history.json
 golden: manual
 note: '--no-in-hierarchy: only the located declaration and the calls resolving to it'

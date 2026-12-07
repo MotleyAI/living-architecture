@@ -1,7 +1,8 @@
 # Inside trmv-refactor
 
 Which libraries and processes `trmv-refactor` (and `trmv-compliance --attr`) use, and what each one is for. For what
-the commands do, see [Renames and moves](rename-and-move.md).
+the commands do, see [Renames and moves](rename-and-move.md). [Why Python refactoring doesn't use
+rope](python-refactoring-design.md) explains the Python twin's design.
 
 ## Python twin
 
@@ -16,7 +17,6 @@ flowchart LR
     writer["diff + all-or-nothing writer"]
     static["trmv's static resolver"]
   end
-  rope["rope + trmv's walker patches"]
   subgraph node["node (nodejs-wheel-binaries)"]
     ls["basedpyright language server"]
     patch["preload: pyright#11919 fix"]
@@ -24,7 +24,6 @@ flowchart LR
   end
   checker["project's checker<br/>(commands.typecheck.python)"]
 
-  cmd -- "walker-gap check" --> rope
   cmd --> rules
   rules --> cache
   rules --> client
@@ -43,7 +42,6 @@ flowchart LR
 | Node (`nodejs-wheel-binaries`) | Runs basedpyright, which is a Node program. | basedpyright's own dependency. The project needs no Node. |
 | LSP | The protocol trmv uses to talk to one long-lived basedpyright process. trmv's client is about 350 lines. | It's the only stable host for basedpyright's analysis. The server finds the project's configuration and interpreter itself, takes in-memory file texts (the snapshot and the probes), and keeps one warm program for the whole run. |
 | trmv's preloads | Patch basedpyright's bundle as Node loads it: the pyright#11919 fix, and the export command that returns the whole index in one request. | basedpyright has no batch export (requested upstream as basedpyright#1909). Both are pinned to verified versions; any other version refuses. |
-| rope (+ trmv's walker patches) | The walker-gap check: a move's `checks` phase and `trmv-compliance --select rope-walk`. | Only that check is left; no refactor is computed with rope. |
 | trmv's static resolver | Resolves names, imports and module attribute chains by Python's scoping over the project's source folders: entry locations, the names basedpyright leaves unresolved, retarget's lookups, module renames and moves. | It reads files only, so it resolves what the checker's configuration misses without running project code. |
 | stdlib `ast` / `tokenize` | Edit placement, a moved symbol's region and imports, `--docs` mentions and their owning classes, string forms, kept literals, compound names, dict-key and keyword shapes. | These rules read text and syntax only. |
 | Occurrence index cache | Reuses the index when nothing that can change it has changed (sources, config, interpreter, packages, request). | It makes the dry-run → fix flags → re-run loop cost no checker time. |
@@ -52,6 +50,10 @@ flowchart LR
 A run locates each map entry from the syntax tree and trmv's static resolver first. Then it reads the index from the cache, or exports it in one
 request, and runs every rule over it. Finally it prints one diff and, with `--apply`, writes every file or none.
 Module renames and moves never start the language server.
+
+The project's source folders come from its own layout, plus the `[tool.rope]` table of its `pyproject.toml`:
+`source_folders` adds folders, `python_path` adds module search paths, and `ignored_resources` replaces the ignored
+files and folders.
 
 A call keyword `old=` the checker resolves to no declaration of that name is linked in one of two ways. A parameter
 rename asks the checker for the callee's signature again, with the renamed parameters renamed in memory: the keyword

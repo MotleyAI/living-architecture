@@ -22,6 +22,5 @@ expect:
   files:
   - pkg/a.py
   - pkg/b.py
-  - .ropeproject/history.json
 golden: manual
 note: '--timings through the npm twin on a Python input: only the PyPI twin''s timing lines, once'

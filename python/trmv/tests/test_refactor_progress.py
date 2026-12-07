@@ -1,12 +1,11 @@
 """`trmv-refactor` phases: the map loader's every invalid entry, the keep text check, the `checks` refusals no
-corpus case can reach (walker gaps, a language server that cannot start or answers an error), and what the
+corpus case can reach (a language server that cannot start or answers an error), and what the
 `conflicts` phase is charged with."""
 
 import functools
 import pkgutil
 import re
 import sys
-from collections.abc import Callable
 from pathlib import Path
 
 import pytest
@@ -160,43 +159,30 @@ def test_a_module_rename_onto_a_taken_name_reports_no_unchecked_keep(
 # ---- refusals in checks
 
 
-def test_walker_gaps_in_every_module_a_move_walks_refuse_in_the_checks(
-    tmp_path: Path,
-    monkeypatch: pytest.MonkeyPatch,
-    capsys: pytest.CaptureFixture[str],
-    restore_rope_visitor: Callable[[str], None],
-    annotation_gap: str,
-) -> None:
-    restore_rope_visitor("_arg")
-    shifted = annotation_gap.replace("\n\n", "\n" * 7, 1)
-    root = write_project(tmp_path / "p", {"pkg/a.py": FOO, "pkg/c.py": "", "pkg/g2.py": annotation_gap,
-                                          "pkg/g1.py": shifted})
-    before = file_tree(root)
-    argv = ["--apply", "move-symbol", "--file", "pkg/a.py", "--symbol", "foo", "--dest", "pkg/c.py"]
-    code, out, err = run_raw(root, argv, monkeypatch, capsys)
-    gaps = [message("refactor.rope-walk", path=f"pkg/{name}.py", line=line) for name, line in (("g1", 8), ("g2", 3))]
-    assert (code, out, err) == (1, "", CHECKS + "".join(f"{gap}\n" for gap in gaps))
-    assert file_tree(root) == before
+ANNOTATED = (
+    "from pkg.a import foo\n"
+    "\n"
+    'def f(p: F("(") = None):\n'
+    "    a = 1\n"
+    "    b = 2\n"
+    "    c = 3\n"
+    "    d = 4\n"
+    "    e = foo()\n"
+    "    return g(a)\n"
+)
 
 
 @pytest.mark.parametrize("taken", ["", "\n\ndef use() -> int:\n    bar = 3\n    return foo() + bar\n"],
                          ids=["free", "new-name-captured"])
-def test_a_module_rope_cannot_walk_is_traced_statically_in_the_rules(
-    tmp_path: Path,
-    monkeypatch: pytest.MonkeyPatch,
-    capsys: pytest.CaptureFixture[str],
-    restore_rope_visitor: Callable[[str], None],
-    annotation_gap: str,
-    taken: str,
+def test_a_module_the_checker_cannot_resolve_is_traced_statically_in_the_rules(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str], taken: str
 ) -> None:
-    # The checker cannot resolve scripts/'s import; Python's import rules over the source folders do, so no module is
-    # walked.
-    restore_rope_visitor("_arg")
+    # The checker cannot resolve scripts/'s import; Python's import rules over the source folders do.
     entries = "- {file: pkg/a.py, symbol: foo, new_name: bar}\n- {file: pkg/a.py, symbol: baz, new_name: qux}\n"
     root = write_project(tmp_path / "p", {
         "pyrightconfig.json": '{"executionEnvironments": [{"root": "scripts"}]}\n',
         "pkg/a.py": FOO + "\n\ndef baz() -> int:\n    return 2\n" + taken,
-        "scripts/use.py": annotation_gap,
+        "scripts/use.py": ANNOTATED,
         "map.yaml": entries,
     })
     before = file_tree(root)
@@ -204,7 +190,6 @@ def test_a_module_rope_cannot_walk_is_traced_statically_in_the_rules(
     entry = {"phase": "rules", "count": 2}
     clean = [message("refactor.progress-clean", **entry, n=n, entries=message("refactor.progress-entry", index=n),
                      old=old, new=new) for n, old, new in ((1, "foo", "bar"), (2, "baz", "qux"))]
-    assert message("refactor.rope-walk", path="scripts/use.py", line=3) not in err
     if taken:
         conflict = entry_refusal("pkg/a.py foo", message("refactor.name-conflict", name="bar", path="pkg/a.py", line=10))
         assert (code, out) == (1, "")

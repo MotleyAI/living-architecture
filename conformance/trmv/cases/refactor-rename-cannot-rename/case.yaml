@@ -19,6 +19,5 @@ expect:
   files:
   - pkg/f.py
   - pkg/models.py
-  - .ropeproject/history.json
 golden: manual
 note: 'the location is not an identifier (whitespace between statements): the finding, no traceback'

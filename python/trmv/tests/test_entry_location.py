@@ -1,4 +1,4 @@
-"""A Python rename's entry located without rope: the declaration at the locator's site, its kind and its canonical
+"""A Python rename's entry located: the declaration at the locator's site, its kind and its canonical
 key, and the entries merged when they locate the same symbol."""
 
 from __future__ import annotations

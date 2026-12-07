@@ -1,6 +1,6 @@
 """The imports a moved symbol's code needs in its destination, computed from the source module's bindings: each import
-made absolute and cut to the names the code reads, merged and ordered as rope 1.15 organized them (`__future__`,
-standard library, third-party, project; plain imports before `from` imports, then by text)."""
+made absolute and cut to the names the code reads, merged and ordered (`__future__`, standard library, third-party,
+project; plain imports before `from` imports, then by text)."""
 
 from __future__ import annotations
 
@@ -55,7 +55,8 @@ class Statement:
         return "\n".join(self.text([pair]) for pair in names)
 
     def merge(self, other: Statement) -> bool:
-        """Take `other` into this statement as rope's duplicate removal does; whether it was taken."""
+        """Take `other` into this statement when it duplicates it (same module, or a plain import of a parent or child
+        package); whether it was taken."""
         if self.module is not None or other.module is not None:
             if self.module != other.module or self.module is None:
                 return False

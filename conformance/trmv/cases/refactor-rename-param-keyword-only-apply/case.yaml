@@ -21,5 +21,4 @@ expect:
   files:
   - pkg/kw.py
   - pkg/kw_use.py
-  - .ropeproject/history.json
 note: the keyword-only rename applied

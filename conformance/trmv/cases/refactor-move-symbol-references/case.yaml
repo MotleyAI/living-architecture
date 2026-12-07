@@ -26,6 +26,5 @@ expect:
   - tests/test_sym_local_import.py
   - tests/test_sym_multi_name.py
   - tests/test_sym_star.py
-  - .ropeproject/history.json
 golden: manual
 note: importers change only at their references; the moved code lands after the destination's last top-level import

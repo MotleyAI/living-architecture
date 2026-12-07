@@ -14,6 +14,5 @@ git:
 - commit: init
 expect:
   exit: 0
-note: 'an @overload group moves as one: the signatures and the implementation, in
-  order (rope moved only the implementation)'
+note: 'an @overload group moves as one: the signatures and the implementation, in order'
 golden: manual

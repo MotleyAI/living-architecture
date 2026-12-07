@@ -14,6 +14,5 @@ git:
 - commit: init
 expect:
   exit: 0
-note: the moved name leaves an augmented __all__'s list literal (rope kept it); the
-  moved code follows the destination's docstring (rope put it above)
+note: the moved name leaves an augmented __all__'s list literal; the moved code follows the destination's docstring
 golden: manual

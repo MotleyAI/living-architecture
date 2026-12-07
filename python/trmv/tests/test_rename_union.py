@@ -1,4 +1,4 @@
-"""Python `trmv-refactor rename`: rope's edits plus every reference basedpyright resolves."""
+"""Python `trmv-refactor rename`: every reference basedpyright resolves, renamed, and the language server's lifetime."""
 
 from __future__ import annotations
 
@@ -223,7 +223,7 @@ def test_one_language_server_session_per_command(typed_project: MakeProject, mon
     assert len(starts) == 1
 
 
-def test_module_rename_keeps_ropes_behaviour_alone(typed_project: MakeProject, monkeypatch: pytest.MonkeyPatch) -> None:
+def test_a_module_rename_needs_no_language_server(typed_project: MakeProject, monkeypatch: pytest.MonkeyPatch) -> None:
     use = "from pkg import client\n\n\ndef g() -> int:\n    return client.run()\n"
     root = typed_project({"pkg/client.py": "def run() -> int:\n    return 1\n", "pkg/use.py": use})
     monkeypatch.setenv("NODE_OPTIONS", BROKEN_NODE)

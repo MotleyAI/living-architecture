@@ -24,4 +24,4 @@ git:
 expect:
   exit: 0
 golden: manual
-note: rename edits only the module name tokens and the uses bound to them (rope's own edits)
+note: rename edits only the module name tokens and the uses bound to them

@@ -88,7 +88,6 @@ from trmv.refactor.retarget import (
     module_name,
 )
 from trmv.refactor.retarget_imports import plan_imports
-from trmv.refactor.rope_patches import walk_gap_line
 from trmv.refactor.routing import language_files
 from trmv.refactor.sites import (
     Keeps,
@@ -172,10 +171,6 @@ def _leaves(sibling: Entry, name: str, holder: _Resolved | None, resolved: list[
     return holder.entry.new_name is None or nfkc(holder.entry.new_name) != name
 
 
-def _normalize(text: str) -> str:
-    """The text as rope reads it."""
-    return text.replace("\r\n", "\n").replace("\r", "\n")
-
 
 def _unique(findings: Iterable[Finding]) -> list[Finding]:
     """`findings` in path, line and column order, each once: entries sharing an old name scan its sites once."""
@@ -230,26 +225,6 @@ def undecodable(snapshot: Snapshot, rels: Iterable[str], olds: Iterable[str], ke
                 for old in sorted(set(olds)) if old.encode() in snapshot.data(rel)]
     return out
 
-
-def walker_gaps(root: Path, text: Callable[[str], str], names: set[str], rels: list[str] | None = None) -> list[Refusal]:
-    """A `refactor.rope-walk` finding for each Python source spelling one of `names` (of `rels`, when given) that
-    rope's walker cannot cover, in path order."""
-    out: list[Refusal] = []
-    walked = rels if rels is not None else [p.relative_to(root).as_posix() for p in language_files(root, "python")]
-    for rel in sorted(walked):
-        try:
-            source = _normalize(text(rel))
-        except (OSError, UnicodeDecodeError, LookupError):
-            continue
-        if not any(name in source for name in names):
-            continue
-        try:
-            line = walk_gap_line(source)
-        except (SyntaxError, ValueError):
-            continue
-        if line is not None:
-            out.append(refusal(message("refactor.rope-walk", path=rel, line=line)))
-    return out
 
 
 def baseline_probe(project: Path, source: Path) -> list[Refusal]:

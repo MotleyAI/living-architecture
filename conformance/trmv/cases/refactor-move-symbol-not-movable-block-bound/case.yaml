@@ -19,6 +19,5 @@ expect:
   files:
   - pkg/shapes.py
   - pkg/dest.py
-note: 'not movable (block bound): refused naming --file, nothing written (rope: a
-  traceback)'
+note: 'not movable (block bound): refused naming --file, nothing written'
 golden: manual

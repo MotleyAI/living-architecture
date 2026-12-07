@@ -17,4 +17,4 @@ expect:
   files:
   - pkg/solo.py
 golden: manual
-note: a missing destination package is refused before rope runs
+note: a missing destination package is refused before anything is computed

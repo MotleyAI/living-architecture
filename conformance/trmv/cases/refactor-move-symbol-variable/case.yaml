@@ -14,6 +14,5 @@ git:
 - commit: init
 expect:
   exit: 0
-note: a module-level variable moves with its importers rewritten; the moved code follows
-  the destination's docstring (rope put it above)
+note: a module-level variable moves with its importers rewritten; the moved code follows the destination's docstring
 golden: manual

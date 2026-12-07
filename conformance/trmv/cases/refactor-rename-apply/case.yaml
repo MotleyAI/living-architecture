@@ -19,6 +19,6 @@ expect:
   files:
   - pkg/a.py
   - pkg/b.py
-  - .ropeproject/history.json
+  git_status: true
 golden: manual
-note: 'new behaviour: rope''s changes print sorted by path (today the order follows the hash seed)'
+note: a rename's changes print sorted by path

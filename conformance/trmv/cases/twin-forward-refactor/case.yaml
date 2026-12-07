@@ -19,6 +19,5 @@ expect:
   files:
   - pkg/a.py
   - pkg/b.py
-  - .ropeproject/history.json
 golden: manual
 note: 'npm twin forwards trmv-refactor wholesale: output equals the PyPI twin''s own run'

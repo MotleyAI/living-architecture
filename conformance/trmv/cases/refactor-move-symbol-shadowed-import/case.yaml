@@ -14,5 +14,5 @@ git:
 - commit: init
 expect:
   exit: 0
-note: 'of two top-level imports binding one name, the destination gets the one in effect, the last (rope copied the first)'
+note: of two top-level imports binding one name, the destination gets the one in effect, the last
 golden: manual
