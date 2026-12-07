@@ -1,0 +1,35 @@
+diff --git a/crates/ty_python_semantic/src/types/ide_support.rs b/crates/ty_python_semantic/src/types/ide_support.rs
+index 568321a..36c0c62 100644
+--- a/crates/ty_python_semantic/src/types/ide_support.rs
++++ b/crates/ty_python_semantic/src/types/ide_support.rs
+@@ -1914,6 +1914,30 @@ pub fn type_hierarchy_supertypes<'db>(
+     supertypes
+ }
+ 
++/// Get the classes of the MRO of the class type given, in order, the class itself left out.
++///
++/// Entries of the MRO that are not classes (`Any`, `Protocol`, `Generic`, ...) are skipped.
++pub fn type_hierarchy_mro<'db>(
++    db: &'db dyn Db,
++    env: &ProgramEnvironment<'db>,
++    ty: Type<'db>,
++) -> Vec<TypeHierarchyClass<'db>> {
++    let Some(class_literal) = extract_class_literal(db, env, ty) else {
++        return vec![];
++    };
++    class_literal
++        .iter_mro(db)
++        .skip(1)
++        .filter_map(|base| match base {
++            ClassBase::Class(class_type) => Some(class_literal_to_hierarchy_info(
++                db,
++                class_type.class_literal(db),
++            )),
++            _ => None,
++        })
++        .collect()
++}
++
+ /// Get the direct subtypes of the class given in `modules`.
+ ///
+ /// When the type given doesn't correspond to a class literal, then this always

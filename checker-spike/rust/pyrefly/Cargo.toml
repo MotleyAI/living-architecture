@@ -1,6 +1,7 @@
 [workspace]
 resolver = "3"
 members = ["core", "sidecar", "module"]
+exclude = ["vendor"]
 
 [workspace.package]
 edition = "2024"
@@ -11,8 +12,8 @@ checker-spike-contract = { path = "../contract" }
 pyrefly-core = { path = "core" }
 serde_json = "1"
 pyo3 = { version = "=0.30.1", features = ["abi3-py311", "extension-module"] }
-# the repository is now pyrefly-org/pyrefly; GitHub redirects the old name
-pyrefly = { git = "https://github.com/facebook/pyrefly", tag = "1.5.2" }
+# Pyrefly tag 1.5.2 (0fab2def9d98eb5dd94cb9ae4efef59d3857024a) with patches/pyrefly.patch, vendored by py/vendor.py
+pyrefly = { path = "vendor/pyrefly/pyrefly" }
 
 [profile.release]
 debug = "line-tables-only"

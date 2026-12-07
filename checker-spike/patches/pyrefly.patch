@@ -1,0 +1,29 @@
+diff --git a/pyrefly/lib/state/load.rs b/pyrefly/lib/state/load.rs
+index d12081b..66dd587 100644
+--- a/pyrefly/lib/state/load.rs
++++ b/pyrefly/lib/state/load.rs
+@@ -97,7 +97,11 @@ impl Load {
+         timing: Option<&TransactionTimingCounters>,
+     ) -> (FileContents, Option<anyhow::Error>) {
+         let res = match path.details() {
+-            ModulePathDetails::FileSystem(path) => Self::load_from_filesystem(path, timing),
++            // An in-memory text of a disk file stands for it, so importers see it too.
++            ModulePathDetails::FileSystem(path) => match memory_lookup.get(path) {
++                Some(contents) => Ok(contents.as_ref().clone()),
++                None => Self::load_from_filesystem(path, timing),
++            },
+             ModulePathDetails::Namespace(_) => Ok(FileContents::from_source("".to_owned())),
+             ModulePathDetails::Memory(path) => memory_lookup
+                 .get(path)
+diff --git a/pyrefly/lib/state/state.rs b/pyrefly/lib/state/state.rs
+index fba0d84..602ca6e 100644
+--- a/pyrefly/lib/state/state.rs
++++ b/pyrefly/lib/state/state.rs
+@@ -2941,6 +2941,7 @@ impl<'a> Transaction<'a> {
+         for (path, contents) in files {
+             if self.memory_lookup().get(&path) != contents.as_ref() {
+                 self.data.memory_overlay.set(path.clone(), contents);
++                changed.insert(ModulePath::filesystem(path.clone()));
+                 changed.insert(ModulePath::memory(path));
+             }
+         }

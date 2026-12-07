@@ -2064,7 +2064,6 @@ dependencies = [
 [[package]]
 name = "pyrefly"
 version = "1.5.2"
-source = "git+https://github.com/facebook/pyrefly?tag=1.5.2#0fab2def9d98eb5dd94cb9ae4efef59d3857024a"
 dependencies = [
  "anstream",
  "anyhow",
@@ -2162,7 +2161,6 @@ dependencies = [
 [[package]]
 name = "pyrefly_build"
 version = "1.5.2"
-source = "git+https://github.com/facebook/pyrefly?tag=1.5.2#0fab2def9d98eb5dd94cb9ae4efef59d3857024a"
 dependencies = [
  "anyhow",
  "derive_more",
@@ -2184,7 +2182,6 @@ dependencies = [
 [[package]]
 name = "pyrefly_bundled"
 version = "1.5.2"
-source = "git+https://github.com/facebook/pyrefly?tag=1.5.2#0fab2def9d98eb5dd94cb9ae4efef59d3857024a"
 dependencies = [
  "anyhow",
  "sha2",
@@ -2196,7 +2193,6 @@ dependencies = [
 [[package]]
 name = "pyrefly_config"
 version = "1.5.2"
-source = "git+https://github.com/facebook/pyrefly?tag=1.5.2#0fab2def9d98eb5dd94cb9ae4efef59d3857024a"
 dependencies = [
  "anyhow",
  "clap",
@@ -2230,7 +2226,6 @@ dependencies = [
 [[package]]
 name = "pyrefly_derive"
 version = "1.5.2"
-source = "git+https://github.com/facebook/pyrefly?tag=1.5.2#0fab2def9d98eb5dd94cb9ae4efef59d3857024a"
 dependencies = [
  "proc-macro2",
  "quote",
@@ -2240,7 +2235,6 @@ dependencies = [
 [[package]]
 name = "pyrefly_glean_schema"
 version = "1.5.2"
-source = "git+https://github.com/facebook/pyrefly?tag=1.5.2#0fab2def9d98eb5dd94cb9ae4efef59d3857024a"
 dependencies = [
  "serde",
  "serde_json",
@@ -2250,7 +2244,6 @@ dependencies = [
 [[package]]
 name = "pyrefly_graph"
 version = "1.5.2"
-source = "git+https://github.com/facebook/pyrefly?tag=1.5.2#0fab2def9d98eb5dd94cb9ae4efef59d3857024a"
 dependencies = [
  "dupe",
  "pyrefly_util",
@@ -2260,7 +2253,6 @@ dependencies = [
 [[package]]
 name = "pyrefly_python"
 version = "1.5.2"
-source = "git+https://github.com/facebook/pyrefly?tag=1.5.2#0fab2def9d98eb5dd94cb9ae4efef59d3857024a"
 dependencies = [
  "anyhow",
  "clap",
@@ -2288,7 +2280,6 @@ dependencies = [
 [[package]]
 name = "pyrefly_types"
 version = "1.5.2"
-source = "git+https://github.com/facebook/pyrefly?tag=1.5.2#0fab2def9d98eb5dd94cb9ae4efef59d3857024a"
 dependencies = [
  "append-only-vec",
  "compact_str",
@@ -2310,7 +2301,6 @@ dependencies = [
 [[package]]
 name = "pyrefly_util"
 version = "1.5.2"
-source = "git+https://github.com/facebook/pyrefly?tag=1.5.2#0fab2def9d98eb5dd94cb9ae4efef59d3857024a"
 dependencies = [
  "anstream",
  "anyhow",
@@ -3385,7 +3375,6 @@ dependencies = [
 [[package]]
 name = "tsp_types"
 version = "1.5.2"
-source = "git+https://github.com/facebook/pyrefly?tag=1.5.2#0fab2def9d98eb5dd94cb9ae4efef59d3857024a"
 dependencies = [
  "lsp-server",
  "serde",
