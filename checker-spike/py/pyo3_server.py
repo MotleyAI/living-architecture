@@ -2,43 +2,38 @@
 
 from __future__ import annotations
 
+import importlib
 from collections.abc import Callable
 from pathlib import Path
-from types import TracebackType
-from typing import Any, Self
+from typing import Any
 
-from trmv.lang import Diagnostic, ExportRequest, OccurrenceIndex, Span
+from protocol import ProtocolServer
 
 
-class PyO3LanguageServer:
+class PyO3LanguageServer(ProtocolServer):
     """A core loaded in-process, answering exactly as `SidecarLanguageServer` does for the same requests."""
 
     def __init__(self, workspace: Path, *, checker: str, read: Callable[[Path], str] | None = None) -> None:
-        raise NotImplementedError
+        super().__init__(workspace, read=read)
+        self.checker = checker
+        self._core: Any = None
 
-    @property
-    def info(self) -> dict[str, Any]:
-        raise NotImplementedError
+    def _start(self) -> None:
+        try:
+            self._module = importlib.import_module(f"checker_spike_{self.checker}")
+        except ImportError as exc:
+            raise self._fail(str(exc), "start") from None
 
-    def __enter__(self) -> Self:
-        raise NotImplementedError
+    def _stop(self) -> None:
+        self._core = None
 
-    def __exit__(
-        self, exc_type: type[BaseException] | None, exc: BaseException | None, tb: TracebackType | None
-    ) -> None:
-        raise NotImplementedError
-
-    def open(self, path: Path, text: str) -> None:
-        raise NotImplementedError
-
-    def change(self, path: Path, text: str) -> None:
-        raise NotImplementedError
-
-    def definition(self, path: Path, offset: int) -> list[Span]:
-        raise NotImplementedError
-
-    def diagnostics(self, path: Path) -> list[Diagnostic]:
-        raise NotImplementedError
-
-    def export(self, request: ExportRequest) -> OccurrenceIndex:
-        raise NotImplementedError
+    def _call(self, method: str, params: dict[str, Any]) -> Any:
+        try:
+            if method == "initialize":
+                self._core = self._module.Core(params["workspace"])
+                return self._core.info
+            if self._core is None:
+                raise self._fail("not running", "other")
+            return self._core.call(method, params)
+        except RuntimeError as exc:
+            raise self._fail(str(exc), "error") from None

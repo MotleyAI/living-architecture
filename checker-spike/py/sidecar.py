@@ -2,13 +2,19 @@
 
 from __future__ import annotations
 
+import contextlib
+import json
+import os
+import subprocess
+import threading
 from collections.abc import Callable
 from pathlib import Path
-from types import TracebackType
-from typing import Any, Self
+from typing import IO, Any
 
 from corpus import RUST
-from trmv.lang import Diagnostic, ExportRequest, OccurrenceIndex, Span
+from protocol import ProtocolServer
+
+CHECKER_ENV = "CHECKER_SPIKE"
 
 
 def sidecar_command(checker: str) -> list[str]:
@@ -16,7 +22,7 @@ def sidecar_command(checker: str) -> list[str]:
     return [str(RUST / checker / "target" / "release" / f"checker-spike-{checker}")]
 
 
-class SidecarLanguageServer:
+class SidecarLanguageServer(ProtocolServer):
     """A core's sidecar session over `workspace`, answering as `trmv.lang.LanguageServer` does: same methods, spans,
     errors (`LanguageServerError` kinds `start`, `exit`, `error`, `other`, its stderr and exit code filled in when the
     session stops). `checker` defaults to `CHECKER_SPIKE`; `command` replaces the sidecar binary."""
@@ -29,32 +35,84 @@ class SidecarLanguageServer:
         command: list[str] | None = None,
         read: Callable[[Path], str] | None = None,
     ) -> None:
-        raise NotImplementedError
+        super().__init__(workspace, read=read)
+        self.checker = checker or os.environ.get(CHECKER_ENV, "")
+        self._command = command or sidecar_command(self.checker)
+        self._proc: subprocess.Popen[bytes] | None = None
+        self._stderr: list[bytes] = []
+        self._stderr_reader: threading.Thread | None = None
+        self._next_id = 0
 
-    @property
-    def info(self) -> dict[str, Any]:
-        """The core's `initialize` answer: `checker`, `version`, `revision`."""
-        raise NotImplementedError
+    def _start(self) -> None:
+        try:
+            self._proc = subprocess.Popen(self._command, bufsize=0, stdin=subprocess.PIPE, stdout=subprocess.PIPE,
+                                          stderr=subprocess.PIPE)
+        except OSError as exc:
+            raise self._fail(f"{self._command[0]}: {exc.strerror}", "start") from None
+        assert self._proc.stderr is not None
+        self._stderr_reader = threading.Thread(target=self._drain, args=(self._proc.stderr,), daemon=True)
+        self._stderr_reader.start()
 
-    def __enter__(self) -> Self:
-        raise NotImplementedError
+    def _drain(self, stream: IO[bytes]) -> None:
+        with contextlib.suppress(OSError, ValueError):
+            while chunk := stream.read(65536):
+                self._stderr.append(chunk)
 
-    def __exit__(
-        self, exc_type: type[BaseException] | None, exc: BaseException | None, tb: TracebackType | None
-    ) -> None:
-        raise NotImplementedError
+    def _stop(self) -> None:
+        proc, self._proc = self._proc, None
+        if proc is None:
+            return
+        if proc.poll() is None and self._failure is None:
+            with contextlib.suppress(OSError, ValueError):
+                self._write(proc, {"id": self._new_id(), "method": "shutdown", "params": {}})
+        if proc.stdin is not None:
+            with contextlib.suppress(OSError):
+                proc.stdin.close()
+        try:
+            proc.wait(timeout=10)
+        except subprocess.TimeoutExpired:
+            proc.kill()
+            proc.wait()
+        if proc.stdout is not None:
+            with contextlib.suppress(OSError):
+                proc.stdout.close()
+        if self._stderr_reader is not None:
+            self._stderr_reader.join(timeout=10)
+        if proc.stderr is not None:
+            with contextlib.suppress(OSError):
+                proc.stderr.close()
+        if self._failure is not None:
+            self._failure.stderr = b"".join(self._stderr).decode(errors="replace")
+            self._failure.code = proc.returncode if self._failure.kind == "exit" else None
 
-    def open(self, path: Path, text: str) -> None:
-        raise NotImplementedError
+    def _new_id(self) -> int:
+        self._next_id += 1
+        return self._next_id
 
-    def change(self, path: Path, text: str) -> None:
-        raise NotImplementedError
+    @staticmethod
+    def _write(proc: subprocess.Popen[bytes], payload: dict[str, Any]) -> None:
+        assert proc.stdin is not None
+        proc.stdin.write(json.dumps(payload).encode() + b"\n")
+        proc.stdin.flush()
 
-    def definition(self, path: Path, offset: int) -> list[Span]:
-        raise NotImplementedError
-
-    def diagnostics(self, path: Path) -> list[Diagnostic]:
-        raise NotImplementedError
-
-    def export(self, request: ExportRequest) -> OccurrenceIndex:
-        raise NotImplementedError
+    def _call(self, method: str, params: dict[str, Any]) -> Any:
+        proc = self._proc
+        if proc is None or proc.stdout is None:
+            raise self._fail("not running", "other")
+        request_id = self._new_id()
+        try:
+            self._write(proc, {"id": request_id, "method": method, "params": params})
+        except OSError:
+            raise self._fail("exited", "exit") from None
+        line = proc.stdout.readline()
+        if not line:
+            raise self._fail("exited", "exit")
+        try:
+            answer = json.loads(line)
+        except ValueError:
+            raise self._fail(f"malformed answer to {method}", "other") from None
+        if not isinstance(answer, dict) or answer.get("id") != request_id:
+            raise self._fail(f"malformed answer to {method}", "other")
+        if "error" in answer:
+            raise self._fail(str((answer["error"] or {}).get("message", "")), "error")
+        return answer.get("result")

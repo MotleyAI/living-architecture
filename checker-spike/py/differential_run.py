@@ -7,9 +7,12 @@ from __future__ import annotations
 
 import sys
 
+from measure import runner_args
+
 
 def main(argv: list[str] | None = None) -> int:
-    raise NotImplementedError
+    runner_args(argv, __doc__)
+    raise NotImplementedError("built with its item, after the cores")
 
 
 if __name__ == "__main__":
