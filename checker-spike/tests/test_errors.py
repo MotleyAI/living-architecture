@@ -47,44 +47,57 @@ def test_an_initialize_error_is_an_error(root: Path) -> None:
 
 
 def test_an_eof_after_initialize_is_an_exit(root: Path) -> None:
-    with pytest.raises(LanguageServerError) as info, _server(root, "eof-after-initialize") as server:
-        server.definition(root / "m.py", 0)
+    path = root / "m.py"
+    with _server(root, "eof-after-initialize") as server, pytest.raises(LanguageServerError) as info:
+        server.definition(path, 0)
     assert (info.value.kind, info.value.code) == ("exit", 0)
 
 
 def test_a_crash_mid_session_reports_its_code_and_stderr(root: Path) -> None:
-    with pytest.raises(LanguageServerError) as info, _server(root, "crash-on-export") as server:
-        server.open(root / "m.py", "Base = 1\n")
-        server.export(ExportRequest(names=["Base"], files=[root / "m.py"]))
+    path = root / "m.py"
+    request = ExportRequest(names=["Base"], files=[path])
+    with _server(root, "crash-on-export") as server:
+        server.open(path, "Base = 1\n")
+        with pytest.raises(LanguageServerError) as info:
+            server.export(request)
     assert (info.value.kind, info.value.code) == ("exit", 101)
     assert "panicked" in info.value.stderr
 
 
 def test_an_error_answer_is_an_error(root: Path) -> None:
-    with pytest.raises(LanguageServerError) as info, _server(root, "error-answer") as server:
-        server.open(root / "m.py", "Base = 1\n")
-        server.definition(root / "m.py", 0)
+    path = root / "m.py"
+    with _server(root, "error-answer") as server:
+        server.open(path, "Base = 1\n")
+        with pytest.raises(LanguageServerError) as info:
+            server.definition(path, 0)
     assert info.value.kind == "error"
     assert "bad request" in str(info.value)
 
 
 def test_a_malformed_answer_is_other(root: Path) -> None:
-    with pytest.raises(LanguageServerError) as info, _server(root, "malformed") as server:
-        server.definition(root / "m.py", 0)
+    path = root / "m.py"
+    with _server(root, "malformed") as server, pytest.raises(LanguageServerError) as info:
+        server.definition(path, 0)
     assert info.value.kind == "other"
 
 
 def test_an_export_answer_of_the_wrong_shape_is_an_error(root: Path) -> None:
-    with pytest.raises(LanguageServerError) as info, _server(root, "wrong-shape") as server:
-        server.open(root / "m.py", "Base = 1\n")
-        server.export(ExportRequest(names=["Base"], files=[root / "m.py"]))
+    path = root / "m.py"
+    request = ExportRequest(names=["Base"], files=[path])
+    with _server(root, "wrong-shape") as server:
+        server.open(path, "Base = 1\n")
+        with pytest.raises(LanguageServerError) as info:
+            server.export(request)
     assert info.value.kind == "error"
 
 
 def test_an_occurrence_that_does_not_spell_its_name_is_other(root: Path) -> None:
-    with pytest.raises(LanguageServerError) as info, _server(root, "misspelled") as server:
-        server.open(root / "m.py", "Base = 1\n")
-        server.export(ExportRequest(names=["Nope"], files=[root / "m.py"]))
+    path = root / "m.py"
+    request = ExportRequest(names=["Nope"], files=[path])
+    with _server(root, "misspelled") as server:
+        server.open(path, "Base = 1\n")
+        with pytest.raises(LanguageServerError) as info:
+            server.export(request)
     assert info.value.kind == "other"
 
 

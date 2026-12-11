@@ -230,7 +230,8 @@ def test_a_probe_s_follow_up_requests_replay_in_their_recorded_order(project: Pa
     assert transcript.is_file()
     recorded = read_transcript(transcript)
     methods = [c.method for s in recorded.sessions for c in s.calls]
-    assert "change" in methods and "diagnostics" in methods
+    assert "change" in methods
+    assert "diagnostics" in methods
     server = Scripted({})
     assert replay(recorded, lambda _: server).order == methods
     assert server.log == methods

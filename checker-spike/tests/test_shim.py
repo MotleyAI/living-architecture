@@ -74,6 +74,8 @@ def test_without_checker_spike_every_by_name_import_binds_the_real_class() -> No
 def test_shim_env_drops_hook_variables_it_was_not_asked_for(tmp_path: Path) -> None:
     base = {**plain_env(), CHECKER_ENV: "ty", MARKER_ENV: "x", RECORD_ENV: "y"}
     env = shim_env("basedpyright", base=base)
-    assert CHECKER_ENV not in env and MARKER_ENV not in env and RECORD_ENV not in env
+    assert CHECKER_ENV not in env
+    assert MARKER_ENV not in env
+    assert RECORD_ENV not in env
     env = shim_env("pyrefly", marker=tmp_path / "m", record=tmp_path / "r", base=base)
     assert (env[CHECKER_ENV], env[MARKER_ENV], env[RECORD_ENV]) == ("pyrefly", str(tmp_path / "m"), str(tmp_path / "r"))

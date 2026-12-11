@@ -63,8 +63,10 @@ def test_the_sampler_reports_each_role_the_total_and_each_high_water_mark(tmp_pa
     roles = {p.role: p for p in report.processes}
     assert set(roles) == {"parent", "child"}
     assert roles["parent"].pid == proc.pid
-    assert roles["parent"].vm_hwm_mb >= 60 and roles["child"].vm_hwm_mb >= 120
-    assert report.peak_by_role["parent"] >= 60 and report.peak_by_role["child"] >= 120
+    assert roles["parent"].vm_hwm_mb >= 60
+    assert roles["child"].vm_hwm_mb >= 120
+    assert report.peak_by_role["parent"] >= 60
+    assert report.peak_by_role["child"] >= 120
     assert report.peak_total_mb >= 180
     assert report.peak_total_mb <= sum(report.peak_by_role.values())
     assert report.samples > 0
@@ -95,6 +97,7 @@ def test_every_runner_refuses_a_slayer_copy_with_another_manifest(runner: Module
     (copy / "slayer").mkdir(parents=True)
     (copy / "slayer" / "__init__.py").write_text("", encoding="utf-8")
     out = tmp_path / "report.json"
+    argv = ["--slayer", str(copy), "--out", str(out)]
     with pytest.raises(ManifestMismatch):
-        runner.main(["--slayer", str(copy), "--out", str(out)])
+        runner.main(argv)
     assert not out.exists()

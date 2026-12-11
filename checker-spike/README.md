@@ -50,7 +50,7 @@ Throwaway: this branch is pushed and never merged. It answers DEV-2584's researc
 
 ## The shim
 
-`PYTHONPATH=checker-spike/py/shim` plus `CHECKER_SPIKE=ty|pyrefly` runs any trmv command on that core:
+`PYTHONPATH=checker-spike/py/shim:checker-spike/py` plus `CHECKER_SPIKE=ty|pyrefly` runs any trmv command on that core:
 `trmv.lang.language_server.LanguageServer` is replaced as the module executes, so every by-name import binds the
 sidecar class. `CHECKER_SPIKE_RECORD=FILE` records each session, `CHECKER_SPIKE_MARKER=FILE` logs each
 instantiation, and `CHECKER_SPIKE_SIDECAR_TY` (or `_PYREFLY`) runs another build of a core's sidecar wherever the

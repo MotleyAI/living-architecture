@@ -59,11 +59,12 @@ def install() -> None:
 def shim_env(
     checker: str, *, marker: Path | None = None, record: Path | None = None, base: Mapping[str, str] | None = None
 ) -> dict[str, str]:
-    """`base` (default: this process's environment) with the shim on `PYTHONPATH` and the hook's variables set for
-    `checker`; any inherited hook variable not asked for is removed."""
+    """`base` (default: this process's environment) with the shim and the spike's `py/` on `PYTHONPATH` and the hook's
+    variables set for `checker`; any inherited hook variable not asked for is removed."""
     env = {k: v for k, v in (os.environ if base is None else base).items()
            if k not in (CHECKER_ENV, MARKER_ENV, RECORD_ENV)}
-    env["PYTHONPATH"] = os.pathsep.join([str(SHIM), *([env["PYTHONPATH"]] if env.get("PYTHONPATH") else [])])
+    env["PYTHONPATH"] = os.pathsep.join([str(SHIM), str(SHIM.parent),
+                                         *([env["PYTHONPATH"]] if env.get("PYTHONPATH") else [])])
     if checker != "basedpyright":
         env[CHECKER_ENV] = checker
     if marker is not None:
