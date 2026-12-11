@@ -95,5 +95,8 @@
 - [x] 7.4 Item 11: warm mode on the chosen core (regimes c and d, idle memory, many changed files, file watcher need,
   silent staleness and detection). Deliverable: `results/warm.json` and the item 11 comment.
 - [x] 7.5 README: setup, layout, how to reproduce every result. Verify each reproduce command runs.
-- [ ] 7.6 Checkpoint 3: ask the user the issue's five decisions with the numbers; post them as a decisions comment on
+- [x] 7.6 Checkpoint 3: ask the user the issue's five decisions with the numbers; post them as a decisions comment on
   DEV-2584. Verify the comment exists.
+  Answers (2026-12-11, design decision 26): go; ty (checkpoint 2); the gate stays basedpyright; the sidecar; checker
+  first, with DEV-2331 reduced to the gate runner plus linking the ty core. The evidence page:
+  https://claude.ai/artifact/GhJxBBEsMtS3n54VxMKhdQ

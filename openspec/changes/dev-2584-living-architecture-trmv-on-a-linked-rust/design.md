@@ -155,6 +155,21 @@ change means for paired cases. Principles 2, 3 and 5 are not touched. `la-arch-c
     no interpreter run. Against it: item 3's class U (one silent leftover) and no rule for a name left in `__all__`.
     Weighed: Pyrefly. (user)
 
+26. **The issue's decisions** (checkpoint 3), with items 1 to 11 in view:
+    - **Go**: ty 1.2.0 becomes trmv's Python index (DEV-1607 map 222 s cold against 383 s; `Outcome.finding` 3.6 s
+      against 26.5 s; all six wheel targets build).
+    - **The gate stays basedpyright**: no repo's baseline is rewritten; Node and basedpyright stay for the gate only.
+      Weighed: moving it to ty (9 missed lines on the SLayer edit, no `__all__` rule); per repo.
+    - **Sidecar**: a checker crash stays outside trmv's process, and it is the warm daemon's shape. Weighed: PyO3
+      (1.6 s faster on the largest export).
+    - **Checker first**: the Python twin switches to the ty core before DEV-2327; DEV-2331 drops the Rust LSP client,
+      the export preload and the Node lookup for the index, keeps the gate runner and gains linking the core. Weighed:
+      port first.
+
+    Raised and not decided: handling item 3's classes K (`functools.partial` keywords), T (type comments) and U (dict
+    keys spread into a call) as trmv rules in Python, so a rename does them instead of leaving them to the gate.
+    (user)
+
 ## Risks / Trade-offs
 
 - [A candidate's internal API lacks a field, or needs a checker patch] → item 2 names it with what it would take; the
