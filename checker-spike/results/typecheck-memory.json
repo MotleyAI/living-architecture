@@ -1,0 +1,43 @@
+{
+ "trmv-typecheck": {
+  "exit": 1,
+  "wall_s": 235.92,
+  "peak_total_mb": 3827,
+  "peak_mb_by_role": {
+   "other": 1,
+   "python": 69,
+   "gate": 3771
+  },
+  "loadavg_before": 21.3828125
+ },
+ "basedpyright CLI alone": {
+  "exit": 1,
+  "wall_s": 239.29,
+  "peak_total_mb": 3804,
+  "peak_mb_by_role": {
+   "other": 1,
+   "python": 26,
+   "gate": 3789
+  },
+  "loadavg_before": 27.30859375
+ },
+ "ty check": {
+  "exit": 1,
+  "wall_s": 0.57,
+  "peak_total_mb": 821,
+  "peak_mb_by_role": {
+   "other": 821
+  },
+  "loadavg_before": 20.97314453125
+ },
+ "pyrefly check": {
+  "exit": 1,
+  "wall_s": 1.67,
+  "peak_total_mb": 741,
+  "peak_mb_by_role": {
+   "other": 741,
+   "python": 14
+  },
+  "loadavg_before": 20.97314453125
+ }
+}

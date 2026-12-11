@@ -85,5 +85,6 @@ SLayer copy take `--slayer` (default: the copy above) and refuse a copy whose ma
 | 7 | `results/build.json`, `results/licences.json` | the workflow, then `build_report.py RUN_ID --local FILE`; `local_build.py --out FILE` for the local Linux builds; `licences.py` | `results/build.md` |
 | 8 | `results/bump.json`, `results/differential-ty-0.0.85.json` | `bump/README.md`, then `bump_compare.py` | the item 8 comment |
 | 11 | `results/warm.json` | `warm_run.py [--transcript FILE]` (the ty core's `sync` request) | the item 11 comment |
+| DEV-2628 | `results/typecheck-memory.json` | `typecheck_memory.py --tools <tools>/bin`: the gate's memory, `trmv-typecheck` against `ty check` | DEV-2628; its wall times ran at load 21 to 27 |
 
 Items 9 and 10 are analysis and research; their answers are the issue comments.
